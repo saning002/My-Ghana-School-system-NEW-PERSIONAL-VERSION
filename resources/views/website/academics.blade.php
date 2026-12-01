@@ -12,9 +12,9 @@ $nav = $wt['navBg']     ?? '#0a1f44';
 .ac-hero{padding:140px 0 80px;background:linear-gradient(155deg,{{ $sec }} 0%,{{ $nav }} 100%);position:relative;overflow:hidden;text-align:center;}
 .ac-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Ccircle cx='40' cy='40' r='1.5'/%3E%3C/g%3E%3C/svg%3E");}
 .ac-hero-inner{position:relative;z-index:2;}
-.ac-hero h1{font-size:clamp(2rem,4.5vw,3.4rem);color:#fff;font-weight:900;margin-bottom:14px;letter-spacing:-.02em;}
+.ac-hero h1{font-size:clamp(2rem,4.5vw,3.4rem);color:var(--hero-text);font-weight:900;margin-bottom:14px;letter-spacing:-.02em;}
 .ac-hero h1 em{font-style:normal;color:var(--gold);}
-.ac-hero p{color:rgba(255,255,255,.65);font-size:1.08rem;max-width:540px;margin:0 auto 22px;}
+.ac-hero p{color:var(--hero-text-muted);font-size:1.08rem;max-width:540px;margin:0 auto 22px;}
 /* Program cards grid */
 .prog-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:28px;}
 .pc-card{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.07);border:1px solid #e8edf4;transition:all .28s;display:flex;flex-direction:column;}

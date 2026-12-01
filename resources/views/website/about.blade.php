@@ -12,9 +12,9 @@ $nav = $wt['navBg']     ?? '#0a1f44';
 .ab-hero{padding:140px 0 80px;background:linear-gradient(155deg,{{ $sec }} 0%,{{ $nav }} 100%);position:relative;overflow:hidden;text-align:center;}
 .ab-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Ccircle cx='40' cy='40' r='1.5'/%3E%3C/g%3E%3C/svg%3E");}
 .ab-hero-inner{position:relative;z-index:2;}
-.ab-hero h1{font-size:clamp(2rem,4.5vw,3.4rem);color:#fff;font-weight:900;margin-bottom:14px;letter-spacing:-.02em;}
+.ab-hero h1{font-size:clamp(2rem,4.5vw,3.4rem);color:var(--hero-text);font-weight:900;margin-bottom:14px;letter-spacing:-.02em;}
 .ab-hero h1 em{font-style:normal;color:var(--gold);}
-.ab-hero p{color:rgba(255,255,255,.65);font-size:1.08rem;max-width:540px;margin:0 auto 22px;}
+.ab-hero p{color:var(--hero-text-muted);font-size:1.08rem;max-width:540px;margin:0 auto 22px;}
 /* Mission/Vision */
 .mv-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:80px;}
 .mv-card{background:#fff;border-radius:24px;padding:40px 36px;box-shadow:0 4px 20px rgba(0,0,0,.07);border:1px solid #e8edf4;position:relative;overflow:hidden;}
@@ -43,10 +43,10 @@ $nav = $wt['navBg']     ?? '#0a1f44';
 /* Stats strip */
 .about-stats{background:{{ $sec }};padding:64px 0;}
 .about-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);}
-.ast-item{text-align:center;padding:28px 20px;border-right:1px solid rgba(255,255,255,.08);}
+.ast-item{text-align:center;padding:28px 20px;border-right:1px solid var(--hero-border);}
 .ast-item:last-child{border-right:none;}
 .ast-val{font-size:clamp(2rem,3.5vw,2.8rem);font-weight:900;color:var(--gold);display:block;line-height:1;}
-.ast-label{font-size:.72rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.1em;margin-top:7px;display:block;}
+.ast-label{font-size:.72rem;color:var(--hero-text-muted);text-transform:uppercase;letter-spacing:.1em;margin-top:7px;display:block;}
 /* Staff */
 .staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px;}
 .staff-card{background:#fff;border-radius:24px;overflow:hidden;border:1px solid #e8edf4;text-align:center;transition:all .25s;}
@@ -79,11 +79,11 @@ $nav = $wt['navBg']     ?? '#0a1f44';
     <p style="animation:fade-in .7s ease .25s both;">{{ $site->about_hero_subtitle ?? 'Learn more about our history, mission, values and the team behind our success.' }}</p>
     {{-- Inline stats instead of separate strip --}}
     @php $heroStats = $site->stats ?? [['val'=>'500+','label'=>'Students'],['val'=>'40+','label'=>'Staff'],['val'=>'15+','label'=>'Programs'],['val'=>'10+','label'=>'Years']]; @endphp
-    <div style="display:flex;gap:36px;justify-content:center;flex-wrap:wrap;margin-top:36px;padding-top:28px;border-top:1px solid rgba(255,255,255,.1);animation:fade-in .8s ease .4s both;">
+    <div style="display:flex;gap:36px;justify-content:center;flex-wrap:wrap;margin-top:36px;padding-top:28px;border-top:1px solid var(--hero-border);animation:fade-in .8s ease .4s both;">
       @foreach($heroStats as $hs)
       <div style="text-align:center;">
         <span class="ast-val" style="font-size:1.9rem;font-weight:900;color:var(--gold);display:block;line-height:1;">{{ $hs['val'] }}</span>
-        <span style="font-size:.65rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.12em;margin-top:5px;display:block;">{{ $hs['label'] }}</span>
+        <span style="font-size:.65rem;color:var(--hero-text-faint);text-transform:uppercase;letter-spacing:.12em;margin-top:5px;display:block;">{{ $hs['label'] }}</span>
       </div>
       @endforeach
     </div>

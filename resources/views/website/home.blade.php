@@ -53,29 +53,29 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
 .hero-glow-2{width:400px;height:400px;background:rgba(30,77,183,.16);bottom:-80px;left:-60px;}
 .hero-inner{position:relative;z-index:10;margin:0 auto;padding:80px 28px 80px;display:grid;grid-template-columns:{{ $gridCols }};gap:72px;align-items:center;{{ $innerCss }}}
 .hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(233,164,34,.12);border:1px solid rgba(233,164,34,.3);color:var(--gold);padding:6px 16px;border-radius:100px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:22px;}
-.hero h1{font-size:clamp(2.4rem,5vw,4.2rem);font-weight:900;color:#fff;line-height:1.08;margin-bottom:22px;letter-spacing:-.03em;}
+.hero h1{font-size:clamp(2.4rem,5vw,4.2rem);font-weight:900;color:var(--hero-text);line-height:1.08;margin-bottom:22px;letter-spacing:-.03em;}
 .hero h1 em{font-style:normal;color:var(--gold);}
-.hero-desc{font-size:1.08rem;color:rgba(255,255,255,.65);line-height:1.82;margin-bottom:36px;max-width:460px;{{ $descExtra }}}
+.hero-desc{font-size:1.08rem;color:var(--hero-text-muted);line-height:1.82;margin-bottom:36px;max-width:460px;{{ $descExtra }}}
 .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:52px;{{ $ctasCss }}}
-.hero-stats{display:flex;gap:36px;flex-wrap:wrap;padding-top:32px;border-top:1px solid rgba(255,255,255,.12);{{ $statsCss }}}
+.hero-stats{display:flex;gap:36px;flex-wrap:wrap;padding-top:32px;border-top:1px solid var(--hero-border);{{ $statsCss }}}
 .hero-stat strong{display:block;font-size:2.4rem;font-weight:900;color:var(--gold);line-height:1;}
-.hero-stat span{font-size:.72rem;color:rgba(255,255,255,.45);margin-top:4px;display:block;text-transform:uppercase;letter-spacing:.08em;}
+.hero-stat span{font-size:.72rem;color:var(--hero-text-faint);margin-top:4px;display:block;text-transform:uppercase;letter-spacing:.08em;}
 .hero-panel{flex-direction:column;gap:14px;{{ $panelShow }}}
-.hero-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:22px;backdrop-filter:blur(12px);}
-.hero-card-label{font-size:.72rem;font-weight:700;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;}
-.hero-card-value{font-size:1.05rem;font-weight:700;color:#fff;}
+.hero-card{background:var(--hero-text-faint);border:1px solid var(--hero-border);border-radius:20px;padding:22px;backdrop-filter:blur(12px);}
+.hero-card-label{font-size:.72rem;font-weight:700;color:var(--hero-text-faint);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;}
+.hero-card-value{font-size:1.05rem;font-weight:700;color:var(--hero-text);}
 .hero-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-.hero-mini{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px;text-align:center;backdrop-filter:blur(12px);}
+.hero-mini{background:var(--hero-text-faint);border:1px solid var(--hero-border);border-radius:16px;padding:18px;text-align:center;backdrop-filter:blur(12px);}
 .hero-mini-val{font-size:1.6rem;font-weight:900;color:var(--gold);line-height:1;}
-.hero-mini-label{font-size:.72rem;color:rgba(255,255,255,.45);margin-top:6px;text-transform:uppercase;letter-spacing:.06em;}
+.hero-mini-label{font-size:.72rem;color:var(--hero-text-faint);margin-top:6px;text-transform:uppercase;letter-spacing:.06em;}
 
 /* ── STATS BAND ── */
 .stats-band{padding:0;background:#fff;}
 .stats-band-inner{background:{{ $themeSecondary }};display:grid;grid-template-columns:repeat(4,1fr);}
-.stats-item{text-align:center;padding:44px 20px;border-right:1px solid rgba(255,255,255,.08);}
+.stats-item{text-align:center;padding:44px 20px;border-right:1px solid var(--hero-border);}
 .stats-item:last-child{border-right:none;}
 .stats-val{font-size:clamp(2.2rem,3.5vw,3rem);font-weight:900;color:var(--gold);display:block;line-height:1;}
-.stats-label{font-size:.75rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.12em;margin-top:8px;display:block;}
+.stats-label{font-size:.75rem;color:var(--hero-text-muted);text-transform:uppercase;letter-spacing:.12em;margin-top:8px;display:block;}
 
 /* ── WHY CHOOSE US ── */
 .why{background:#f8fafc;}
@@ -96,8 +96,8 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
 .prog-head{padding:28px 24px 22px;background:linear-gradient(140deg,{{ $themeSecondary }} 0%,{{ $themeNavBg }} 100%);position:relative;overflow:hidden;}
 .prog-head::after{content:'';position:absolute;bottom:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.04);}
 .prog-num{font-size:3.5rem;font-weight:900;color:rgba(233,164,34,.2);line-height:1;margin-bottom:4px;}
-.prog-head h3{font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:4px;position:relative;}
-.prog-head p{font-size:.8rem;color:rgba(255,255,255,.5);position:relative;}
+.prog-head h3{font-size:1.1rem;font-weight:800;color:var(--hero-text);margin-bottom:4px;position:relative;}
+.prog-head p{font-size:.8rem;color:var(--hero-text-muted);position:relative;}
 .prog-body{padding:20px 24px 26px;}
 .prog-body p{font-size:.88rem;color:#64748b;line-height:1.75;margin-bottom:16px;}
 .prog-link{font-size:.82rem;font-weight:700;color:var(--gold-dark);display:inline-flex;align-items:center;gap:6px;transition:all .2s;}
@@ -128,31 +128,31 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
 
 /* ── EVENTS ── */
 .events-sec{background:{{ $themeSecondary }};padding:80px 0;}
-.events-sec .section-header h2{color:#fff;}
-.events-sec .section-header p{color:rgba(255,255,255,.55);}
+.events-sec .section-header h2{color:var(--hero-text);}
+.events-sec .section-header p{color:var(--hero-text-muted);}
 .events-sec .eyebrow{background:rgba(233,164,34,.15);border-color:rgba(233,164,34,.3);color:var(--gold);}
 .events-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
-.event-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:24px;display:flex;gap:18px;align-items:flex-start;transition:all .2s;}
-.event-card:hover{background:rgba(255,255,255,.12);transform:translateY(-3px);}
+.event-card{background:var(--hero-text-faint);border:1px solid var(--hero-border);border-radius:20px;padding:24px;display:flex;gap:18px;align-items:flex-start;transition:all .2s;}
+.event-card:hover{background:var(--hero-text-muted);transform:translateY(-3px);}
 .event-date-box{flex-shrink:0;width:52px;text-align:center;background:var(--gold);border-radius:12px;padding:8px 6px;color:{{ $themeSecondary }};}
 .event-date-box .edb-day{display:block;font-size:1.5rem;font-weight:900;line-height:1;}
 .event-date-box .edb-mon{display:block;font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;}
-.event-info h4{font-size:.92rem;font-weight:700;color:#fff;margin-bottom:5px;line-height:1.35;}
-.event-info p{font-size:.78rem;color:rgba(255,255,255,.5);line-height:1.5;}
-.event-loc{font-size:.72rem;color:rgba(255,255,255,.35);margin-top:6px;display:flex;align-items:center;gap:5px;}
+.event-info h4{font-size:.92rem;font-weight:700;color:var(--hero-text);margin-bottom:5px;line-height:1.35;}
+.event-info p{font-size:.78rem;color:var(--hero-text-muted);line-height:1.5;}
+.event-loc{font-size:.72rem;color:var(--hero-text-faint);margin-top:6px;display:flex;align-items:center;gap:5px;}
 
 /* ── TESTIMONIALS ── */
 .testi-section{background:linear-gradient(160deg,{{ $themeSecondary }} 0%,{{ $themeNavBg }} 100%);}
 .testi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;}
-.testi-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:30px;transition:all .25s;display:flex;flex-direction:column;}
-.testi-card:hover{background:rgba(255,255,255,.1);transform:translateY(-4px);}
+.testi-card{background:var(--hero-text-faint);border:1px solid var(--hero-border);border-radius:24px;padding:30px;transition:all .25s;display:flex;flex-direction:column;}
+.testi-card:hover{background:var(--hero-text-muted);transform:translateY(-4px);}
 .testi-stars{color:var(--gold);font-size:.9rem;letter-spacing:3px;margin-bottom:16px;}
-.testi-text{font-size:.95rem;color:rgba(255,255,255,.8);line-height:1.82;margin-bottom:24px;font-style:italic;flex:1;}
-.testi-author{display:flex;align-items:center;gap:14px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);}
+.testi-text{font-size:.95rem;color:var(--hero-text-muted);line-height:1.82;margin-bottom:24px;font-style:italic;flex:1;}
+.testi-author{display:flex;align-items:center;gap:14px;padding-top:20px;border-top:1px solid var(--hero-border);}
 .testi-avatar{width:48px;height:48px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:900;color:{{ $themeSecondary }};font-size:1.1rem;flex-shrink:0;overflow:hidden;}
 .testi-avatar img{width:100%;height:100%;object-fit:cover;}
-.testi-name{font-size:.92rem;font-weight:800;color:#fff;}
-.testi-role{font-size:.75rem;color:rgba(255,255,255,.45);margin-top:2px;}
+.testi-name{font-size:.92rem;font-weight:800;color:var(--hero-text);}
+.testi-role{font-size:.75rem;color:var(--hero-text-faint);margin-top:2px;}
 
 /* ── CTA ── */
 .cta-banner{padding:88px 0;background:var(--gold);position:relative;overflow:hidden;}
@@ -441,10 +441,10 @@ $whyFeatures = $site->why_features ?? [
 @if($testimonials->count())
 <section class="section testi-section">
   <div class="container">
-    <div class="section-header reveal" style="color:#fff;">
+    <div class="section-header reveal">
       <span class="eyebrow" style="background:rgba(233,164,34,.15);border-color:rgba(233,164,34,.3);color:var(--gold);">{{ $site->testimonials_eyebrow ?? 'Testimonials' }}</span>
-      <h2 style="color:#fff;">{{ $site->testimonials_title ?? 'What Our Community Says' }}</h2>
-      <p style="color:rgba(255,255,255,.6);">{{ $site->testimonials_subtitle ?? 'Hear from students, parents and alumni about their experience.' }}</p>
+      <h2 style="color:var(--hero-text);">{{ $site->testimonials_title ?? 'What Our Community Says' }}</h2>
+      <p style="color:var(--hero-text-muted);">{{ $site->testimonials_subtitle ?? 'Hear from students, parents and alumni about their experience.' }}</p>
     </div>
     <div class="testi-grid">
       @foreach($testimonials as $t)
