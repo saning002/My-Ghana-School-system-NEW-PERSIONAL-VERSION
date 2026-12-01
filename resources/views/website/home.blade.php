@@ -7,7 +7,7 @@
 $heroBgType = $site->hero_bg_type   ?? 'default';
 $heroLayout = $site->hero_layout    ?? 'split';
 $rawOpacity = (int)($site->hero_overlay_opacity ?? 0);
-$wt = $site->websiteTheme;
+$wt = (array)($site->websiteTheme ?? []);
 $themePrimary   = $wt['primary']   ?? '#e9a422';
 $themeSecondary = $wt['secondary'] ?? '#0a1f44';
 $themeNavBg     = $wt['navBg']     ?? '#0a1f44';

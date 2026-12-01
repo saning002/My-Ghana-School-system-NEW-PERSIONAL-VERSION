@@ -4,7 +4,7 @@
 
 @section('extra_css')
 @php
-$wt  = $site->websiteTheme ?? [];
+$wt  = (array)($site->websiteTheme ?? []);
 $sec = $wt['secondary'] ?? '#0a1f44';
 $nav = $wt['navBg']     ?? '#0a1f44';
 // Hero background: image if set, else theme gradient
