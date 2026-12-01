@@ -21,7 +21,7 @@ $secHx = ltrim($sec, '#');
 if (strlen($secHx) === 3) $secHx = $secHx[0].$secHx[0].$secHx[1].$secHx[1].$secHx[2].$secHx[2];
 $secR2 = hexdec(substr($secHx,0,2)); $secG2 = hexdec(substr($secHx,2,2)); $secB2 = hexdec(substr($secHx,4,2));
 // Overlay always applies — use saved value; default 55 when image set, 0 when gradient only
-$_aboutSaved = $site->attributes['about_hero_overlay'] ?? null;
+$_aboutSaved = $site->about_hero_overlay ?? null;
 $aboutOverlayOp = ($_aboutSaved !== null ? (int)$_aboutSaved : ($aboutHeroImg ? 55 : 0)) / 100;
 $aboutOverlay = $aboutOverlayOp > 0
     ? 'background:rgba('.$secR2.','.$secG2.','.$secB2.','.$aboutOverlayOp.');'

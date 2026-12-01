@@ -17,8 +17,8 @@ if (strlen($pr) === 3) $pr = $pr[0].$pr[0].$pr[1].$pr[1].$pr[2].$pr[2];
 $secHx = ltrim($sec, '#');
 if (strlen($secHx) === 3) $secHx = $secHx[0].$secHx[0].$secHx[1].$secHx[1].$secHx[2].$secHx[2];
 $secR2 = hexdec(substr($secHx,0,2)); $secG2 = hexdec(substr($secHx,2,2)); $secB2 = hexdec(substr($secHx,4,2));
-$acOverlayOp   = (int)($site->attributes['academics_hero_overlay'] ?? ($acImg ? 55 : 0));
-$_acOp         = ($acOverlayOp > 0 || $site->attributes['academics_hero_overlay'] !== null) ? $acOverlayOp / 100 : 0;
+$acOverlayOp   = (int)($site->academics_hero_overlay ?? ($acImg ? 55 : 0));
+$_acOp         = $acOverlayOp / 100;
 $acHeroBg      = $acImg ? 'background:url('.$acImg.') center/cover no-repeat;' : 'background:linear-gradient(155deg,'.$sec.' 0%,'.$nav.' 100%);';
 $acHeroOverlay = $_acOp > 0 ? 'background:rgba('.$secR2.','.$secG2.','.$secB2.','.$_acOp.');' : 'background:transparent;';
 @endphp
