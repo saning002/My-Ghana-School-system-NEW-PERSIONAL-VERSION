@@ -327,17 +327,27 @@ class WebsiteContentController extends Controller
             $col = $page . '_hero_image';
             if ($request->boolean('remove_' . $col)) {
                 $old = $setting->{$col} ?? null;
-                if ($old && str_contains($old, 'cloudinary.com')) { try { \App\Services\CloudinaryService::delete($old); } catch(\Throwable $e) {} }
+                if ($old && str_contains($old, 'cloudinary.com')) {
+                    try { \App\Services\CloudinaryService::delete($old); } catch(\Throwable $e) {}
+                }
                 $data[$col] = null;
+            } elseif ($request->hasFile($col . '_file')) {
+                // File upload takes priority over URL when both present
+                try {
+                    $uploaded = \App\Http\Controllers\Admin\StudentController::storePhotoFile(
+                        $request->file($col . '_file'), 'website/' . $page . '-hero'
+                    );
+                    if ($uploaded) {
+                        $data[$col] = $uploaded; // only save if upload succeeded
+                    }
+                } catch (\Throwable $e) {
+                    \Log::warning("Hero image upload failed for {$col}: " . $e->getMessage());
+                }
             } elseif ($request->filled($col)) {
                 $url = trim($request->input($col));
                 if (filter_var($url, FILTER_VALIDATE_URL)) {
                     $data[$col] = $url;
                 }
-            } elseif ($request->hasFile($col . '_file')) {
-                try { $data[$col] = \App\Http\Controllers\Admin\StudentController::storePhotoFile(
-                    $request->file($col . '_file'), 'website/' . $page . '-hero'
-                ); } catch (\Throwable $e) {}
             }
         }
 
@@ -539,7 +549,7 @@ class WebsiteContentController extends Controller
             \Illuminate\Support\Facades\Cache::forget('tenant_settings_' . $slug);
         }
 
-        return back()->with('success', 'Website settings saved successfully. Overlay: ' . ($safeData['about_hero_overlay'] ?? 'missing'));
+        return back()->with('success', 'Website settings saved. About image: ' . ($safeData['about_hero_image'] ?? 'none') . ' | Academics: ' . ($safeData['academics_hero_image'] ?? 'none'));
     }
 
     // ─── Blog ─────────────────────────────────────────────────────────────
