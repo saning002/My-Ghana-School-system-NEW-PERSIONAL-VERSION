@@ -4,7 +4,7 @@
 
 @section('extra_css')
 @php
-$wt=$site->websiteTheme; $sec=$wt['secondary']??'#0a1f44'; $nav=$wt['navBg']??'#0a1f44';
+$wt=$site->websiteTheme ?? []; $sec=$wt['secondary']??'#0a1f44'; $nav=$wt['navBg']??'#0a1f44';
 $admImg = !empty($site->admissions_hero_image) ? $site->admissions_hero_image : null;
 if ($admImg && !filter_var($admImg, FILTER_VALIDATE_URL)) {
     try { $admImg = \Illuminate\Support\Facades\Storage::disk('public')->url($admImg); } catch(\Throwable $e) { $admImg = null; }

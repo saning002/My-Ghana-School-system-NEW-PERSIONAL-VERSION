@@ -4,7 +4,7 @@
 
 @section('extra_css')
 @php
-$wt  = $site->websiteTheme;
+$wt  = $site->websiteTheme ?? [];
 $sec = $wt['secondary'] ?? '#0a1f44';
 $nav = $wt['navBg']     ?? '#0a1f44';
 $acImg = !empty($site->academics_hero_image) ? $site->academics_hero_image : null;

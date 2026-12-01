@@ -4,7 +4,7 @@
 
 @section('extra_css')
 @php
-$wt=$site->websiteTheme; $sec=$wt['secondary']??'#0a1f44'; $nav=$wt['navBg']??'#0a1f44';
+$wt=$site->websiteTheme ?? []; $sec=$wt['secondary']??'#0a1f44'; $nav=$wt['navBg']??'#0a1f44';
 $ctImg = !empty($site->contact_hero_image) ? $site->contact_hero_image : null;
 if ($ctImg && !filter_var($ctImg, FILTER_VALIDATE_URL)) {
     try { $ctImg = \Illuminate\Support\Facades\Storage::disk('public')->url($ctImg); } catch(\Throwable $e) { $ctImg = null; }
