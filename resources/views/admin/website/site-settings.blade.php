@@ -341,14 +341,20 @@
                     {{-- Option A: paste a URL (works without Cloudinary, survives redeploys) --}}
                     <div>
                         <label class="ws-label">Image URL <span class="normal-case font-normal text-gray-400">(recommended – paste any public image URL)</span></label>
-                        <input type="url" name="hero_bg_image_url"
-                               value="{{ old('hero_bg_image_url', filter_var($s->hero_bg_image ?? '', FILTER_VALIDATE_URL) ? $s->hero_bg_image : '') }}"
-                               placeholder="https://example.com/your-school-hero.jpg"
-                               class="ws-input mt-1">
+                        <div class="flex gap-2 mt-1">
+                            <input type="url" name="hero_bg_image_url"
+                                   id="hero_bg_image_url_input"
+                                   value="{{ old('hero_bg_image_url', filter_var($s->hero_bg_image ?? '', FILTER_VALIDATE_URL) ? $s->hero_bg_image : '') }}"
+                                   placeholder="https://example.com/your-school-hero.jpg"
+                                   class="ws-input flex-1">
+                            <button type="button" onclick="openGalleryPicker('hero_bg_image_url_input')"
+                                    class="flex-shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 transition">
+                                <i class="fas fa-images"></i> Gallery
+                            </button>
+                        </div>
                         <p class="text-[10px] text-gray-400 mt-1">
                             <i class="fas fa-info-circle mr-1"></i>
-                            Paste a URL from Google Drive (shared), Dropbox, Imgur, Unsplash, or any public image link.
-                            This method works without Cloudinary and survives server restarts.
+                            Paste a URL or click <strong>Gallery</strong> to pick an image you've already uploaded.
                         </p>
                     </div>
 
@@ -405,11 +411,19 @@
                             <div class="flex items-center gap-2">
                                 <span class="text-[10px] font-bold text-gray-400 w-4">{{ $idx+1 }}</span>
                                 <input type="url" name="hero_bg_images[]"
+                                       id="hero_bg_images_{{ $idx }}"
                                        value="{{ old('hero_bg_images.'.$idx, $imgUrl) }}"
                                        placeholder="https://example.com/image{{ $idx+1 }}.jpg"
                                        class="ws-input flex-1">
+                                <button type="button" onclick="openGalleryPicker('hero_bg_images_{{ $idx }}')"
+                                        class="flex-shrink-0 px-2.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 transition" title="Pick from Gallery">
+                                    <i class="fas fa-images"></i>
+                                </button>
                                 @if($imgUrl)
-                                <img src="{{ $imgUrl }}" class="h-8 w-14 object-cover rounded border border-gray-200 flex-shrink-0" onerror="this.style.display='none'">
+                                <img src="{{ $imgUrl }}" id="hero_bg_images_{{ $idx }}_preview"
+                                     class="h-8 w-14 object-cover rounded border border-gray-200 flex-shrink-0" onerror="this.style.display='none'">
+                                @else
+                                <img id="hero_bg_images_{{ $idx }}_preview" class="h-8 w-14 object-cover rounded border border-gray-200 flex-shrink-0 hidden">
                                 @endif
                             </div>
                             @endforeach
@@ -752,10 +766,17 @@
 
                 <div>
                     <label class="ws-label">Paste Image URL</label>
-                    <input type="url" name="about_hero_image"
-                           value="{{ old('about_hero_image', $s->about_hero_image) }}"
-                           class="ws-input mt-1" placeholder="https://example.com/campus-photo.jpg">
-                    <p class="text-[10px] text-gray-400 mt-1">Paste any public image URL — Cloudinary, Google Drive (shared), Unsplash, etc.</p>
+                    <div class="flex gap-2 mt-1">
+                        <input type="url" name="about_hero_image"
+                               value="{{ old('about_hero_image', $s->about_hero_image) }}"
+                               id="about_hero_image_input"
+                               class="ws-input flex-1" placeholder="https://example.com/campus-photo.jpg">
+                        <button type="button" onclick="openGalleryPicker('about_hero_image_input')"
+                                class="flex-shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 transition">
+                            <i class="fas fa-images"></i> Gallery
+                        </button>
+                    </div>
+                    <p class="text-[10px] text-gray-400 mt-1">Paste any public image URL — or click <strong>Gallery</strong> to pick from your uploaded images.</p>
                 </div>
 
                 <div>
@@ -896,7 +917,15 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="ws-label">Hero Background Image URL</label>
-                    <input type="url" name="academics_hero_image" value="{{ old('academics_hero_image',$s->academics_hero_image) }}" class="ws-input" placeholder="https://... (blank = theme colour)">
+                    <div class="flex gap-2 mt-1">
+                        <input type="url" name="academics_hero_image" id="academics_hero_image_input"
+                               value="{{ old('academics_hero_image',$s->academics_hero_image) }}"
+                               class="ws-input flex-1" placeholder="https://... (blank = theme colour)">
+                        <button type="button" onclick="openGalleryPicker('academics_hero_image_input')"
+                                class="flex-shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 transition">
+                            <i class="fas fa-images"></i> Gallery
+                        </button>
+                    </div>
                 </div>
                 <div>
                     <label class="ws-label">Or Upload Image</label>
@@ -1080,7 +1109,15 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="ws-label">Hero Background Image URL</label>
-                    <input type="url" name="admissions_hero_image" value="{{ old('admissions_hero_image',$s->admissions_hero_image) }}" class="ws-input" placeholder="https://... (blank = theme colour)">
+                    <div class="flex gap-2 mt-1">
+                        <input type="url" name="admissions_hero_image" id="admissions_hero_image_input"
+                               value="{{ old('admissions_hero_image',$s->admissions_hero_image) }}"
+                               class="ws-input flex-1" placeholder="https://... (blank = theme colour)">
+                        <button type="button" onclick="openGalleryPicker('admissions_hero_image_input')"
+                                class="flex-shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 transition">
+                            <i class="fas fa-images"></i> Gallery
+                        </button>
+                    </div>
                 </div>
                 <div>
                     <label class="ws-label">Or Upload Image</label>
@@ -1350,7 +1387,15 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="ws-label">Hero Background Image URL</label>
-                    <input type="url" name="contact_hero_image" value="{{ old('contact_hero_image',$s->contact_hero_image) }}" class="ws-input" placeholder="https://... (blank = theme colour)">
+                    <div class="flex gap-2 mt-1">
+                        <input type="url" name="contact_hero_image" id="contact_hero_image_input"
+                               value="{{ old('contact_hero_image',$s->contact_hero_image) }}"
+                               class="ws-input flex-1" placeholder="https://... (blank = theme colour)">
+                        <button type="button" onclick="openGalleryPicker('contact_hero_image_input')"
+                                class="flex-shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 transition">
+                            <i class="fas fa-images"></i> Gallery
+                        </button>
+                    </div>
                 </div>
                 <div>
                     <label class="ws-label">Or Upload Image</label>
@@ -1780,3 +1825,173 @@ function applyAdminPreset(adminPrimary, adminNav, accent, primary) {
 </script>
 
 @endsection
+
+{{-- ═══════════════════════════════════════════════════════════════
+     GALLERY IMAGE PICKER MODAL
+     Opens when any "Gallery" button is clicked; on select, writes
+     the image URL into the target input and closes.
+════════════════════════════════════════════════════════════════ --}}
+<div id="galleryPickerModal"
+     class="fixed inset-0 z-[9999] hidden"
+     style="background:rgba(0,0,0,.55);backdrop-filter:blur(4px);">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
+
+            {{-- Header --}}
+            <div class="flex items-center justify-between px-5 py-4 border-b bg-gray-50">
+                <div>
+                    <h3 class="text-sm font-bold text-gray-800 flex items-center gap-2">
+                        <i class="fas fa-images text-blue-500"></i> Pick from Gallery
+                    </h3>
+                    <p class="text-xs text-gray-400 mt-0.5">Click an image to select it as the hero background</p>
+                </div>
+                <button type="button" onclick="closeGalleryPicker()"
+                        class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 transition">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+            </div>
+
+            {{-- Search --}}
+            <div class="px-5 py-3 border-b bg-white">
+                <input type="text" id="galleryPickerSearch"
+                       placeholder="Search by title or category…"
+                       oninput="filterGalleryPicker(this.value)"
+                       class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-400">
+            </div>
+
+            {{-- Grid --}}
+            <div class="flex-1 overflow-y-auto p-4">
+                <div id="galleryPickerGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                    <div id="galleryPickerEmpty" class="col-span-5 text-center py-16 text-gray-400 hidden">
+                        <i class="fas fa-image text-3xl mb-3 opacity-30 block"></i>
+                        No images found. Upload images in <strong>Gallery</strong> first.
+                    </div>
+                    <div id="galleryPickerLoading" class="col-span-5 text-center py-16 text-gray-400">
+                        <i class="fas fa-spinner fa-spin text-2xl mb-3 block"></i>
+                        Loading gallery…
+                    </div>
+                </div>
+            </div>
+
+            {{-- Footer --}}
+            <div class="px-5 py-3 border-t bg-gray-50 flex items-center justify-between">
+                <span id="galleryPickerCount" class="text-xs text-gray-400">—</span>
+                <button type="button" onclick="closeGalleryPicker()"
+                        class="px-4 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-semibold transition">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){
+    var _pickerTargetId = null;
+    var _allImages      = [];
+    var _loaded         = false;
+
+    window.openGalleryPicker = function(inputId) {
+        _pickerTargetId = inputId;
+        document.getElementById('galleryPickerModal').classList.remove('hidden');
+        document.getElementById('galleryPickerSearch').value = '';
+        if (!_loaded) {
+            loadGalleryImages();
+        } else {
+            renderGalleryGrid(_allImages);
+        }
+    };
+
+    window.closeGalleryPicker = function() {
+        document.getElementById('galleryPickerModal').classList.add('hidden');
+    };
+
+    window.filterGalleryPicker = function(q) {
+        q = q.toLowerCase().trim();
+        var filtered = !q ? _allImages : _allImages.filter(function(img){
+            return img.title.toLowerCase().includes(q) || img.category.toLowerCase().includes(q);
+        });
+        renderGalleryGrid(filtered);
+    };
+
+    function loadGalleryImages() {
+        fetch('{{ route("admin.website.gallery.picker.json") }}')
+            .then(function(r){ return r.json(); })
+            .then(function(data){
+                _allImages = data;
+                _loaded    = true;
+                renderGalleryGrid(data);
+            })
+            .catch(function(){
+                document.getElementById('galleryPickerLoading').innerHTML =
+                    '<i class="fas fa-exclamation-circle text-red-400 text-2xl mb-2 block"></i>Could not load gallery. Check your connection.';
+            });
+    }
+
+    function renderGalleryGrid(images) {
+        var grid    = document.getElementById('galleryPickerGrid');
+        var loading = document.getElementById('galleryPickerLoading');
+        var empty   = document.getElementById('galleryPickerEmpty');
+        var count   = document.getElementById('galleryPickerCount');
+
+        loading.classList.add('hidden');
+
+        // Remove old image tiles (keep loading + empty placeholders)
+        grid.querySelectorAll('.gp-tile').forEach(function(el){ el.remove(); });
+
+        if (!images.length) {
+            empty.classList.remove('hidden');
+            count.textContent = '0 images';
+            return;
+        }
+        empty.classList.add('hidden');
+        count.textContent = images.length + ' image' + (images.length !== 1 ? 's' : '');
+
+        images.forEach(function(img){
+            var tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = 'gp-tile group relative rounded-xl overflow-hidden border-2 border-transparent hover:border-blue-500 focus:outline-none focus:border-blue-500 transition aspect-square bg-gray-100';
+            tile.title = img.title || img.url;
+            tile.innerHTML =
+                '<img src="' + img.url + '" alt="' + (img.title||'') + '" loading="lazy" ' +
+                     'class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" ' +
+                     'onerror="this.parentElement.style.display=\'none\'">' +
+                '<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-1.5 opacity-0 group-hover:opacity-100 transition">' +
+                    '<p class="text-white text-[10px] truncate">' + (img.title||'') + '</p>' +
+                '</div>' +
+                '<div class="absolute inset-0 bg-blue-500/0 group-hover:bg-blue-500/10 transition"></div>';
+
+            tile.addEventListener('click', function(){
+                selectGalleryImage(img.url);
+            });
+            grid.appendChild(tile);
+        });
+    }
+
+    function selectGalleryImage(url) {
+        if (!_pickerTargetId) return;
+        var input = document.getElementById(_pickerTargetId);
+        if (input) {
+            input.value = url;
+            input.dispatchEvent(new Event('input', {bubbles:true}));
+            // Update any inline preview next to this input
+            var preview = document.getElementById(_pickerTargetId + '_preview');
+            if (preview) {
+                preview.src = url;
+                preview.classList.remove('hidden');
+                preview.style.display = '';
+            }
+        }
+        closeGalleryPicker();
+    }
+
+    // Close on backdrop click
+    document.getElementById('galleryPickerModal').addEventListener('click', function(e){
+        if (e.target === this) closeGalleryPicker();
+    });
+    // Close on Escape
+    document.addEventListener('keydown', function(e){
+        if (e.key === 'Escape') closeGalleryPicker();
+    });
+})();
+</script>

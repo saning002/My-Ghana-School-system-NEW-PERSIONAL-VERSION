@@ -608,6 +608,20 @@ class WebsiteContentController extends Controller
     }
 
     // ─── Gallery ──────────────────────────────────────────────────────────
+    public function galleryPickerJson()
+    {
+        $images = \App\Models\Website\WebsiteGalleryImage::with('category')
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn($img) => [
+                'id'       => $img->id,
+                'url'      => $img->image_url,
+                'title'    => $img->title ?? '',
+                'category' => $img->category?->name ?? '',
+            ]);
+        return response()->json($images);
+    }
+
     public function galleryIndex()
     {
         return view('admin.website.gallery.index', [

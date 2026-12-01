@@ -731,6 +731,7 @@ Route::middleware(['tenant', 'role:admin'])->prefix('admin')->name('admin.')->gr
         Route::put('/events/{event}',     [WebsiteContentController::class, 'eventsUpdate'])->name('events.update');
         Route::delete('/events/{event}',  [WebsiteContentController::class, 'eventsDestroy'])->name('events.destroy');
         Route::get('/gallery',                   [WebsiteContentController::class, 'galleryIndex'])->name('gallery.index');
+        Route::get('/gallery/picker-json',       [WebsiteContentController::class, 'galleryPickerJson'])->name('gallery.picker.json');
         Route::post('/gallery/upload',           [WebsiteContentController::class, 'galleryUpload'])->name('gallery.upload');
         Route::delete('/gallery/{image}',        [WebsiteContentController::class, 'galleryDestroy'])->name('gallery.destroy');
         Route::post('/gallery/categories',       [WebsiteContentController::class, 'galleryCategoryStore'])->name('gallery.category.store');
