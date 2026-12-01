@@ -472,14 +472,23 @@ class WebsiteContentController extends Controller
                 ->getSchemaBuilder()
                 ->getColumnListing('site_settings');
 
-            // Filter to only columns that exist, but always keep JSON columns
-            $jsonAlwaysInclude = ['website_theme', 'theme_colors'];
-            $safeData = array_filter($data, function($v, $k) use ($existingColumns, $jsonAlwaysInclude) {
-                return in_array($k, $existingColumns) || in_array($k, $jsonAlwaysInclude);
+            // Always include these even if schema cache misses them
+            $alwaysInclude = [
+                'website_theme', 'theme_colors',
+                'about_hero_overlay', 'academics_hero_overlay',
+                'admissions_hero_overlay', 'contact_hero_overlay',
+                'hero_bg_images',
+                'about_hero_image', 'academics_hero_image',
+                'admissions_hero_image', 'contact_hero_image',
+                'announcement_text',
+            ];
+            $safeData = array_filter($data, function($v, $k) use ($existingColumns, $alwaysInclude) {
+                return in_array($k, $existingColumns) || in_array($k, $alwaysInclude);
             }, ARRAY_FILTER_USE_BOTH);
 
             // Remove null values for JSON columns so we don't wipe them
-            foreach ($jsonAlwaysInclude as $jk) {
+            $jsonNullProtect = ['website_theme', 'theme_colors'];
+            foreach ($jsonNullProtect as $jk) {
                 if (array_key_exists($jk, $safeData) && is_null($safeData[$jk])) {
                     unset($safeData[$jk]);
                 }
@@ -491,8 +500,27 @@ class WebsiteContentController extends Controller
                 ->update(array_merge($safeData, ['updated_at' => now()]));
 
         } catch (\Throwable $e) {
-            \Log::error('SiteSettings save failed: ' . $e->getMessage());
-            return back()->withErrors(['error' => 'Settings could not be saved: ' . $e->getMessage()])->withInput();
+            // If the error is a missing column, try adding it and retry once
+            if (str_contains($e->getMessage(), 'column') || str_contains($e->getMessage(), 'does not exist')) {
+                try {
+                    $conn = \Illuminate\Support\Facades\DB::connection('tenant');
+                    $existing2 = collect($conn->select("SELECT column_name FROM information_schema.columns WHERE table_name='site_settings'"))
+                        ->pluck('column_name')->all();
+                    foreach (array_keys($safeData) as $col) {
+                        if (!in_array($col, $existing2)) {
+                            try { $conn->statement("ALTER TABLE site_settings ADD COLUMN \"$col\" TEXT NULL"); } catch(\Throwable $ignored) {}
+                        }
+                    }
+                    $conn->table('site_settings')->where('id', $setting->id)
+                        ->update(array_merge($safeData, ['updated_at' => now()]));
+                } catch (\Throwable $e2) {
+                    \Log::error('SiteSettings save failed (retry): ' . $e2->getMessage());
+                    return back()->withErrors(['error' => 'Settings could not be saved: ' . $e2->getMessage()])->withInput();
+                }
+            } else {
+                \Log::error('SiteSettings save failed: ' . $e->getMessage());
+                return back()->withErrors(['error' => 'Settings could not be saved: ' . $e->getMessage()])->withInput();
+            }
         }
 
         // Bust theme cache so admin layout picks up new colours immediately
