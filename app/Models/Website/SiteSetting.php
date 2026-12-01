@@ -313,11 +313,19 @@ class SiteSetting extends Model
     {
         $saved = self::decodeJson($this->attributes['website_theme'] ?? null);
         if (!empty($saved)) {
+            // If navBg was never customised, the navbar follows the Secondary colour
+            // so the nav always reflects the school's theme (not a hardcoded navy).
+            if (!isset($saved['navBg']) || empty($saved['navBg'])) {
+                $saved['navBg'] = $saved['secondary'] ?? '#0a1f44';
+            }
             return array_merge(self::defaultWebsiteTheme(), $saved);
         }
         $legacy = self::decodeJson($this->attributes['theme_colors'] ?? null);
         if (!empty($legacy)) {
             $subset = array_intersect_key($legacy, array_flip(['primary','secondary','accent','text','bg','navBg']));
+            if (empty($subset['navBg']) && !empty($subset['secondary'])) {
+                $subset['navBg'] = $subset['secondary'];
+            }
             if (!empty($subset)) return array_merge(self::defaultWebsiteTheme(), $subset);
         }
         return self::defaultWebsiteTheme();

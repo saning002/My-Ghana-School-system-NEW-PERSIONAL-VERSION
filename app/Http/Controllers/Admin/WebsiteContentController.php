@@ -355,6 +355,10 @@ class WebsiteContentController extends Controller
             }
         }
         if (!empty($websiteThemeData)) {
+            // Navbar follows the Secondary colour unless navBg is explicitly set
+            if (isset($websiteThemeData['secondary']) && empty($websiteThemeData['navBg'])) {
+                $websiteThemeData['navBg'] = $websiteThemeData['secondary'];
+            }
             $existing = $setting->getOriginal('website_theme') ?? '{}';
             $existingArr = is_array($existing) ? $existing : (json_decode($existing ?: '{}', true) ?? []);
             $merged = array_merge(

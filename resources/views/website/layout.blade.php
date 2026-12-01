@@ -697,8 +697,8 @@
     }
   });
 
-  // ── Tilt effect on cards ──────────────────────────────────────────────
-  document.querySelectorAll('.why-card, .prog-card, .testi-card, .event-card, .news-main, .pc-card').forEach(function(card) {
+  // ── Tilt effect (program/news cards only — subtle) ─────────────────────
+  document.querySelectorAll('.prog-card, .news-main, .pc-card').forEach(function(card) {
     card.addEventListener('mousemove', function(e) {
       var rect = card.getBoundingClientRect();
       var x = (e.clientX - rect.left) / rect.width  - 0.5;
@@ -714,7 +714,7 @@
 
   // ── Inject portal-style animated mesh into every page hero ────────────
   (function injectMesh() {
-    document.querySelectorAll('.ab-hero,.ac-hero,.adm-hero,.ct-hero,.page-hero,.events-sec,.testi-section,.about-stats').forEach(function(hero) {
+    document.querySelectorAll('.ab-hero,.ac-hero,.adm-hero,.ct-hero,.page-hero,.events-sec').forEach(function(hero) {
       if (hero.dataset.meshed) return;
       hero.dataset.meshed = '1';
       var m = document.createElement('div');

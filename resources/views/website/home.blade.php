@@ -77,16 +77,16 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
 .stats-val{font-size:clamp(2.2rem,3.5vw,3rem);font-weight:900;color:var(--gold);display:block;line-height:1;}
 .stats-label{font-size:.75rem;color:var(--hero-text-muted);text-transform:uppercase;letter-spacing:.12em;margin-top:8px;display:block;}
 
-/* ── WHY CHOOSE US ── */
+/* ── WHY CHOOSE US — clean corporate cards ── */
 .why{background:#f8fafc;}
-.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
-.why-card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.06);border:1px solid #e8edf4;transition:all .25s;display:flex;flex-direction:column;}
-.why-card:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(0,0,0,.12);border-color:transparent;}
-.why-card-accent{height:4px;background:linear-gradient(90deg,var(--gold),var(--gold-dark));}
-.why-icon{width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,{{ $themeSecondary }},{{ $themeNavBg }});display:flex;align-items:center;justify-content:center;margin:28px 28px 0;font-size:1.4rem;color:var(--gold);}
-.why-body{padding:20px 28px 32px;flex:1;}
-.why-body h3{font-size:1.05rem;font-weight:800;color:var(--navy);margin-bottom:10px;}
-.why-body p{font-size:.9rem;color:#64748b;line-height:1.75;}
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.why-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:30px 28px;transition:border-color .2s, box-shadow .2s;display:flex;flex-direction:column;position:relative;}
+.why-card:hover{border-color:#cbd5e1;box-shadow:0 8px 24px rgba(15,23,42,.07);}
+.why-card::before{content:'';position:absolute;top:0;left:28px;width:36px;height:3px;background:var(--gold);border-radius:0 0 2px 2px;}
+.why-ico{width:44px;height:44px;border-radius:8px;background:var(--gold-pale);display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+.why-ico i{color:var(--gold-dark);font-size:1.05rem;}
+.why-body h3{font-size:1rem;font-weight:800;color:var(--navy);margin-bottom:9px;letter-spacing:-.01em;}
+.why-body p{font-size:.88rem;color:#64748b;line-height:1.75;}
 
 /* ── PROGRAMS ── */
 .programs-sec{background:#fff;}
@@ -132,14 +132,17 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
 .events-sec .section-header p{color:var(--hero-text-muted);}
 .events-sec .eyebrow{background:rgba(233,164,34,.15);border-color:rgba(233,164,34,.3);color:var(--gold);}
 .events-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
-.event-card{background:var(--hero-text-faint);border:1px solid var(--hero-border);border-radius:20px;padding:24px;display:flex;gap:18px;align-items:flex-start;transition:all .2s;}
+.event-card{background:var(--hero-text-faint);border:1px solid var(--hero-border);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:all .2s;}
 .event-card:hover{background:var(--hero-text-muted);transform:translateY(-3px);}
-.event-date-box{flex-shrink:0;width:52px;text-align:center;background:var(--gold);border-radius:12px;padding:8px 6px;color:{{ $themeSecondary }};}
+.event-img{position:relative;height:150px;background:linear-gradient(135deg,{{ $themeSecondary }},{{ $themeNavBg }});overflow:hidden;}
+.event-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.event-img .event-date-box{position:absolute;bottom:12px;left:12px;margin:0;width:52px;text-align:center;background:var(--gold);border-radius:12px;padding:8px 6px;color:{{ $themeSecondary }};box-shadow:0 4px 14px rgba(0,0,0,.3);}
 .event-date-box .edb-day{display:block;font-size:1.5rem;font-weight:900;line-height:1;}
 .event-date-box .edb-mon{display:block;font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;}
+.event-body{padding:18px 20px 20px;flex:1;display:flex;flex-direction:column;}
 .event-info h4{font-size:.92rem;font-weight:700;color:var(--hero-text);margin-bottom:5px;line-height:1.35;}
-.event-info p{font-size:.78rem;color:var(--hero-text-muted);line-height:1.5;}
-.event-loc{font-size:.72rem;color:var(--hero-text-faint);margin-top:6px;display:flex;align-items:center;gap:5px;}
+.event-info p{font-size:.78rem;color:var(--hero-text-muted);line-height:1.5;flex:1;}
+.event-loc{font-size:.72rem;color:var(--hero-text-faint);margin-top:10px;padding-top:10px;border-top:1px solid var(--hero-border);display:flex;align-items:center;gap:5px;}
 
 /* ── TESTIMONIALS ── */
 .testi-section{background:linear-gradient(160deg,{{ $themeSecondary }} 0%,{{ $themeNavBg }} 100%);}
@@ -301,8 +304,7 @@ $whyFeatures = $site->why_features ?? [
     <div class="why-grid">
       @foreach($whyFeatures as $f)
       <div class="why-card reveal">
-        <div class="why-card-accent"></div>
-        <div class="why-icon"><i class="fas {{ $f['icon'] ?? 'fa-star' }}"></i></div>
+        <div class="why-ico"><i class="fas {{ $f['icon'] ?? 'fa-star' }}"></i></div>
         <div class="why-body">
           <h3>{{ $f['title'] }}</h3>
           <p>{{ $f['desc'] }}</p>
@@ -421,14 +423,23 @@ $whyFeatures = $site->why_features ?? [
         try { $evDate = \Carbon\Carbon::parse($event->start_date ?? $event->date); } catch(\Throwable $e) { $evDate = now(); }
       @endphp
       <div class="event-card reveal" style="transition-delay:{{ $loop->index * 0.08 }}s;">
-        <div class="event-date-box">
-          <span class="edb-day">{{ $evDate->format('d') }}</span>
-          <span class="edb-mon">{{ $evDate->format('M') }}</span>
+        <div class="event-img">
+          @if(!empty($event->image_path))
+          <img src="{{ img_url($event->image_path) }}" alt="{{ $event->title }}" loading="lazy">
+          @endif
+          <div class="event-date-box">
+            <span class="edb-day">{{ $evDate->format('d') }}</span>
+            <span class="edb-mon">{{ $evDate->format('M') }}</span>
+          </div>
         </div>
-        <div class="event-info">
-          <h4>{{ $event->title }}</h4>
-          @if($event->description)<p>{{ Str::limit($event->description, 80) }}</p>@endif
-          @if(!empty($event->location))<p class="event-loc"><i class="fas fa-map-marker-alt"></i> {{ $event->location }}</p>@endif
+        <div class="event-body">
+          <div class="event-info">
+            <h4>{{ $event->title }}</h4>
+            @if($event->description)<p>{{ Str::limit($event->description, 90) }}</p>@endif
+          </div>
+          @if(!empty($event->location))
+          <p class="event-loc"><i class="fas fa-map-marker-alt"></i> {{ $event->location }}</p>
+          @endif
         </div>
       </div>
       @endforeach
