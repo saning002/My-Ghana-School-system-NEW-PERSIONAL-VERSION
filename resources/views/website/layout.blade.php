@@ -94,6 +94,13 @@
       --hero-text-faint: {{ $heroTextColor === '#ffffff' ? 'rgba(255,255,255,.42)' : 'rgba(17,24,39,.45)' }};
       --hero-border: {{ $heroTextColor === '#ffffff' ? 'rgba(255,255,255,.12)' : 'rgba(17,24,39,.12)' }};
       --nav-border: {{ $navBorderColor }};
+      /* Animation colours — adapt to light/dark theme automatically */
+      --mesh-line:  {{ $heroTextColor === '#ffffff' ? 'rgba(255,255,255,.05)' : 'rgba(233,164,34,.10)' }};
+      --mesh-dot:   {{ $heroTextColor === '#ffffff' ? 'rgba(233,164,34,.85)' : 'rgba(233,164,34,.75)' }};
+      --ring-color: {{ $heroTextColor === '#ffffff' ? 'rgba(233,164,34,.28)' : 'rgba(233,164,34,.35)' }};
+      --wave-color: {{ $heroTextColor === '#ffffff' ? 'rgba(255,255,255,.06)' : 'rgba(233,164,34,.05)' }};
+      --orb-gold:   {{ $heroTextColor === '#ffffff' ? 'rgba(233,164,34,.30)' : 'rgba(233,164,34,.22)' }};
+      --orb-teal:   {{ $heroTextColor === '#ffffff' ? 'rgba(8,145,178,.25)' : 'rgba(8,145,178,.16)' }};
       /* "?"? Static design tokens "?"?"? */
       --off-white:  #f8f7f4;
       --gray-100:   #f1f0ed;
@@ -125,10 +132,12 @@
     .container { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
     .section    { padding: 100px 0; }
     .section-sm { padding: 64px 0; }
-    .section-header { text-align: center; margin-bottom: 60px; }
-    .section-header .eyebrow { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-dark); margin-bottom: 14px; }
-    .section-header h2 { font-size: clamp(1.9rem, 3.5vw, 2.6rem); color: var(--navy); margin-bottom: 14px; }
-    .section-header p { font-size: 1.05rem; color: var(--gray-500); max-width: 540px; margin: 0 auto; line-height: 1.75; }
+    .section-header { text-align: center; margin-bottom: 60px; display: flex; flex-direction: column; align-items: center; gap: 0; }
+    .section-header .eyebrow { display: inline-flex; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-dark); margin-bottom: 14px; }
+    .section-header h2 { font-size: clamp(1.9rem, 3.5vw, 2.6rem); color: var(--navy); margin-bottom: 14px; display: block; position: relative; }
+    .section-header h2::after { content:''; position:absolute; left:50%; bottom:-10px; transform:translateX(-50%); width:0; height:3px; border-radius:3px; background:linear-gradient(90deg,var(--gold),transparent); transition:width .6s cubic-bezier(.22,1,.36,1); }
+    .section-header.visible h2::after { width:60px; }
+    .section-header p { font-size: 1.05rem; color: var(--gray-500); max-width: 540px; margin: 14px auto 0; line-height: 1.75; }
 
     /* Buttons */
     .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 28px; border-radius: 100px; font-weight: 700; font-size: .9rem; border: 2px solid transparent; transition: var(--trans); white-space: nowrap; letter-spacing: .01em; }
@@ -151,12 +160,11 @@
     .ann-bar a { color: var(--navy); text-decoration: underline; margin-left: 6px; }
     .ann-bar .ann-close { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.1rem; color: var(--navy); opacity: .6; padding: 4px; transition: opacity .15s; }
     .ann-bar .ann-close:hover { opacity: 1; }
-    /* Navbar — always solid so it's visible on ALL pages */
-    .nav { position: sticky; top: 0; left: 0; right: 0; z-index: 1000; transition: box-shadow .3s, background .3s; }
-    .nav .nav-inner { background: var(--nav-bg); }
-    /* Home hero only: JS adds .nav--hero-top to make it transparent */
-    .nav--hero-top .nav-inner { background: transparent !important; box-shadow: none !important; }
-    .nav--scrolled .nav-inner { background: var(--nav-bg) !important; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 4px 28px rgba(0,0,0,.26) !important; }
+    /* Navbar — ALWAYS solid, visible on every page immediately */
+    .nav { position: sticky; top: 0; left: 0; right: 0; z-index: 1000; transition: box-shadow .3s; }
+    .nav .nav-inner { background: var(--nav-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 2px 24px rgba(0,0,0,.2); }
+    /* nav--scrolled just adds a stronger shadow — no transparency ever */
+    .nav--scrolled .nav-inner { box-shadow: 0 4px 28px rgba(0,0,0,.3) !important; }
     .nav-inner { max-width: 1180px; margin: 0 auto; padding: 0 28px; height: 72px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid transparent; transition: var(--trans); }
     .nav-brand { display: flex; align-items: center; gap: 11px; text-decoration: none; }
     .nav-logo { width: 42px; height: 42px; flex-shrink: 0; }
@@ -185,14 +193,14 @@
     #page-wrapper { animation: page-in .45s cubic-bezier(.22,1,.36,1) both; }
     @keyframes page-in { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
 
-    /* Scroll reveal */
-    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1); }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-    .reveal-left { opacity: 0; transform: translateX(-36px); transition: opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1); }
+    /* Scroll reveal — MORE visible: bigger travel, longer ease */
+    .reveal { opacity: 0; transform: translateY(44px) scale(.985); transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
+    .reveal-left { opacity: 0; transform: translateX(-56px); transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1); }
     .reveal-left.visible { opacity: 1; transform: translateX(0); }
-    .reveal-right { opacity: 0; transform: translateX(36px); transition: opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1); }
+    .reveal-right { opacity: 0; transform: translateX(56px); transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1); }
     .reveal-right.visible { opacity: 1; transform: translateX(0); }
-    .reveal-scale { opacity: 0; transform: scale(.92); transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1); }
+    .reveal-scale { opacity: 0; transform: scale(.88); transition: opacity .75s cubic-bezier(.22,1,.36,1), transform .75s cubic-bezier(.22,1,.36,1); }
     .reveal-scale.visible { opacity: 1; transform: scale(1); }
 
     /* Stagger delays */
@@ -227,11 +235,6 @@
     /* Eyebrow badge entrance */
     .eyebrow { display: inline-flex; align-items: center; gap: 7px; background: rgba(233,164,34,.1); border: 1px solid rgba(233,164,34,.25); color: var(--gold-dark); padding: 5px 14px; border-radius: 100px; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 
-    /* Section header */
-    .section-header { text-align: center; margin-bottom: 52px; }
-    .section-header h2 { font-size: clamp(1.6rem,3.5vw,2.5rem); font-weight: 900; color: var(--navy); margin: 10px 0 14px; letter-spacing: -.02em; }
-    .section-header p { color: var(--gray-500); font-size: 1rem; max-width: 580px; margin: 0 auto; line-height: 1.72; }
-
     /* Floating particles (background) */
     @keyframes float-y { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-18px)} }
     @keyframes float-x { 0%,100%{transform:translateX(0)} 50%{transform:translateX(14px)} }
@@ -241,42 +244,38 @@
     /* Page transition overlay — instant */
     #page-transition { position: fixed; inset: 0; z-index: 9999; background: var(--nav-bg); pointer-events: none; opacity: 0; }
 
-    /* ═══ PORTAL-STYLE RICH ANIMATIONS (all pages) ══════════════════════ */
+    /* ═══ PORTAL-STYLE RICH ANIMATIONS (all pages, theme-aware) ═══════ */
     /* Animated gradient mesh background for heroes */
-    .page-hero, .ab-hero, .ac-hero, .adm-hero, .ct-hero { position: relative; }
-    .hero-mesh {
-      position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
-    }
+    .hero-mesh { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
     .hero-mesh .hm-grid {
       position: absolute; inset: 0;
       background-image:
-        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+        linear-gradient(var(--mesh-line, rgba(255,255,255,.05)) 1px, transparent 1px),
+        linear-gradient(90deg, var(--mesh-line, rgba(255,255,255,.05)) 1px, transparent 1px);
       background-size: 52px 52px;
-      animation: hm-grid-drift 26s linear infinite;
+      animation: hm-grid-drift 22s linear infinite;
     }
     @keyframes hm-grid-drift { from { background-position: 0 0; } to { background-position: 52px 52px; } }
     .hero-mesh .hm-orb {
-      position: absolute; border-radius: 50%; filter: blur(70px); pointer-events: none;
-      animation: hm-orb-float 9s ease-in-out infinite;
+      position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none;
+      animation: hm-orb-float 8s ease-in-out infinite;
     }
-    .hero-mesh .hm-orb-gold { width: 460px; height: 460px; background: radial-gradient(circle, rgba(233,164,34,.14) 0%, transparent 60%); top: -110px; right: -80px; }
-    .hero-mesh .hm-orb-teal { width: 340px; height: 340px; background: radial-gradient(circle, rgba(8,145,178,.12) 0%, transparent 60%); bottom: -70px; left: -50px; animation-delay: 4s; }
-    @keyframes hm-orb-float { 0%,100% { transform: scale(1); opacity: .7; } 50% { transform: scale(1.16); opacity: 1; } }
+    .hero-mesh .hm-orb-gold { width: 480px; height: 480px; background: radial-gradient(circle, var(--orb-gold, rgba(233,164,34,.28)) 0%, transparent 60%); top: -110px; right: -80px; }
+    .hero-mesh .hm-orb-teal { width: 380px; height: 380px; background: radial-gradient(circle, var(--orb-teal, rgba(8,145,178,.22)) 0%, transparent 60%); bottom: -70px; left: -50px; animation-delay: 4s; }    @keyframes hm-orb-float { 0%,100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.2); opacity: 1; } }
 
-    /* Floating particles on heroes */
-    .hm-dot { position: absolute; border-radius: 50%; pointer-events: none; animation: hm-dot-rise linear infinite; }
+    /* Floating particles on heroes — strong, theme-aware colour */
+    .hm-dot { position: absolute; border-radius: 50%; pointer-events: none; background: var(--mesh-dot, rgba(233,164,34,.8)); animation: hm-dot-rise linear infinite; box-shadow: 0 0 8px var(--mesh-dot, rgba(233,164,34,.5)); }
     @keyframes hm-dot-rise {
-      0%   { transform: translateY(0) scale(1); opacity: .5; }
-      100% { transform: translateY(-60vh) scale(.5); opacity: 0; }
+      0%   { transform: translateY(0) scale(1); opacity: .85; }
+      100% { transform: translateY(-55vh) scale(.4); opacity: 0; }
     }
 
-    /* Rotating accent rings */
-    .hm-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(233,164,34,.12); animation: hm-ring-spin linear infinite; pointer-events: none; }
+    /* Rotating accent rings — theme-aware */
+    .hm-ring { position: absolute; border-radius: 50%; border: 1.5px solid var(--ring-color, rgba(233,164,34,.28)); animation: hm-ring-spin linear infinite; pointer-events: none; }
     @keyframes hm-ring-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 
     /* Wave shimmer sweep across heroes */
-    .hm-wave { position: absolute; left: -60%; top: 0; width: 45%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.03), transparent); animation: hm-wave-sweep 9s ease-in-out infinite; pointer-events: none; }
+    .hm-wave { position: absolute; left: -60%; top: 0; width: 45%; height: 100%; background: linear-gradient(90deg, transparent, var(--wave-color, rgba(255,255,255,.06)), transparent); animation: hm-wave-sweep 9s ease-in-out infinite; pointer-events: none; }
     .hm-wave.w2 { animation-delay: 4.5s; width: 32%; }
     @keyframes hm-wave-sweep { 0% { left: -60%; } 100% { left: 115%; } }
 
@@ -588,18 +587,11 @@
   var st   = document.getElementById('scrollTop');
   var pt   = document.getElementById('page-transition');
 
-  // Only show transparent nav on home page when hero is visible
-  var isHomePage = document.querySelector('.hero') !== null;
-
   function onScroll() {
     var y = window.scrollY;
-    if (isHomePage) {
-      nav.classList.toggle('nav--hero-top', y < 60);
-      nav.classList.toggle('nav--scrolled',  y >= 60);
-    } else {
-      nav.classList.remove('nav--hero-top');
-      nav.classList.add('nav--scrolled');
-    }
+    // Nav is ALWAYS solid — only strengthen shadow on scroll
+    nav.classList.remove('nav--hero-top');
+    nav.classList.toggle('nav--scrolled', y > 24);
     if (st) st.classList.toggle('show', y > 320);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -636,7 +628,7 @@
   }
 
   // ── Scroll-reveal IntersectionObserver ───────────────────────────────
-  var revealClasses = ['.reveal', '.reveal-left', '.reveal-right', '.reveal-scale'];
+  var revealClasses = ['.reveal', '.reveal-left', '.reveal-right', '.reveal-scale', '.section-header'];
   var revealEls = document.querySelectorAll(revealClasses.join(','));
 
   if ('IntersectionObserver' in window && revealEls.length) {
@@ -707,7 +699,7 @@
 
   // ── Inject portal-style animated mesh into every page hero ────────────
   (function injectMesh() {
-    document.querySelectorAll('.ab-hero,.ac-hero,.adm-hero,.ct-hero,.page-hero,.events-sec').forEach(function(hero) {
+    document.querySelectorAll('.ab-hero,.ac-hero,.adm-hero,.ct-hero,.page-hero,.events-sec,.testi-section,.about-stats').forEach(function(hero) {
       if (hero.dataset.meshed) return;
       hero.dataset.meshed = '1';
       var m = document.createElement('div');
