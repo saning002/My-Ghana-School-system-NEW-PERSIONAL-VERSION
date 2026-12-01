@@ -4,7 +4,7 @@
 @section('content')
 @php $s = $setting; @endphp
 
-<form method="POST" action="{{ route('admin.website.site-settings.save') }}" enctype="multipart/form-data" class="space-y-5">
+<form method="POST" action="{{ route('admin.website.site-settings.debug') }}" enctype="multipart/form-data" class="space-y-5">
 @csrf
 @if($errors->any())
 <div class="rounded-2xl bg-red-50 border border-red-200 px-5 py-4 text-sm text-red-800">

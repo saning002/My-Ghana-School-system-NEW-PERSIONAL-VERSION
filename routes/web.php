@@ -718,6 +718,17 @@ Route::middleware(['tenant', 'role:admin'])->prefix('admin')->name('admin.')->gr
         Route::get('/',              [WebsiteContentController::class, 'dashboard'])->name('dashboard');
         Route::get('/site-settings', [WebsiteContentController::class, 'siteSettings'])->name('site-settings');
         Route::post('/site-settings',[WebsiteContentController::class, 'siteSettingsSave'])->name('site-settings.save');
+        Route::post('/site-settings-debug', function(\Illuminate\Http\Request $r) {
+            return response()->json([
+                'about_hero_overlay'      => $r->input('about_hero_overlay',      'NOT POSTED'),
+                'academics_hero_overlay'  => $r->input('academics_hero_overlay',  'NOT POSTED'),
+                'admissions_hero_overlay' => $r->input('admissions_hero_overlay', 'NOT POSTED'),
+                'contact_hero_overlay'    => $r->input('contact_hero_overlay',    'NOT POSTED'),
+                'hero_bg_images'          => $r->input('hero_bg_images',          'NOT POSTED'),
+                'site_name'               => $r->input('site_name',               'NOT POSTED'),
+                'all_keys'                => array_keys($r->except(['_token'])),
+            ], 200, [], JSON_PRETTY_PRINT);
+        })->name('site-settings.debug');
         Route::get('/blog',              [WebsiteContentController::class, 'blogIndex'])->name('blog.index');
         Route::get('/blog/create',       [WebsiteContentController::class, 'blogCreate'])->name('blog.create');
         Route::post('/blog',             [WebsiteContentController::class, 'blogStore'])->name('blog.store');
