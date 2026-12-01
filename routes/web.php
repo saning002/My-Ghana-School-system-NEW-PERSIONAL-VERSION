@@ -2256,6 +2256,139 @@ Route::get('/setup/delete-payment', function (\Illuminate\Http\Request $request)
     return response()->json(['deleted' => $deleted, 'payment_id' => $paymentId]);
 });
 
+// ── Add missing site_settings columns to ALL tenant DBs ───────────────────
+// The website settings save silently drops fields whose DB columns don't
+// exist. This adds every fillable SiteSetting column that's missing.
+// Hit: /setup/add-site-settings-columns
+Route::get('/setup/add-site-settings-columns', function () {
+    $results = [];
+
+    // Full list of all website CMS columns
+    $cols = [
+        // identity + announcement
+        'announcement_text',
+        // home page
+        'home_page_title','home_news_badge','home_read_more_text','home_explore_text',
+        'home_view_all_programs_text','home_prog_badge_text','home_enroll_label',
+        'cta_title','cta_subtitle','cta_primary_text','cta_secondary_text',
+        'why_eyebrow','why_title','why_subtitle','why_features',
+        'programs_eyebrow','programs_title','programs_subtitle',
+        'testimonials_eyebrow','testimonials_title','testimonials_subtitle',
+        'blog_eyebrow','blog_title','blog_subtitle',
+        'events_eyebrow','events_title','events_subtitle',
+        'stats','hero_minis','hero_eyebrow','hero_panel_title','hero_panel_subtitle',
+        'hero_cta_primary_text','hero_cta_secondary_text',
+        // about
+        'about_eyebrow','about_mv_title','about_story_title','about_story_text',
+        'about_timeline','about_cta_title','about_cta_subtitle',
+        'about_hero_title','about_hero_subtitle','about_mv_subtitle',
+        'about_mission_card_title','about_vision_card_title',
+        'about_history_eyebrow','about_story_eyebrow','about_values_eyebrow',
+        'about_apply_btn_text','about_contact_btn_text',
+        'about_seo_title','about_seo_desc',
+        'core_values_title','core_values_subtitle','core_values',
+        'mission','vision','history',
+        // academics
+        'academics_hero_title','academics_hero_subtitle','academics_eyebrow',
+        'academics_section_title','academics_section_subtitle','academics_section_eyebrow',
+        'academics_empty_text','academics_apply_btn','academics_contact_btn',
+        'academics_curriculum_label','academics_highlights_label','academics_schedule_label',
+        'academics_cta_text','academics_cta_btn1_text','academics_cta_btn2_text','academics_cta_btn3_text',
+        'academics_prog_badge_text','academics_details_btn','academics_less_btn',
+        'academics_open_enrolment','academics_level_prefix',
+        'academics_seo_title','academics_seo_desc',
+        // admissions
+        'admissions_eyebrow','admissions_title','admissions_subtitle',
+        'admissions_steps_eyebrow','admissions_steps','admissions_requirements',
+        'admissions_hero_title','admissions_hero_subtitle',
+        'admissions_req_title','admissions_req_subtitle',
+        'admissions_cta_title','admissions_cta_subtitle','admissions_apply_btn','admissions_info',
+        'admissions_seo_title','admissions_seo_desc',
+        'admissions_faq_eyebrow','admissions_faq_title','admissions_faq_subtitle',
+        'admissions_info_panel_title',
+        'faq_applications_open','faq_age_groups','faq_process_duration','faq_scholarships','faq_visit',
+        // portal page
+        'portal_intro_title','portal_intro_subtitle',
+        'portal_student_title','portal_student_desc',
+        'portal_teacher_title','portal_teacher_desc',
+        'portal_staff_title','portal_staff_desc',
+        'portal_parent_title','portal_parent_desc','portal_help_text',
+        // contact
+        'contact_email','contact_phone','address','office_hours','contact_subjects',
+        'map_embed_url','facebook','twitter','instagram','youtube',
+        'contact_hero_title','contact_hero_subtitle','contact_eyebrow',
+        'contact_info_title','contact_info_subtitle',
+        'contact_form_title','contact_form_subtitle','contact_submit_text',
+        'contact_phone_label','contact_email_label','contact_address_label',
+        'contact_name_label','contact_email_field_label','contact_phone_field_label',
+        'contact_subject_label','contact_message_label','contact_subject_placeholder',
+        'contact_seo_title','contact_seo_desc',
+        // staff
+        'staff_eyebrow','staff_title','staff_subtitle',
+        // nav labels
+        'nav_brand_sub','nav_enroll_text','nav_portal_text',
+        'nav_home_text','nav_about_text','nav_academics_text','nav_admissions_text',
+        'nav_blog_text','nav_events_text','nav_gallery_text','nav_staff_text','nav_contact_text',
+        // footer
+        'footer_site_name','footer_tagline','footer_programs','footer_nav_title',
+        'footer_programs_title','footer_apply_text','footer_contact_title',
+        'footer_address','footer_phone','footer_email','footer_office_hours',
+        'footer_portal_text','footer_copyright',
+        'footer_privacy_text','footer_privacy_url',
+        'footer_terms_text','footer_terms_url',
+        'footer_support_text','footer_support_url',
+    ];
+
+    $tenants = \App\Models\Tenant::on('pgsql')->whereNotNull('db_name')->get();
+
+    foreach ($tenants as $tenant) {
+        $added = 0; $errors = [];
+        try {
+            // Isolated connection (direct endpoint, no pooler)
+            $cfg = [
+                'driver'   => 'pgsql',
+                'host'     => str_replace('-pooler', '', $tenant->db_host),
+                'port'     => $tenant->db_port ?: 5432,
+                'database' => $tenant->db_name,
+                'username' => $tenant->db_username,
+                'password' => $tenant->db_password,
+                'charset'  => 'utf8',
+                'schema'   => 'public',
+                'sslmode'  => 'require',
+            ];
+            \Illuminate\Support\Facades\Config::set('database.connections.addcols_' . $tenant->id, $cfg);
+            $conn = \Illuminate\Support\Facades\DB::connection('addcols_' . $tenant->id);
+
+            $existing = collect($conn->select("SELECT column_name FROM information_schema.columns WHERE table_name='site_settings'"))
+                ->pluck('column_name')->all();
+
+            foreach ($cols as $col) {
+                if (in_array($col, $existing)) continue;
+                try {
+                    $conn->statement("ALTER TABLE site_settings ADD COLUMN \"$col\" TEXT NULL");
+                    $added++;
+                } catch (\Throwable $e) {
+                    $errors[] = "$col: " . substr($e->getMessage(), 0, 80);
+                }
+            }
+
+            $results[] = "✅ [{$tenant->name}] added {$added} column(s)" . (count($errors) ? " | ⚠️ " . count($errors) . " errors" : "");
+            \Illuminate\Support\Facades\DB::purge('addcols_' . $tenant->id);
+        } catch (\Throwable $e) {
+            $results[] = "❌ [{$tenant->name}] " . substr($e->getMessage(), 0, 120);
+        }
+    }
+
+    // Clear settings cache so the new columns are picked up
+    \Illuminate\Support\Facades\Cache::flush();
+
+    return response()->json([
+        'status'  => 'done',
+        'results' => $results,
+        'next'    => 'Now re-enter your announcement in Website Settings → Identity and save',
+    ], 200, [], JSON_PRETTY_PRINT);
+});
+
 // ── Fix double-encoded JSON in site_settings for all tenants ─────────────
 // Hit: /setup/fix-site-settings-json?tenant=saning1-academy
 Route::get('/setup/fix-site-settings-json', function (\Illuminate\Http\Request $request) {
