@@ -792,7 +792,7 @@
                     <input type="hidden" name="about_hero_overlay" id="aboutOverlayHidden" value="{{ $aboutOvVal }}">
                     <input type="range" min="0" max="90" value="{{ $aboutOvVal }}"
                            class="w-full accent-orange-500"
-                           oninput="document.getElementById('aboutOverlayVal').textContent=this.value+'%';document.getElementById('aboutOverlayHidden').value=this.value">
+                           oninput="document.getElementById('aboutOverlayVal').textContent=this.value+'%';document.getElementById('aboutOverlayMaster').value=this.value">
                     <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>0% — full image</span><span>90% — heavy tint</span></div>
                 </div>
             </div>
@@ -939,7 +939,7 @@
                 <p class="text-[10px] text-gray-400 mb-1">Controls the dark brand-colour tint over your hero image. Higher = more readable text.</p>
                 <input type="hidden" name="academics_hero_overlay" id="acOverlayHidden" value="{{ $acOvVal }}">
                 <input type="range" min="0" max="90" value="{{ $acOvVal }}" class="w-full accent-indigo-500"
-                       oninput="document.getElementById('acOverlayVal').textContent=this.value+'%';document.getElementById('acOverlayHidden').value=this.value">
+                       oninput="document.getElementById('acOverlayVal').textContent=this.value+'%';document.getElementById('acOverlayMaster').value=this.value">
                 <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>0% — full image</span><span>90% — heavy tint</span></div>
             </div>
         </div>
@@ -1131,7 +1131,7 @@
                 <p class="text-[10px] text-gray-400 mb-1">Controls the dark brand-colour tint over your hero image. Higher = more readable text.</p>
                 <input type="hidden" name="admissions_hero_overlay" id="admOverlayHidden" value="{{ $admOvVal }}">
                 <input type="range" min="0" max="90" value="{{ $admOvVal }}" class="w-full accent-green-500"
-                       oninput="document.getElementById('admOverlayVal').textContent=this.value+'%';document.getElementById('admOverlayHidden').value=this.value">
+                       oninput="document.getElementById('admOverlayVal').textContent=this.value+'%';document.getElementById('admOverlayMaster').value=this.value">
                 <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>0% — full image</span><span>90% — heavy tint</span></div>
             </div>
             <div class="grid grid-cols-2 gap-3 mt-3">
@@ -1409,7 +1409,7 @@
                 <p class="text-[10px] text-gray-400 mb-1">Controls the dark brand-colour tint over your hero image. Higher = more readable text.</p>
                 <input type="hidden" name="contact_hero_overlay" id="ctOverlayHidden" value="{{ $ctOvVal }}">
                 <input type="range" min="0" max="90" value="{{ $ctOvVal }}" class="w-full accent-rose-500"
-                       oninput="document.getElementById('ctOverlayVal').textContent=this.value+'%';document.getElementById('ctOverlayHidden').value=this.value">
+                       oninput="document.getElementById('ctOverlayVal').textContent=this.value+'%';document.getElementById('ctOverlayMaster').value=this.value">
                 <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>0% — full image</span><span>90% — heavy tint</span></div>
             </div>
         </div>
@@ -1656,6 +1656,22 @@
         <i class="fas fa-external-link-alt mr-2"></i>View Website
     </a>
 </div>
+
+{{-- ── Always-submitted overlay opacity values ──────────────────────────
+     These hidden inputs live OUTSIDE all collapse panels so they are
+     always submitted regardless of which panel is open or closed.
+     The range sliders inside the collapse panels update these via JS.
+──────────────────────────────────────────────────────────────────────── --}}
+@php
+$_aboutOv = old('about_hero_overlay',      $s->attributes['about_hero_overlay']      ?? 55);
+$_acOv    = old('academics_hero_overlay',  $s->attributes['academics_hero_overlay']  ?? 55);
+$_admOv   = old('admissions_hero_overlay', $s->attributes['admissions_hero_overlay'] ?? 55);
+$_ctOv    = old('contact_hero_overlay',    $s->attributes['contact_hero_overlay']    ?? 55);
+@endphp
+<input type="hidden" name="about_hero_overlay"      id="aboutOverlayMaster"      value="{{ $_aboutOv }}">
+<input type="hidden" name="academics_hero_overlay"  id="acOverlayMaster"         value="{{ $_acOv }}">
+<input type="hidden" name="admissions_hero_overlay" id="admOverlayMaster"        value="{{ $_admOv }}">
+<input type="hidden" name="contact_hero_overlay"    id="ctOverlayMaster"         value="{{ $_ctOv }}">
 
 </form>
 

@@ -499,6 +499,15 @@ class WebsiteContentController extends Controller
                 ->where('id', $setting->id)
                 ->update(array_merge($safeData, ['updated_at' => now()]));
 
+            \Log::info('SiteSettings saved overlay values', [
+                'about_hero_overlay'      => $safeData['about_hero_overlay']      ?? 'NOT IN SAVEDATA',
+                'academics_hero_overlay'  => $safeData['academics_hero_overlay']  ?? 'NOT IN SAVEDATA',
+                'admissions_hero_overlay' => $safeData['admissions_hero_overlay'] ?? 'NOT IN SAVEDATA',
+                'contact_hero_overlay'    => $safeData['contact_hero_overlay']    ?? 'NOT IN SAVEDATA',
+                'data_had_about'          => array_key_exists('about_hero_overlay', $data) ? $data['about_hero_overlay'] : 'NOT IN DATA',
+                'request_had_about'       => $request->input('about_hero_overlay', 'NOT SUBMITTED'),
+            ]);
+
         } catch (\Throwable $e) {
             // If the error is a missing column, try adding it and retry once
             if (str_contains($e->getMessage(), 'column') || str_contains($e->getMessage(), 'does not exist')) {
