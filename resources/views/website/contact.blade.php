@@ -15,9 +15,10 @@ if (strlen($pr) === 3) $pr = $pr[0].$pr[0].$pr[1].$pr[1].$pr[2].$pr[2];
 $secHx = ltrim($sec, '#');
 if (strlen($secHx) === 3) $secHx = $secHx[0].$secHx[0].$secHx[1].$secHx[1].$secHx[2].$secHx[2];
 $secR2 = hexdec(substr($secHx,0,2)); $secG2 = hexdec(substr($secHx,2,2)); $secB2 = hexdec(substr($secHx,4,2));
-$ctOverlayOp   = ($ctImg ? (int)($site->attributes['contact_hero_overlay'] ?? 55) : 0) / 100;
+$ctOverlayOp   = (int)($site->attributes['contact_hero_overlay'] ?? ($ctImg ? 55 : 0));
+$_ctOp         = ($ctOverlayOp > 0 || $site->attributes['contact_hero_overlay'] !== null) ? $ctOverlayOp / 100 : 0;
 $ctHeroBg      = $ctImg ? 'background:url('.$ctImg.') center/cover no-repeat;' : 'background:linear-gradient(155deg,'.$sec.' 0%,'.$nav.' 100%);';
-$ctHeroOverlay = $ctImg ? 'background:rgba('.$secR2.','.$secG2.','.$secB2.','.$ctOverlayOp.');' : 'background:transparent;';
+$ctHeroOverlay = $_ctOp > 0 ? 'background:rgba('.$secR2.','.$secG2.','.$secB2.','.$_ctOp.');' : 'background:transparent;';
 @endphp
 .ct-hero{padding:140px 0 80px;{{ $ctHeroBg }}position:relative;overflow:hidden;text-align:center;}
 .ct-hero .ct-hero-overlay{position:absolute;inset:0;{{ $ctHeroOverlay }}z-index:1;pointer-events:none;}

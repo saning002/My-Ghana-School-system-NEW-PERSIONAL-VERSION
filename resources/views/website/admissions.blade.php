@@ -15,9 +15,10 @@ if (strlen($pr) === 3) $pr = $pr[0].$pr[0].$pr[1].$pr[1].$pr[2].$pr[2];
 $secHx = ltrim($sec, '#');
 if (strlen($secHx) === 3) $secHx = $secHx[0].$secHx[0].$secHx[1].$secHx[1].$secHx[2].$secHx[2];
 $secR2 = hexdec(substr($secHx,0,2)); $secG2 = hexdec(substr($secHx,2,2)); $secB2 = hexdec(substr($secHx,4,2));
-$admOverlayOp   = ($admImg ? (int)($site->attributes['admissions_hero_overlay'] ?? 55) : 0) / 100;
+$admOverlayOp   = (int)($site->attributes['admissions_hero_overlay'] ?? ($admImg ? 55 : 0));
+$_admOp         = ($admOverlayOp > 0 || $site->attributes['admissions_hero_overlay'] !== null) ? $admOverlayOp / 100 : 0;
 $admHeroBg      = $admImg ? 'background:url('.$admImg.') center/cover no-repeat;' : 'background:linear-gradient(155deg,'.$sec.' 0%,'.$nav.' 100%);';
-$admHeroOverlay = $admImg ? 'background:rgba('.$secR2.','.$secG2.','.$secB2.','.$admOverlayOp.');' : 'background:transparent;';
+$admHeroOverlay = $_admOp > 0 ? 'background:rgba('.$secR2.','.$secG2.','.$secB2.','.$_admOp.');' : 'background:transparent;';
 @endphp
 .adm-hero{padding:140px 0 80px;{{ $admHeroBg }}position:relative;overflow:hidden;text-align:center;}
 .adm-hero .adm-hero-overlay{position:absolute;inset:0;{{ $admHeroOverlay }}z-index:1;pointer-events:none;}
