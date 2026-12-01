@@ -112,14 +112,17 @@
     .card { background: var(--white); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); transition: var(--trans); border: 1px solid var(--gray-200); }
     .card-hover:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: transparent; }
     /* Announcement bar */
-    .ann-bar { position: relative; z-index: 1001; background: var(--gold); color: var(--navy); text-align: center; padding: 9px 40px; font-size: .82rem; font-weight: 700; line-height: 1.4; }
+    .ann-bar { position: relative; z-index: 1001; background: var(--gold); color: var(--navy); text-align: center; padding: 9px 40px; font-size: .82rem; font-weight: 700; line-height: 1.4; animation: ann-drop .5s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes ann-drop { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
     .ann-bar a { color: var(--navy); text-decoration: underline; margin-left: 6px; }
-    .ann-bar .ann-close { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.1rem; color: var(--navy); opacity: .6; padding: 4px; }
+    .ann-bar .ann-close { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.1rem; color: var(--navy); opacity: .6; padding: 4px; transition: opacity .15s; }
     .ann-bar .ann-close:hover { opacity: 1; }
-    /* Navbar */
-    .nav { position: sticky; top: 0; left: 0; right: 0; z-index: 1000; transition: var(--trans); }
-    .nav--top .nav-inner { background: transparent; border-bottom-color: transparent; }
-    .nav--scrolled .nav-inner { background: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 4px 28px rgba(0,0,0,.22); }
+    /* Navbar — always solid so it's visible on ALL pages */
+    .nav { position: sticky; top: 0; left: 0; right: 0; z-index: 1000; transition: box-shadow .3s, background .3s; }
+    .nav .nav-inner { background: var(--nav-bg); }
+    /* Home hero only: JS adds .nav--hero-top to make it transparent */
+    .nav--hero-top .nav-inner { background: transparent !important; box-shadow: none !important; }
+    .nav--scrolled .nav-inner { background: var(--nav-bg) !important; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 4px 28px rgba(0,0,0,.26) !important; }
     .nav-inner { max-width: 1180px; margin: 0 auto; padding: 0 28px; height: 72px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid transparent; transition: var(--trans); }
     .nav-brand { display: flex; align-items: center; gap: 11px; text-decoration: none; }
     .nav-logo { width: 42px; height: 42px; flex-shrink: 0; }
@@ -142,6 +145,68 @@
     /* Mobile nav */
     .mobile-nav { display: none; position: fixed; inset: 0; top: 72px; background: var(--nav-bg); opacity:.98; backdrop-filter: blur(20px); padding: 20px; z-index: 998; flex-direction: column; }
     .mobile-nav.open { display: flex; }
+
+    /* ═══ PAGE TRANSITIONS & GLOBAL ANIMATIONS ═══════════════════════════ */
+    /* Page enter animation */
+    #page-wrapper { animation: page-in .45s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes page-in { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left { opacity: 0; transform: translateX(-36px); transition: opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1); }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right { opacity: 0; transform: translateX(36px); transition: opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1); }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+    .reveal-scale { opacity: 0; transform: scale(.92); transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1); }
+    .reveal-scale.visible { opacity: 1; transform: scale(1); }
+
+    /* Stagger delays */
+    .reveal:nth-child(1),.reveal-left:nth-child(1),.reveal-right:nth-child(1){ transition-delay:.05s }
+    .reveal:nth-child(2),.reveal-left:nth-child(2),.reveal-right:nth-child(2){ transition-delay:.12s }
+    .reveal:nth-child(3),.reveal-left:nth-child(3),.reveal-right:nth-child(3){ transition-delay:.19s }
+    .reveal:nth-child(4),.reveal-left:nth-child(4),.reveal-right:nth-child(4){ transition-delay:.26s }
+    .reveal:nth-child(5){ transition-delay:.33s }
+    .reveal:nth-child(6){ transition-delay:.40s }
+
+    /* Section entrance */
+    .section-header { animation: none; }
+    .section-header.visible { animation: none; }
+
+    /* Counter animation */
+    .count-up { display: block; }
+
+    /* Hover lift */
+    .hover-lift { transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s; }
+    .hover-lift:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,.14); }
+
+    /* Shimmer on cards */
+    .shimmer-card { position: relative; overflow: hidden; }
+    .shimmer-card::after { content:''; position:absolute; inset:0; background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.12) 50%,transparent 60%); transform:translateX(-100%); transition:transform .6s ease; }
+    .shimmer-card:hover::after { transform:translateX(100%); }
+
+    /* Button pulse */
+    .btn-primary { position: relative; overflow: hidden; }
+    .btn-primary::after { content:''; position:absolute; inset:0; background:rgba(255,255,255,.18); transform:scaleX(0); transform-origin:left; transition:transform .3s ease; border-radius:inherit; }
+    .btn-primary:hover::after { transform:scaleX(1); }
+
+    /* Eyebrow badge entrance */
+    .eyebrow { display: inline-flex; align-items: center; gap: 7px; background: rgba(233,164,34,.1); border: 1px solid rgba(233,164,34,.25); color: var(--gold-dark); padding: 5px 14px; border-radius: 100px; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+
+    /* Section header */
+    .section-header { text-align: center; margin-bottom: 52px; }
+    .section-header h2 { font-size: clamp(1.6rem,3.5vw,2.5rem); font-weight: 900; color: var(--navy); margin: 10px 0 14px; letter-spacing: -.02em; }
+    .section-header p { color: var(--gray-500); font-size: 1rem; max-width: 580px; margin: 0 auto; line-height: 1.72; }
+
+    /* Floating particles (background) */
+    @keyframes float-y { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-18px)} }
+    @keyframes float-x { 0%,100%{transform:translateX(0)} 50%{transform:translateX(14px)} }
+    @keyframes spin-slow { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+    @keyframes pulse-ring { 0%{transform:scale(1);opacity:.6} 100%{transform:scale(1.8);opacity:0} }
+
+    /* Page transition overlay */
+    #page-transition { position: fixed; inset: 0; z-index: 9999; background: var(--nav-bg); pointer-events: none; opacity: 0; transition: opacity .28s ease; }
+    #page-transition.leaving { opacity: 1; pointer-events: all; }
     .mobile-nav a { display: flex; align-items: center; gap: 14px; padding: 15px 16px; color: rgba(255,255,255,.82); font-size: .98rem; font-weight: 600; border-radius: 12px; transition: var(--trans); }
     .mobile-nav a:hover { background: rgba(255,255,255,.07); color: var(--white); }
     .mobile-nav a i { width: 18px; text-align: center; color: var(--gold); opacity: .85; font-size: .9rem; }
@@ -240,11 +305,11 @@
 <body>
 
 {{-- Announcement bar — above sticky nav so it doesn't overlap --}}
-@if(!empty($site->tagline))
+@if(!empty($site->announcement_text ?? $site->tagline))
 <div class="ann-bar" id="ann-bar">
   <i class="fas fa-bullhorn" style="margin-right:7px;opacity:.7;"></i>
-  {{ $site->tagline }}
-  <button onclick="document.getElementById('ann-bar').style.display='none';document.documentElement.style.setProperty('--ann-h','0px')" class="ann-close" aria-label="Close">&times;</button>
+  {{ $site->announcement_text ?? $site->tagline }}
+  <button onclick="document.getElementById('ann-bar').style.display='none'" class="ann-close" aria-label="Dismiss">&times;</button>
 </div>
 @endif
 
@@ -323,7 +388,10 @@
 </div>
 @endif
 
-<main id="main">@yield('content')</main>
+{{-- Page transition overlay --}}
+<div id="page-transition"></div>
+
+<main id="main" id="page-wrapper">@yield('content')</main>
 
 {{-- "?"? FOOTER "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"? --}}
 <footer class="footer">
@@ -412,36 +480,133 @@
 
 <script>
 (function(){
-  var nav = document.getElementById('mainNav');
-  var hbg = document.getElementById('hamburger');
-  var mob = document.getElementById('mobileNav');
-  var st  = document.getElementById('scrollTop');
+  var nav  = document.getElementById('mainNav');
+  var hbg  = document.getElementById('hamburger');
+  var mob  = document.getElementById('mobileNav');
+  var st   = document.getElementById('scrollTop');
+  var pt   = document.getElementById('page-transition');
+
+  // Only show transparent nav on home page when hero is visible
+  var isHomePage = document.querySelector('.hero') !== null;
 
   function onScroll() {
     var y = window.scrollY;
-    nav.classList.toggle('nav--top', y < 40);
-    nav.classList.toggle('nav--scrolled', y >= 40);
-    st.classList.toggle('show', y > 320);
+    if (isHomePage) {
+      nav.classList.toggle('nav--hero-top', y < 60);
+      nav.classList.toggle('nav--scrolled',  y >= 60);
+    } else {
+      nav.classList.remove('nav--hero-top');
+      nav.classList.add('nav--scrolled');
+    }
+    if (st) st.classList.toggle('show', y > 320);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  hbg.addEventListener('click', function() {
+  if (hbg) hbg.addEventListener('click', function() {
     var open = mob.classList.toggle('open');
     hbg.classList.toggle('open', open);
     hbg.setAttribute('aria-expanded', open);
     document.body.style.overflow = open ? 'hidden' : '';
   });
-  mob.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ mob.classList.remove('open'); hbg.classList.remove('open'); document.body.style.overflow = ''; }); });
+  if (mob) mob.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){ mob.classList.remove('open'); hbg.classList.remove('open'); document.body.style.overflow = ''; });
+  });
+  if (st) st.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
-  st.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  // ── Page transition ───────────────────────────────────────────────────
+  if (pt) {
+    document.querySelectorAll('a[href]').forEach(function(link) {
+      var href = link.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript') || link.target === '_blank') return;
+      link.addEventListener('click', function(e) {
+        var dest = link.href;
+        if (dest && dest !== window.location.href && !dest.includes('#')) {
+          e.preventDefault();
+          pt.classList.add('leaving');
+          setTimeout(function(){ window.location.href = dest; }, 260);
+        }
+      });
+    });
+    // Fade in on arrival
+    pt.classList.remove('leaving');
+  }
 
-  var io = new IntersectionObserver(function(entries) {
-    entries.forEach(function(e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold: 0.1 });
-  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+  // ── Scroll-reveal IntersectionObserver ───────────────────────────────
+  var revealClasses = ['.reveal', '.reveal-left', '.reveal-right', '.reveal-scale'];
+  var revealEls = document.querySelectorAll(revealClasses.join(','));
 
-  document.querySelectorAll('.flash').forEach(function(el){
+  if ('IntersectionObserver' in window && revealEls.length) {
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(function(el) { io.observe(el); });
+  } else {
+    // Fallback: show everything
+    revealEls.forEach(function(el) { el.classList.add('visible'); });
+  }
+
+  // ── Animated counter (count-up) ───────────────────────────────────────
+  function animateCounter(el) {
+    var target = parseFloat(el.dataset.target || el.textContent.replace(/[^0-9.]/g,''));
+    var suffix = el.textContent.replace(/[0-9.]/g,'').trim();
+    if (isNaN(target)) return;
+    var duration = 1600;
+    var start = performance.now();
+    function step(now) {
+      var elapsed = now - start;
+      var progress = Math.min(elapsed / duration, 1);
+      var ease = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+      var current = Math.round(ease * target * 10) / 10;
+      el.textContent = (Number.isInteger(target) ? Math.round(current) : current.toFixed(1)) + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  var cio = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        animateCounter(entry.target);
+        cio.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('.stats-val, .ast-val, .hero-mini-val, .hero-stat strong').forEach(function(el) {
+    var raw = el.textContent.trim();
+    var num = parseFloat(raw.replace(/[^0-9.]/g,''));
+    if (!isNaN(num) && num > 0) {
+      el.dataset.target = num;
+      cio.observe(el);
+    }
+  });
+
+  // ── Tilt effect on cards ──────────────────────────────────────────────
+  document.querySelectorAll('.why-card, .prog-card, .testi-card, .event-card, .news-main, .pc-card').forEach(function(card) {
+    card.addEventListener('mousemove', function(e) {
+      var rect = card.getBoundingClientRect();
+      var x = (e.clientX - rect.left) / rect.width  - 0.5;
+      var y = (e.clientY - rect.top)  / rect.height - 0.5;
+      card.style.transform = 'perspective(600px) rotateY(' + (x * 6) + 'deg) rotateX(' + (-y * 6) + 'deg) translateY(-4px)';
+      card.style.transition = 'transform .1s ease';
+    });
+    card.addEventListener('mouseleave', function() {
+      card.style.transform = '';
+      card.style.transition = 'transform .4s cubic-bezier(.22,1,.36,1)';
+    });
+  });
+
+})();
+</script>
+@stack('scripts')
+</body>
+</html>
     setTimeout(function(){ el.style.opacity = '0'; el.style.transform = 'translateX(110%)'; el.style.transition = 'all .4s ease'; }, 5000);
     setTimeout(function(){ el.remove(); }, 5450);
   });

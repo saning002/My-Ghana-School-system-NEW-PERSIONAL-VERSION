@@ -79,6 +79,8 @@ class SiteSetting extends Model
         // Home page
         'home_page_title','home_news_badge','home_read_more_text','home_explore_text',
         'home_view_all_programs_text','home_prog_badge_text','home_enroll_label',
+        // Announcement bar (separate from tagline)
+        'announcement_text',
         // About page
         'about_mission_card_title','about_vision_card_title',
         'about_history_eyebrow','about_story_eyebrow','about_values_eyebrow',

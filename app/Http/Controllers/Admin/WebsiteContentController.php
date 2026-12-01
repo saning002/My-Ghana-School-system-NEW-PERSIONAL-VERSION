@@ -46,6 +46,7 @@ class WebsiteContentController extends Controller
         $data = $request->validate([
             'site_name'            => 'required|string|max:120',
             'tagline'              => 'nullable|string|max:300',
+            'announcement_text'    => 'nullable|string|max:400',
             'hero_title'           => 'nullable|string|max:200',
             'hero_subtitle'        => 'nullable|string|max:400',
             'about_text'           => 'nullable|string',

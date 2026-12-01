@@ -51,8 +51,13 @@
                 <input type="text" name="site_name" value="{{ old('site_name',$s->site_name) }}" required class="ws-input">
             </div>
             <div>
-                <label class="ws-label">Tagline</label>
+                <label class="ws-label">Tagline <span class="normal-case font-normal text-gray-400">(shown in browser meta description)</span></label>
                 <input type="text" name="tagline" value="{{ old('tagline',$s->tagline) }}" placeholder="Where Every Child Comes First" class="ws-input">
+            </div>
+            <div class="sm:col-span-2">
+                <label class="ws-label">Announcement Bar Text <span class="normal-case font-normal text-gray-400">(shown in the gold bar at top of website — leave blank to hide it)</span></label>
+                <input type="text" name="announcement_text" value="{{ old('announcement_text',$s->announcement_text ?? '') }}" placeholder="e.g. Applications for 2027/2028 are now open! Apply before 31st January." class="ws-input">
+                <p class="text-[10px] text-gray-400 mt-1"><i class="fas fa-lightbulb mr-1 text-yellow-500"></i> This is separate from the tagline. Use it for time-sensitive announcements. Clear it when there's nothing to announce.</p>
             </div>
             <div>
                 <label class="ws-label">Navbar Sub-text</label>

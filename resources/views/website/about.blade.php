@@ -74,27 +74,27 @@ $nav = $wt['navBg']     ?? '#0a1f44';
 {{-- Hero --}}
 <section class="ab-hero">
   <div class="container ab-hero-inner">
-    <span class="eyebrow" style="background:rgba(233,164,34,.15);border-color:rgba(233,164,34,.3);color:var(--gold);margin-bottom:18px;display:inline-flex;">{{ $site->about_eyebrow ?? 'Who We Are' }}</span>
-    <h1>{!! $site->about_hero_title ?? 'About <em>Our School</em>' !!}</h1>
-    <p>{{ $site->about_hero_subtitle ?? 'Learn more about our history, mission, values and the team behind our success.' }}</p>
-    <div class="breadcrumb" style="justify-content:center;">
-      <a href="{{ wu('home') }}">Home</a>
-      <i class="fas fa-chevron-right"></i><span>About Us</span>
+    <span class="eyebrow" style="background:rgba(233,164,34,.15);border-color:rgba(233,164,34,.3);color:var(--gold);margin-bottom:18px;display:inline-flex;animation:fade-in .6s ease .2s both;">{{ $site->about_eyebrow ?? 'Who We Are' }}</span>
+    <h1 class="reveal" style="animation:fade-in .7s ease .1s both;">{!! $site->about_hero_title ?? 'About <em>Our School</em>' !!}</h1>
+    <p style="animation:fade-in .7s ease .25s both;">{{ $site->about_hero_subtitle ?? 'Learn more about our history, mission, values and the team behind our success.' }}</p>
+    {{-- Inline stats instead of separate strip --}}
+    @php $heroStats = $site->stats ?? [['val'=>'500+','label'=>'Students'],['val'=>'40+','label'=>'Staff'],['val'=>'15+','label'=>'Programs'],['val'=>'10+','label'=>'Years']]; @endphp
+    <div style="display:flex;gap:36px;justify-content:center;flex-wrap:wrap;margin-top:36px;padding-top:28px;border-top:1px solid rgba(255,255,255,.1);animation:fade-in .8s ease .4s both;">
+      @foreach($heroStats as $hs)
+      <div style="text-align:center;">
+        <span class="ast-val" style="font-size:1.9rem;font-weight:900;color:var(--gold);display:block;line-height:1;">{{ $hs['val'] }}</span>
+        <span style="font-size:.65rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.12em;margin-top:5px;display:block;">{{ $hs['label'] }}</span>
+      </div>
+      @endforeach
+    </div>
+    <div class="breadcrumb" style="justify-content:center;margin-top:20px;animation:fade-in .6s ease .5s both;">
+      <a href="{{ wu('home') }}">{{ $site->nav_home_text ?? 'Home' }}</a>
+      <i class="fas fa-chevron-right"></i><span>{{ $site->about_eyebrow ?? 'About Us' }}</span>
     </div>
   </div>
 </section>
 
-{{-- Stats strip --}}
-@php $heroStats = $site->stats ?? [['val'=>'500+','label'=>'Students'],['val'=>'40+','label'=>'Staff'],['val'=>'15+','label'=>'Programs'],['val'=>'10+','label'=>'Years']]; @endphp
-<section class="about-stats">
-  <div class="container">
-    <div class="about-stats-grid">
-      @foreach($heroStats as $s)
-      <div class="ast-item reveal"><span class="ast-val">{{ $s['val'] }}</span><span class="ast-label">{{ $s['label'] }}</span></div>
-      @endforeach
-    </div>
-  </div>
-</section>
+{{-- Stats strip removed from about page — not professional in hero area --}}
 
 {{-- Mission & Vision --}}
 <section class="section" style="background:#fff;">
