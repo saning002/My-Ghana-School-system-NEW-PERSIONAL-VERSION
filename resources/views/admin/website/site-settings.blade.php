@@ -770,7 +770,9 @@
                         <input type="url" name="about_hero_image"
                                value="{{ old('about_hero_image', $s->about_hero_image) }}"
                                id="about_hero_image_input"
-                               class="ws-input flex-1" placeholder="https://example.com/campus-photo.jpg">
+                               class="ws-input flex-1" placeholder="https://example.com/campus-photo.jpg"
+                               oninput="document.getElementById('aboutImgMaster').value=this.value"
+                               onchange="document.getElementById('aboutImgMaster').value=this.value">
                         <button type="button" onclick="openGalleryPicker('about_hero_image_input')"
                                 class="flex-shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 transition">
                             <i class="fas fa-images"></i> Gallery
@@ -920,7 +922,9 @@
                     <div class="flex gap-2 mt-1">
                         <input type="url" name="academics_hero_image" id="academics_hero_image_input"
                                value="{{ old('academics_hero_image',$s->academics_hero_image) }}"
-                               class="ws-input flex-1" placeholder="https://... (blank = theme colour)">
+                               class="ws-input flex-1" placeholder="https://... (blank = theme colour)"
+                               oninput="document.getElementById('acImgMaster').value=this.value"
+                               onchange="document.getElementById('acImgMaster').value=this.value">
                         <button type="button" onclick="openGalleryPicker('academics_hero_image_input')"
                                 class="flex-shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 transition">
                             <i class="fas fa-images"></i> Gallery
@@ -1112,7 +1116,9 @@
                     <div class="flex gap-2 mt-1">
                         <input type="url" name="admissions_hero_image" id="admissions_hero_image_input"
                                value="{{ old('admissions_hero_image',$s->admissions_hero_image) }}"
-                               class="ws-input flex-1" placeholder="https://... (blank = theme colour)">
+                               class="ws-input flex-1" placeholder="https://... (blank = theme colour)"
+                               oninput="document.getElementById('admImgMaster').value=this.value"
+                               onchange="document.getElementById('admImgMaster').value=this.value">
                         <button type="button" onclick="openGalleryPicker('admissions_hero_image_input')"
                                 class="flex-shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 transition">
                             <i class="fas fa-images"></i> Gallery
@@ -1390,7 +1396,9 @@
                     <div class="flex gap-2 mt-1">
                         <input type="url" name="contact_hero_image" id="contact_hero_image_input"
                                value="{{ old('contact_hero_image',$s->contact_hero_image) }}"
-                               class="ws-input flex-1" placeholder="https://... (blank = theme colour)">
+                               class="ws-input flex-1" placeholder="https://... (blank = theme colour)"
+                               oninput="document.getElementById('ctImgMaster').value=this.value"
+                               onchange="document.getElementById('ctImgMaster').value=this.value">
                         <button type="button" onclick="openGalleryPicker('contact_hero_image_input')"
                                 class="flex-shrink-0 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 transition">
                             <i class="fas fa-images"></i> Gallery
@@ -1663,15 +1671,48 @@
      The range sliders inside the collapse panels update these via JS.
 ──────────────────────────────────────────────────────────────────────── --}}
 @php
-$_aboutOv = old('about_hero_overlay',      $s->attributes['about_hero_overlay']      ?? 55);
-$_acOv    = old('academics_hero_overlay',  $s->attributes['academics_hero_overlay']  ?? 55);
-$_admOv   = old('admissions_hero_overlay', $s->attributes['admissions_hero_overlay'] ?? 55);
-$_ctOv    = old('contact_hero_overlay',    $s->attributes['contact_hero_overlay']    ?? 55);
+$_aboutOv  = old('about_hero_overlay',      $s->about_hero_overlay      ?? 55);
+$_acOv     = old('academics_hero_overlay',  $s->academics_hero_overlay  ?? 55);
+$_admOv    = old('admissions_hero_overlay', $s->admissions_hero_overlay ?? 55);
+$_ctOv     = old('contact_hero_overlay',    $s->contact_hero_overlay    ?? 55);
+$_aboutImg = old('about_hero_image',        $s->about_hero_image        ?? '');
+$_acImg    = old('academics_hero_image',    $s->academics_hero_image    ?? '');
+$_admImg   = old('admissions_hero_image',   $s->admissions_hero_image   ?? '');
+$_ctImg    = old('contact_hero_image',      $s->contact_hero_image      ?? '');
 @endphp
-<input type="hidden" name="about_hero_overlay"      id="aboutOverlayMaster"      value="{{ $_aboutOv }}">
-<input type="hidden" name="academics_hero_overlay"  id="acOverlayMaster"         value="{{ $_acOv }}">
-<input type="hidden" name="admissions_hero_overlay" id="admOverlayMaster"        value="{{ $_admOv }}">
-<input type="hidden" name="contact_hero_overlay"    id="ctOverlayMaster"         value="{{ $_ctOv }}">
+{{-- Overlay opacity masters --}}
+<input type="hidden" name="about_hero_overlay"      id="aboutOverlayMaster" value="{{ $_aboutOv }}">
+<input type="hidden" name="academics_hero_overlay"  id="acOverlayMaster"    value="{{ $_acOv }}">
+<input type="hidden" name="admissions_hero_overlay" id="admOverlayMaster"   value="{{ $_admOv }}">
+<input type="hidden" name="contact_hero_overlay"    id="ctOverlayMaster"    value="{{ $_ctOv }}">
+{{-- Page hero image masters (inputs inside collapsed panels are display:none so not submitted) --}}
+<input type="hidden" name="about_hero_image"        id="aboutImgMaster"     value="{{ $_aboutImg }}">
+<input type="hidden" name="academics_hero_image"    id="acImgMaster"        value="{{ $_acImg }}">
+<input type="hidden" name="admissions_hero_image"   id="admImgMaster"       value="{{ $_admImg }}">
+<input type="hidden" name="contact_hero_image"      id="ctImgMaster"        value="{{ $_ctImg }}">
+<script>
+// Sync visible URL inputs → master hidden inputs so collapsed panels still submit
+(function(){
+    var pairs = [
+        ['about_hero_image_input',      'aboutImgMaster'],
+        ['academics_hero_image_input',  'acImgMaster'],
+        ['admissions_hero_image_input', 'admImgMaster'],
+        ['contact_hero_image_input',    'ctImgMaster'],
+    ];
+    pairs.forEach(function(p){
+        var src = document.getElementById(p[0]);
+        var dst = document.getElementById(p[1]);
+        if (!src || !dst) return;
+        // Sync immediately on load
+        if (src.value) dst.value = src.value;
+        // Sync on every keystroke / gallery pick
+        src.addEventListener('input', function(){ dst.value = src.value; });
+        src.addEventListener('change', function(){ dst.value = src.value; });
+    });
+    // Also hook the gallery picker: after it fills a URL input, dispatch 'input'
+    // (already done via dispatchEvent in the picker JS)
+})();
+</script>
 
 </form>
 
