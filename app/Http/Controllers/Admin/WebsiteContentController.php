@@ -925,6 +925,9 @@ class WebsiteContentController extends Controller
 
         $data['is_active'] = $r->boolean('is_active');
 
+        // DB has a legacy 'title' NOT NULL column — keep it in sync with 'name'
+        $data['title'] = $data['name'] ?? '';
+
         // Parse feature tags (one per line)
         if ($r->filled('features_text')) {
             $data['features'] = array_values(

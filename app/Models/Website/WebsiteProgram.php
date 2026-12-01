@@ -10,7 +10,7 @@ class WebsiteProgram extends Model
     use TenantAwareConnection;
 
     protected $table = 'website_programs';
-    protected $fillable = ['name','level','age_range','description','curriculum','schedule','icon','color','order','is_active','image_path','features','highlights'];
+    protected $fillable = ['title','name','level','age_range','description','curriculum','schedule','icon','color','order','is_active','image_path','features','highlights'];
     protected $casts = ['is_active' => 'boolean', 'features' => 'array'];
 
     protected static function booted(): void
