@@ -1,5 +1,5 @@
 @extends('website.layout')
-@section('page_title','Welcome')
+@section('page_title', $site->home_page_title ?? 'Welcome')
 @section('meta_description', $site->tagline ?? 'A nurturing, joyful environment where every child thrives.')
 
 @section('extra_css')
@@ -51,7 +51,7 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
 .hero-glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:2;}
 .hero-glow-1{width:560px;height:560px;background:rgba(233,164,34,.12);top:-100px;right:-60px;}
 .hero-glow-2{width:400px;height:400px;background:rgba(30,77,183,.16);bottom:-80px;left:-60px;}
-.hero-inner{position:relative;z-index:10;margin:0 auto;padding:120px 28px 80px;display:grid;grid-template-columns:{{ $gridCols }};gap:72px;align-items:center;{{ $innerCss }}}
+.hero-inner{position:relative;z-index:10;margin:0 auto;padding:80px 28px 80px;display:grid;grid-template-columns:{{ $gridCols }};gap:72px;align-items:center;{{ $innerCss }}}
 .hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(233,164,34,.12);border:1px solid rgba(233,164,34,.3);color:var(--gold);padding:6px 16px;border-radius:100px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:22px;}
 .hero h1{font-size:clamp(2.4rem,5vw,4.2rem);font-weight:900;color:#fff;line-height:1.08;margin-bottom:22px;letter-spacing:-.03em;}
 .hero h1 em{font-style:normal;color:var(--gold);}
@@ -206,15 +206,6 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
 
 @section('content')
 
-{{-- ── Tagline / Announcement bar ──────────────────────────────────── --}}
-@if(!empty($site->tagline))
-<div style="background:var(--gold);color:{{ $themeSecondary }};text-align:center;padding:9px 40px;font-size:.82rem;font-weight:700;position:relative;z-index:999;" id="ann-bar">
-  <i class="fas fa-bullhorn" style="margin-right:7px;opacity:.7;"></i>
-  {{ $site->tagline }}
-  <button onclick="document.getElementById('ann-bar').style.display='none'" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;color:{{ $themeSecondary }};opacity:.6;">&times;</button>
-</div>
-@endif
-
 {{-- ── Hero ──────────────────────────────────────────────────────────── --}}
 <section class="hero">
     @if($heroBgType === 'video' && $site->hero_bg_video_url)
@@ -258,15 +249,7 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
                 <a href="{{ wu('about') }}" class="btn btn-outline"><i class="fas fa-arrow-right"></i> {{ $site->hero_cta_secondary_text ?? 'Learn More' }}</a>
             </div>
             @endif
-
-            @if($showStats ?? true)
-            @php $heroStats = $site->stats ?? [['val'=>'500+','label'=>'Students'],['val'=>'40+','label'=>'Lecturers'],['val'=>'15+','label'=>'Programs'],['val'=>'10+','label'=>'Years']]; @endphp
-            <div class="hero-stats">
-                @foreach($heroStats as $stat)
-                <div class="hero-stat"><strong>{{ $stat['val'] }}</strong><span>{{ $stat['label'] }}</span></div>
-                @endforeach
-            </div>
-            @endif
+            {{-- Stats removed from hero — shown in the stats band below instead --}}
         </div>
 
         <div class="hero-panel">
@@ -349,14 +332,14 @@ $whyFeatures = $site->why_features ?? [
         </div>
         <div class="prog-body">
           <p>{{ Str::limit($prog->description ?? 'A comprehensive programme designed to equip students with the knowledge and skills needed for success.', 110) }}</p>
-          <a href="{{ wu('academics') }}" class="prog-link">Explore <i class="fas fa-arrow-right"></i></a>
+          <a href="{{ wu('academics') }}" class="prog-link">{{ $site->home_explore_text ?? 'Explore' }} <i class="fas fa-arrow-right"></i></a>
         </div>
       </div>
       @endforeach
     </div>
     @if($programs->count() > 6)
     <div style="text-align:center;margin-top:40px;">
-      <a href="{{ wu('academics') }}" class="btn btn-primary"><i class="fas fa-th-large"></i> View All Programs</a>
+      <a href="{{ wu('academics') }}" class="btn btn-primary"><i class="fas fa-th-large"></i> {{ $site->home_view_all_programs_text ?? 'View All Programs' }}</a>
     </div>
     @endif
   </div>
@@ -378,13 +361,13 @@ $whyFeatures = $site->why_features ?? [
       @php $post = $posts->first(); @endphp
       <div class="news-thumb">
         @if($post->featured_image_path)<img src="{{ img_url($post->featured_image_path) }}" alt="{{ $post->title }}">@endif
-        <span class="news-cat-badge">News</span>
+        <span class="news-cat-badge">{{ $site->home_news_badge ?? 'News' }}</span>
       </div>
       <div class="news-body">
         <div class="news-date">{{ $post->created_at->format('M d, Y') }}</div>
         <h3>{{ $post->title }}</h3>
         <p>{{ Str::limit($post->excerpt ?? $post->content, 150) }}</p>
-        <a href="{{ wu('blog', '/' . $post->slug) }}" class="news-link">Read more <i class="fas fa-arrow-right"></i></a>
+        <a href="{{ wu('blog', '/' . $post->slug) }}" class="news-link">{{ $site->home_read_more_text ?? 'Read more' }} <i class="fas fa-arrow-right"></i></a>
       </div>
     </div>
     @else
@@ -394,13 +377,13 @@ $whyFeatures = $site->why_features ?? [
         @php $mainPost = $posts->first(); @endphp
         <div class="news-thumb">
           @if($mainPost->featured_image_path)<img src="{{ img_url($mainPost->featured_image_path) }}" alt="{{ $mainPost->title }}">@endif
-          <span class="news-cat-badge">News</span>
+          <span class="news-cat-badge">{{ $site->home_news_badge ?? 'News' }}</span>
         </div>
         <div class="news-body">
           <div class="news-date">{{ $mainPost->created_at->format('M d, Y') }}</div>
           <h3>{{ $mainPost->title }}</h3>
           <p>{{ Str::limit($mainPost->excerpt ?? $mainPost->content, 150) }}</p>
-          <a href="{{ wu('blog', '/' . $mainPost->slug) }}" class="news-link">Read more <i class="fas fa-arrow-right"></i></a>
+          <a href="{{ wu('blog', '/' . $mainPost->slug) }}" class="news-link">{{ $site->home_read_more_text ?? 'Read more' }} <i class="fas fa-arrow-right"></i></a>
         </div>
       </div>
       {{-- Side posts --}}

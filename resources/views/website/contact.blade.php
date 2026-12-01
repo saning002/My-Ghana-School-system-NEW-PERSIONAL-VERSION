@@ -170,23 +170,23 @@
           @csrf
           <div class="form-row-2">
             <div class="cf">
-              <label>Your Name *</label>
+              <label>{{ $site->contact_name_label ?? 'Your Name' }} *</label>
               <input type="text" name="name" value="{{ old('name') }}" placeholder="e.g. Kwame Mensah" required>
             </div>
             <div class="cf">
-              <label>Email Address *</label>
+              <label>{{ $site->contact_email_field_label ?? 'Email Address' }} *</label>
               <input type="email" name="email" value="{{ old('email') }}" placeholder="you@example.com" required>
             </div>
           </div>
           <div class="form-row-2">
             <div class="cf">
-              <label>Phone Number</label>
+              <label>{{ $site->contact_phone_field_label ?? 'Phone Number' }}</label>
               <input type="tel" name="phone" value="{{ old('phone') }}" placeholder="+233 ...">
             </div>
             <div class="cf">
-              <label>Subject</label>
+              <label>{{ $site->contact_subject_label ?? 'Subject' }}</label>
               <select name="subject">
-                <option value="">Select a topic</option>
+                <option value="">{{ $site->contact_subject_placeholder ?? 'Select a topic' }}</option>
                 @foreach($site->contact_subjects ?? ['General Inquiry','Admissions','Programs','Fees & Payments','Other'] as $s)
                 <option value="{{ $s }}" {{ old('subject')===$s?'selected':'' }}>{{ $s }}</option>
                 @endforeach
@@ -194,7 +194,7 @@
             </div>
           </div>
           <div class="cf">
-            <label>Message *</label>
+            <label>{{ $site->contact_message_label ?? 'Message' }} *</label>
             <textarea name="message" placeholder="Tell us how we can help you..." required>{{ old('message') }}</textarea>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:14px 28px;">

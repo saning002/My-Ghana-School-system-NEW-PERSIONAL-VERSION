@@ -106,12 +106,12 @@ $nav = $wt['navBg']     ?? '#0a1f44';
     <div class="mv-grid">
       <div class="mv-card reveal">
         <div class="mv-icon"><i class="fas fa-bullseye"></i></div>
-        <h3>Our Mission</h3>
+        <h3>{{ $site->about_mission_card_title ?? 'Our Mission' }}</h3>
         <p>{{ $site->mission ?? 'To provide a safe, nurturing, and stimulating learning environment that fosters the holistic development of every student – intellectually, emotionally, socially, and physically – through innovative, evidence-based education.' }}</p>
       </div>
       <div class="mv-card reveal" style="transition-delay:.1s;">
         <div class="mv-icon"><i class="fas fa-eye"></i></div>
-        <h3>Our Vision</h3>
+        <h3>{{ $site->about_vision_card_title ?? 'Our Vision' }}</h3>
         <p>{{ $site->vision ?? 'To be the leading educational institution recognised for academic excellence, holistic student development, and building the foundation for lifelong learning and responsible leadership.' }}</p>
       </div>
     </div>
@@ -120,7 +120,7 @@ $nav = $wt['navBg']     ?? '#0a1f44';
     <div class="story-layout">
       <div class="reveal">
         <div class="section-header" style="text-align:left;margin-bottom:24px;">
-          <span class="eyebrow">Our History</span>
+          <span class="eyebrow">{{ $site->about_history_eyebrow ?? 'Our History' }}</span>
           <h2 style="font-size:1.5rem;">{{ $site->about_story_title ?? 'A Legacy of Excellence' }}</h2>
         </div>
         <div class="timeline">
@@ -137,13 +137,13 @@ $nav = $wt['navBg']     ?? '#0a1f44';
       </div>
       <div class="reveal" style="transition-delay:.15s;">
         <div class="section-header" style="text-align:left;margin-bottom:24px;">
-          <span class="eyebrow">Our Story</span>
+          <span class="eyebrow">{{ $site->about_story_eyebrow ?? 'Our Story' }}</span>
           <h2 style="font-size:clamp(1.5rem,2.5vw,2rem);">{{ $site->about_story_title ?? 'Built on Excellence, Driven by Purpose' }}</h2>
         </div>
         <div class="story-text">
           {!! nl2br(e($site->about_story_text ?? $site->history ?? 'Our institution was founded with a simple but powerful belief: every student deserves a quality education that prepares them for life. What began as a small school has grown into a thriving institution serving hundreds of students and families, with a proud legacy of academic achievement and community impact.')) !!}
         </div>
-        <a href="{{ wu('apply') }}" class="btn btn-primary" style="margin-top:28px;display:inline-flex;"><i class="fas fa-graduation-cap"></i> Apply Now</a>
+        <a href="{{ wu('apply') }}" class="btn btn-primary" style="margin-top:28px;display:inline-flex;"><i class="fas fa-graduation-cap"></i> {{ $site->about_apply_btn_text ?? 'Apply Now' }}</a>
       </div>
     </div>
   </div>
@@ -153,7 +153,7 @@ $nav = $wt['navBg']     ?? '#0a1f44';
 <section class="section values-bg">
   <div class="container">
     <div class="section-header reveal">
-      <span class="eyebrow">What We Stand For</span>
+      <span class="eyebrow">{{ $site->about_values_eyebrow ?? 'What We Stand For' }}</span>
       <h2>{{ $site->core_values_title ?? 'Our Core Values' }}</h2>
       <p>{{ $site->core_values_subtitle ?? 'The principles that guide everything we do.' }}</p>
     </div>
@@ -212,8 +212,8 @@ $nav = $wt['navBg']     ?? '#0a1f44';
     <h2>{{ $site->about_cta_title ?? 'Ready to Be Part of Our Story?' }}</h2>
     <p>{{ $site->about_cta_subtitle ?? 'Applications for the new academic year are now open.' }}</p>
     <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-      <a href="{{ wu('apply') }}" class="btn btn-navy"><i class="fas fa-file-alt"></i> Apply Now</a>
-      <a href="{{ wu('contact') }}" class="btn btn-outline-navy"><i class="fas fa-envelope"></i> Contact Us</a>
+      <a href="{{ wu('apply') }}" class="btn btn-navy"><i class="fas fa-file-alt"></i> {{ $site->about_apply_btn_text ?? 'Apply Now' }}</a>
+      <a href="{{ wu('contact') }}" class="btn btn-outline-navy"><i class="fas fa-envelope"></i> {{ $site->about_contact_btn_text ?? 'Contact Us' }}</a>
     </div>
   </div>
 </section>

@@ -127,7 +127,7 @@
 
       {{-- Info panel --}}
       <div class="info-panel reveal" style="transition-delay:.1s;">
-        <h3><i class="fas fa-info-circle" style="color:var(--gold);"></i> Key Information</h3>
+        <h3><i class="fas fa-info-circle" style="color:var(--gold);"></i> {{ $site->admissions_info_panel_title ?? 'Key Information' }}</h3>
         @if($site->contact_phone || $site->footer_phone)
         <div class="ip-item">
           <div class="ip-icon"><i class="fas fa-phone"></i></div>
@@ -172,9 +172,9 @@
 <section class="section" style="background:#f8fafc;">
   <div class="container">
     <div class="section-header reveal">
-      <span class="eyebrow">FAQs</span>
-      <h2>Frequently Asked Questions</h2>
-      <p>Everything you need to know about joining us.</p>
+      <span class="eyebrow">{{ $site->admissions_faq_eyebrow ?? 'FAQs' }}</span>
+      <h2>{{ $site->admissions_faq_title ?? 'Frequently Asked Questions' }}</h2>
+      <p>{{ $site->admissions_faq_subtitle ?? 'Everything you need to know about joining us.' }}</p>
     </div>
     <div class="faq-list">
       @foreach($faqs as $i => $faq)
@@ -205,11 +205,28 @@
 @endsection
 @push('scripts')
 <script>
-function toggleFaq(el){
-  var a=el.nextElementSibling,open=a.classList.contains('open');
-  document.querySelectorAll('.faq-a').forEach(function(x){x.classList.remove('open');});
-  document.querySelectorAll('.faq-q').forEach(function(x){x.classList.remove('open');});
-  if(!open){a.classList.add('open');el.classList.add('open');}
+function toggleFaq(el) {
+    var item = el.parentElement;
+    var answer = item.querySelector('.faq-a');
+    var isOpen = item.classList.contains('open');
+    // close all
+    document.querySelectorAll('.faq-item').forEach(function(i) {
+        i.classList.remove('open');
+        var a = i.querySelector('.faq-a');
+        var q = i.querySelector('.faq-q');
+        if (a) a.style.display = 'none';
+        if (q) q.classList.remove('open');
+    });
+    // open clicked if it was closed
+    if (!isOpen && answer) {
+        item.classList.add('open');
+        el.classList.add('open');
+        answer.style.display = 'block';
+    }
 }
+// Init — hide all answers
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.faq-a').forEach(function(a) { a.style.display = 'none'; });
+});
 </script>
 @endpush

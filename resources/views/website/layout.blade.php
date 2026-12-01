@@ -111,8 +111,13 @@
     /* Cards */
     .card { background: var(--white); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); transition: var(--trans); border: 1px solid var(--gray-200); }
     .card-hover:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: transparent; }
-    /* "?"? Navbar "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"? */
-    .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; transition: var(--trans); }
+    /* Announcement bar */
+    .ann-bar { position: relative; z-index: 1001; background: var(--gold); color: var(--navy); text-align: center; padding: 9px 40px; font-size: .82rem; font-weight: 700; line-height: 1.4; }
+    .ann-bar a { color: var(--navy); text-decoration: underline; margin-left: 6px; }
+    .ann-bar .ann-close { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.1rem; color: var(--navy); opacity: .6; padding: 4px; }
+    .ann-bar .ann-close:hover { opacity: 1; }
+    /* Navbar */
+    .nav { position: sticky; top: 0; left: 0; right: 0; z-index: 1000; transition: var(--trans); }
     .nav--top .nav-inner { background: transparent; border-bottom-color: transparent; }
     .nav--scrolled .nav-inner { background: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 4px 28px rgba(0,0,0,.22); }
     .nav-inner { max-width: 1180px; margin: 0 auto; padding: 0 28px; height: 72px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid transparent; transition: var(--trans); }
@@ -234,7 +239,16 @@
 </head>
 <body>
 
-{{-- "?"? NAVBAR "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"? --}}
+{{-- Announcement bar — above sticky nav so it doesn't overlap --}}
+@if(!empty($site->tagline))
+<div class="ann-bar" id="ann-bar">
+  <i class="fas fa-bullhorn" style="margin-right:7px;opacity:.7;"></i>
+  {{ $site->tagline }}
+  <button onclick="document.getElementById('ann-bar').style.display='none';document.documentElement.style.setProperty('--ann-h','0px')" class="ann-close" aria-label="Close">&times;</button>
+</div>
+@endif
+
+{{-- NAVBAR --}}
 <nav class="nav nav--top" id="mainNav" role="navigation" aria-label="Main navigation">
   <div class="nav-inner">
     <a href="{{ $wu('') }}" class="nav-brand" aria-label="{{ $site->site_name ?? 'School' }} home">

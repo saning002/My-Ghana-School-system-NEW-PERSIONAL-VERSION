@@ -87,7 +87,7 @@ $nav = $wt['navBg']     ?? '#0a1f44';
             <img src="{{ filter_var($prog->image_path, FILTER_VALIDATE_URL) ? $prog->image_path : img_url($prog->image_path) }}" alt="{{ $prog->name }}">
             <div class="pc-head-overlay"></div>
           @endif
-          <span class="pc-badge">Program</span>
+          <span class="pc-badge">{{ $site->academics_prog_badge_text ?? 'Program' }}</span>
           <span class="pc-num">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
           @if(empty($prog->image_path))
           <span class="pc-emoji">{{ $prog->icon ?? '🎓' }}</span>
@@ -121,10 +121,10 @@ $nav = $wt['navBg']     ?? '#0a1f44';
           @endif
 
           <div class="pc-footer">
-            <span class="pc-footer-info"><i class="fas fa-graduation-cap" style="margin-right:4px;color:var(--gold);"></i> {{ $prog->sequence ? 'Level ' . $prog->sequence : 'Open enrolment' }}</span>
+            <span class="pc-footer-info"><i class="fas fa-graduation-cap" style="margin-right:4px;color:var(--gold);"></i> {{ $prog->sequence ? ($site->academics_level_prefix ?? 'Level') . ' ' . $prog->sequence : ($site->academics_open_enrolment ?? 'Open enrolment') }}</span>
             <div style="display:flex;gap:8px;">
               @if(!empty($prog->curriculum) || !empty($prog->highlights) || !empty($prog->schedule))
-              <button type="button" onclick="togglePcDetails(this)" class="btn btn-outline" style="font-size:.75rem;padding:6px 14px;">Details <i class="fas fa-chevron-down" style="font-size:.6rem;margin-left:3px;"></i></button>
+              <button type="button" onclick="togglePcDetails(this)" class="btn btn-outline" style="font-size:.75rem;padding:6px 14px;" data-details-text="{{ $site->academics_details_btn ?? 'Details' }}" data-less-text="{{ $site->academics_less_btn ?? 'Less' }}">{{ $site->academics_details_btn ?? 'Details' }} <i class="fas fa-chevron-down" style="font-size:.6rem;margin-left:3px;"></i></button>
               @endif
               <a href="{{ wu('apply') }}" class="btn btn-primary" style="font-size:.75rem;padding:6px 14px;">{{ $site->academics_apply_btn ?? 'Apply' }}</a>
             </div>
@@ -204,7 +204,9 @@ function togglePcDetails(btn) {
   var open = details.classList.contains('open');
   details.classList.toggle('open', !open);
   if (icon) { icon.className = open ? 'fas fa-chevron-down' : 'fas fa-chevron-up'; icon.style.marginLeft='3px'; icon.style.fontSize='.6rem'; }
-  btn.innerHTML = (open ? 'Details <i class="fas fa-chevron-down"' : 'Less <i class="fas fa-chevron-up"') + ' style="font-size:.6rem;margin-left:3px;"></i>';
+  btn.innerHTML = (open ? (btn.dataset.detailsText || 'Details') + ' <i class="fas fa-chevron-down"' : (btn.dataset.lessText || 'Less') + ' <i class="fas fa-chevron-up"') + ' style="font-size:.6rem;margin-left:3px;"></i>';
+  btn.dataset.detailsText = btn.dataset.detailsText;
+  btn.dataset.lessText = btn.dataset.lessText;
 }
 </script>
 @endpush

@@ -75,6 +75,23 @@ class SiteSetting extends Model
         'contact_form_title','contact_form_subtitle','contact_submit_text',
         'contact_phone_label','contact_email_label','contact_address_label',
         'faq_applications_open','faq_age_groups','faq_process_duration','faq_scholarships','faq_visit',
+        // All previously hardcoded strings — now fully editable
+        // Home page
+        'home_page_title','home_news_badge','home_read_more_text','home_explore_text',
+        'home_view_all_programs_text','home_prog_badge_text','home_enroll_label',
+        // About page
+        'about_mission_card_title','about_vision_card_title',
+        'about_history_eyebrow','about_story_eyebrow','about_values_eyebrow',
+        'about_apply_btn_text','about_contact_btn_text',
+        // Academics page
+        'academics_prog_badge_text','academics_details_btn','academics_less_btn',
+        'academics_open_enrolment','academics_level_prefix',
+        // Admissions page
+        'admissions_faq_eyebrow','admissions_faq_title','admissions_faq_subtitle',
+        'admissions_info_panel_title',
+        // Contact page form labels
+        'contact_name_label','contact_email_field_label','contact_phone_field_label',
+        'contact_subject_label','contact_message_label','contact_subject_placeholder',
     ];
 
     // No $casts — JSON decoded manually to avoid Eloquent array_diff_key crash
@@ -247,6 +264,36 @@ class SiteSetting extends Model
             'nav_gallery_text'           => 'Gallery',
             'nav_staff_text'             => 'Staff',
             'nav_contact_text'           => 'Contact',
+            // All previously hardcoded strings
+            'home_page_title'            => 'Welcome',
+            'home_news_badge'            => 'News',
+            'home_read_more_text'        => 'Read more',
+            'home_explore_text'          => 'Explore',
+            'home_view_all_programs_text'=> 'View All Programs',
+            'home_prog_badge_text'       => 'Program',
+            'home_enroll_label'          => 'Enrol Now',
+            'about_mission_card_title'   => 'Our Mission',
+            'about_vision_card_title'    => 'Our Vision',
+            'about_history_eyebrow'      => 'Our History',
+            'about_story_eyebrow'        => 'Our Story',
+            'about_values_eyebrow'       => 'What We Stand For',
+            'about_apply_btn_text'       => 'Apply Now',
+            'about_contact_btn_text'     => 'Contact Us',
+            'academics_prog_badge_text'  => 'Program',
+            'academics_details_btn'      => 'Details',
+            'academics_less_btn'         => 'Less',
+            'academics_open_enrolment'   => 'Open enrolment',
+            'academics_level_prefix'     => 'Level',
+            'admissions_faq_eyebrow'     => 'FAQs',
+            'admissions_faq_title'       => 'Frequently Asked Questions',
+            'admissions_faq_subtitle'    => 'Everything you need to know about joining us.',
+            'admissions_info_panel_title'=> 'Key Information',
+            'contact_name_label'         => 'Your Name',
+            'contact_email_field_label'  => 'Email Address',
+            'contact_phone_field_label'  => 'Phone Number',
+            'contact_subject_label'      => 'Subject',
+            'contact_message_label'      => 'Message',
+            'contact_subject_placeholder'=> 'Select a topic',
         ];
         return array_key_exists($key, $f) ? $f[$key] : null;
     }

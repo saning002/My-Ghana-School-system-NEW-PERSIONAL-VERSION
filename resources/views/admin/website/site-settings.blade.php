@@ -634,6 +634,30 @@
             </div>
         </div>
     </div>
+
+    {{-- Home page button/label texts --}}
+    <div class="ws-collapse" id="ws-home-labels">
+        <div class="ws-collapse-hd" onclick="wsToggle('ws-home-labels')">
+            <i class="fas fa-tags text-amber-500"></i>
+            <div>
+                <p class="text-sm font-bold text-slate-800">Home Page Labels & Button Texts</p>
+                <p class="text-[11px] text-slate-400">Every button and label on the home page</p>
+            </div>
+            <i class="fas fa-chevron-down ws-ch"></i>
+        </div>
+        <div class="ws-collapse-bd">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div><label class="ws-label">Page Title (browser tab)</label><input type="text" name="home_page_title" value="{{ old('home_page_title',$s->home_page_title ?? 'Welcome') }}" class="ws-input"></div>
+                <div><label class="ws-label">News Badge Text</label><input type="text" name="home_news_badge" value="{{ old('home_news_badge',$s->home_news_badge ?? 'News') }}" class="ws-input"></div>
+                <div><label class="ws-label">"Read More" Link Text</label><input type="text" name="home_read_more_text" value="{{ old('home_read_more_text',$s->home_read_more_text ?? 'Read more') }}" class="ws-input"></div>
+                <div><label class="ws-label">"Explore" Program Link</label><input type="text" name="home_explore_text" value="{{ old('home_explore_text',$s->home_explore_text ?? 'Explore') }}" class="ws-input"></div>
+                <div><label class="ws-label">"View All Programs" Button</label><input type="text" name="home_view_all_programs_text" value="{{ old('home_view_all_programs_text',$s->home_view_all_programs_text ?? 'View All Programs') }}" class="ws-input"></div>
+                <div><label class="ws-label">Program Card Badge Text</label><input type="text" name="home_prog_badge_text" value="{{ old('home_prog_badge_text',$s->home_prog_badge_text ?? 'Program') }}" class="ws-input"></div>
+                <div><label class="ws-label">CTA Primary Button</label><input type="text" name="cta_primary_text" value="{{ old('cta_primary_text',$s->cta_primary_text ?? 'Apply Now') }}" class="ws-input"></div>
+                <div><label class="ws-label">CTA Secondary Button</label><input type="text" name="cta_secondary_text" value="{{ old('cta_secondary_text',$s->cta_secondary_text ?? 'Contact Us') }}" class="ws-input"></div>
+            </div>
+        </div>
+    </div>
 </div>
 
 {{-- ABOUT TAB --}}
@@ -726,6 +750,31 @@
                     <label class="ws-label">Staff Subtitle</label>
                     <input type="text" name="staff_subtitle" value="{{ old('staff_subtitle',$s->staff_subtitle ?? 'Passionate professionals committed to every child\'s success.') }}" class="ws-input">
                 </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- About labels --}}
+    <div class="ws-collapse" id="ws-about-labels">
+        <div class="ws-collapse-hd" onclick="wsToggle('ws-about-labels')">
+            <i class="fas fa-tags text-blue-500"></i>
+            <div>
+                <p class="text-sm font-bold text-slate-800">About Page Labels & Button Texts</p>
+                <p class="text-[11px] text-slate-400">Every section heading and button on the About page</p>
+            </div>
+            <i class="fas fa-chevron-down ws-ch"></i>
+        </div>
+        <div class="ws-collapse-bd">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div><label class="ws-label">Mission Card Title</label><input type="text" name="about_mission_card_title" value="{{ old('about_mission_card_title',$s->about_mission_card_title ?? 'Our Mission') }}" class="ws-input"></div>
+                <div><label class="ws-label">Vision Card Title</label><input type="text" name="about_vision_card_title" value="{{ old('about_vision_card_title',$s->about_vision_card_title ?? 'Our Vision') }}" class="ws-input"></div>
+                <div><label class="ws-label">History Section Eyebrow</label><input type="text" name="about_history_eyebrow" value="{{ old('about_history_eyebrow',$s->about_history_eyebrow ?? 'Our History') }}" class="ws-input"></div>
+                <div><label class="ws-label">Story Section Eyebrow</label><input type="text" name="about_story_eyebrow" value="{{ old('about_story_eyebrow',$s->about_story_eyebrow ?? 'Our Story') }}" class="ws-input"></div>
+                <div><label class="ws-label">Values Section Eyebrow</label><input type="text" name="about_values_eyebrow" value="{{ old('about_values_eyebrow',$s->about_values_eyebrow ?? 'What We Stand For') }}" class="ws-input"></div>
+                <div><label class="ws-label">Apply Button Text</label><input type="text" name="about_apply_btn_text" value="{{ old('about_apply_btn_text',$s->about_apply_btn_text ?? 'Apply Now') }}" class="ws-input"></div>
+                <div><label class="ws-label">Contact Button Text</label><input type="text" name="about_contact_btn_text" value="{{ old('about_contact_btn_text',$s->about_contact_btn_text ?? 'Contact Us') }}" class="ws-input"></div>
+                <div><label class="ws-label">CTA Title</label><input type="text" name="about_cta_title" value="{{ old('about_cta_title',$s->about_cta_title ?? 'Ready to Be Part of Our Story?') }}" class="ws-input"></div>
+                <div><label class="ws-label">CTA Subtitle</label><input type="text" name="about_cta_subtitle" value="{{ old('about_cta_subtitle',$s->about_cta_subtitle ?? 'Applications for the new academic year are now open.') }}" class="ws-input"></div>
             </div>
         </div>
     </div>
@@ -870,6 +919,27 @@
             </div>
         </div>
     </div>
+
+    {{-- Academics card labels --}}
+    <div class="ws-collapse" id="ws-acad-card-labels">
+        <div class="ws-collapse-hd" onclick="wsToggle('ws-acad-card-labels')">
+            <i class="fas fa-id-card text-teal-500"></i>
+            <div>
+                <p class="text-sm font-bold text-slate-800">Program Card Labels</p>
+                <p class="text-[11px] text-slate-400">Badge text, button labels and status text on each program card</p>
+            </div>
+            <i class="fas fa-chevron-down ws-ch"></i>
+        </div>
+        <div class="ws-collapse-bd">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div><label class="ws-label">Program Badge Text</label><input type="text" name="academics_prog_badge_text" value="{{ old('academics_prog_badge_text',$s->academics_prog_badge_text ?? 'Program') }}" class="ws-input" placeholder="Program"></div>
+                <div><label class="ws-label">"Details" Button Text</label><input type="text" name="academics_details_btn" value="{{ old('academics_details_btn',$s->academics_details_btn ?? 'Details') }}" class="ws-input" placeholder="Details"></div>
+                <div><label class="ws-label">"Less" Button Text</label><input type="text" name="academics_less_btn" value="{{ old('academics_less_btn',$s->academics_less_btn ?? 'Less') }}" class="ws-input" placeholder="Less"></div>
+                <div><label class="ws-label">Open Enrolment Text</label><input type="text" name="academics_open_enrolment" value="{{ old('academics_open_enrolment',$s->academics_open_enrolment ?? 'Open enrolment') }}" class="ws-input" placeholder="Open enrolment"></div>
+                <div><label class="ws-label">Level Prefix (before number)</label><input type="text" name="academics_level_prefix" value="{{ old('academics_level_prefix',$s->academics_level_prefix ?? 'Level') }}" class="ws-input" placeholder="Level"></div>
+            </div>
+        </div>
+    </div>
 </div>
 
 {{-- ADMISSIONS TAB --}}
@@ -994,9 +1064,48 @@
                     <textarea name="admissions_requirements" rows="6" class="ws-input">{{ old('admissions_requirements', is_array($s->admissions_requirements) ? implode("\n",$s->admissions_requirements) : "Birth certificate\nImmunisation records\n2 passport photos\nParent / guardian ID\nPrevious school records (if any)\nCompleted application form") }}</textarea>
                 </div>
                 <div>
+                    <label class="ws-label">Info Panel Title</label>
+                    <input type="text" name="admissions_info_panel_title" value="{{ old('admissions_info_panel_title',$s->admissions_info_panel_title ?? 'Key Information') }}" class="ws-input">
+                </div>
+                <div>
                     <label class="ws-label">Additional Information Box</label>
                     <textarea name="admissions_info" rows="4" class="ws-input" placeholder="Office hours, contact info, or any extra notes shown in the info box...">{{ old('admissions_info',$s->admissions_info) }}</textarea>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- FAQ section --}}
+    <div class="ws-collapse" id="ws-adm-faq">
+        <div class="ws-collapse-hd" onclick="wsToggle('ws-adm-faq')">
+            <i class="fas fa-question-circle text-orange-500"></i>
+            <div>
+                <p class="text-sm font-bold text-slate-800">FAQ Section</p>
+                <p class="text-[11px] text-slate-400">Heading and all 5 FAQ answers</p>
+            </div>
+            <i class="fas fa-chevron-down ws-ch"></i>
+        </div>
+        <div class="ws-collapse-bd">
+            <div class="space-y-4">
+                <div class="grid grid-cols-3 gap-3">
+                    <div><label class="ws-label">FAQ Eyebrow</label><input type="text" name="admissions_faq_eyebrow" value="{{ old('admissions_faq_eyebrow',$s->admissions_faq_eyebrow ?? 'FAQs') }}" class="ws-input"></div>
+                    <div class="col-span-2"><label class="ws-label">FAQ Section Title</label><input type="text" name="admissions_faq_title" value="{{ old('admissions_faq_title',$s->admissions_faq_title ?? 'Frequently Asked Questions') }}" class="ws-input"></div>
+                    <div class="col-span-3"><label class="ws-label">FAQ Section Subtitle</label><input type="text" name="admissions_faq_subtitle" value="{{ old('admissions_faq_subtitle',$s->admissions_faq_subtitle ?? 'Everything you need to know about joining us.') }}" class="ws-input"></div>
+                </div>
+                <hr class="border-slate-200">
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">FAQ Answers (questions are fixed, answers are editable)</p>
+                @foreach([
+                    ['faq_applications_open', 'When do applications open?', 'Applications are open year-round. We recommend applying at least one term before your intended start date.'],
+                    ['faq_age_groups',        'What age groups do you accept?', 'We welcome students across all our programme levels. Visit the Academics page to see the age range for each programme.'],
+                    ['faq_process_duration',  'How long does the process take?', 'From application submission to confirmation typically takes 5–10 working days.'],
+                    ['faq_scholarships',      'Are scholarships or bursaries available?', 'Yes — we offer merit-based and need-based support for eligible students. Contact our admissions office for details.'],
+                    ['faq_visit',             'Can I visit the school before applying?', 'Absolutely. We encourage prospective students and families to schedule a campus visit. Contact us to arrange a tour.'],
+                ] as [$name, $question, $default])
+                <div>
+                    <label class="ws-label text-indigo-700">Q: {{ $question }}</label>
+                    <textarea name="{{ $name }}" rows="2" class="ws-input mt-1" placeholder="{{ $default }}">{{ old($name, $s->{$name} ?? $default) }}</textarea>
+                </div>
+                @endforeach
             </div>
         </div>
     </div>
@@ -1158,6 +1267,31 @@
                     <label class="ws-label">Submit Button Text</label>
                     <input type="text" name="contact_submit_text" value="{{ old('contact_submit_text', $s->contact_submit_text ?? 'Send Message') }}" class="ws-input">
                 </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Contact form field labels --}}
+    <div class="ws-collapse" id="ws-ct-form-labels">
+        <div class="ws-collapse-hd" onclick="wsToggle('ws-ct-form-labels')">
+            <i class="fas fa-keyboard text-green-500"></i>
+            <div>
+                <p class="text-sm font-bold text-slate-800">Contact Form Field Labels</p>
+                <p class="text-[11px] text-slate-400">Every label and placeholder in the contact form</p>
+            </div>
+            <i class="fas fa-chevron-down ws-ch"></i>
+        </div>
+        <div class="ws-collapse-bd">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div><label class="ws-label">Name Field Label</label><input type="text" name="contact_name_label" value="{{ old('contact_name_label',$s->contact_name_label ?? 'Your Name') }}" class="ws-input"></div>
+                <div><label class="ws-label">Email Field Label</label><input type="text" name="contact_email_field_label" value="{{ old('contact_email_field_label',$s->contact_email_field_label ?? 'Email Address') }}" class="ws-input"></div>
+                <div><label class="ws-label">Phone Field Label</label><input type="text" name="contact_phone_field_label" value="{{ old('contact_phone_field_label',$s->contact_phone_field_label ?? 'Phone Number') }}" class="ws-input"></div>
+                <div><label class="ws-label">Subject Field Label</label><input type="text" name="contact_subject_label" value="{{ old('contact_subject_label',$s->contact_subject_label ?? 'Subject') }}" class="ws-input"></div>
+                <div><label class="ws-label">Message Field Label</label><input type="text" name="contact_message_label" value="{{ old('contact_message_label',$s->contact_message_label ?? 'Message') }}" class="ws-input"></div>
+                <div><label class="ws-label">Subject Dropdown Placeholder</label><input type="text" name="contact_subject_placeholder" value="{{ old('contact_subject_placeholder',$s->contact_subject_placeholder ?? 'Select a topic') }}" class="ws-input"></div>
+                <div><label class="ws-label">Phone Card Label</label><input type="text" name="contact_phone_label" value="{{ old('contact_phone_label',$s->contact_phone_label ?? 'Call Us') }}" class="ws-input"></div>
+                <div><label class="ws-label">Email Card Label</label><input type="text" name="contact_email_label" value="{{ old('contact_email_label',$s->contact_email_label ?? 'Email Us') }}" class="ws-input"></div>
+                <div><label class="ws-label">Address Card Label</label><input type="text" name="contact_address_label" value="{{ old('contact_address_label',$s->contact_address_label ?? 'Visit Us') }}" class="ws-input"></div>
             </div>
         </div>
     </div>
