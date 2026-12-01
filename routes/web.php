@@ -2397,10 +2397,9 @@ Route::get('/setup/add-site-settings-columns', function () {
 });
 
 // ── Targeted overlay columns fix for a single tenant ─────────────────────
-// Hit: /setup/fix-overlay-columns?tenant=saning1-academy
-Route::get('/setup/fix-overlay-columns', function (\Illuminate\Http\Request $request) {
-    // The tenant middleware already set up the 'tenant' DB connection —
-    // reuse it directly instead of opening a new connection (which fails Neon auth).
+// Hit: /setup/fix-overlay-columns?tenant=saning1-academy  (must be on a tenant subdomain)
+Route::middleware(['web','tenant'])->get('/setup/fix-overlay-columns', function (\Illuminate\Http\Request $request) {
+    // tenant middleware has already configured the 'tenant' DB connection
     $conn = \Illuminate\Support\Facades\DB::connection('tenant');
 
     $cols = [
