@@ -65,6 +65,16 @@ class SiteSetting extends Model
         'admissions_req_title','admissions_req_subtitle',
         'nav_home_text','nav_about_text','nav_academics_text','nav_admissions_text',
         'nav_blog_text','nav_events_text','nav_gallery_text','nav_staff_text','nav_contact_text',
+        // New fields for redesigned pages
+        'about_seo_title','about_seo_desc',
+        'academics_seo_title','academics_seo_desc','academics_section_eyebrow',
+        'admissions_seo_title','admissions_seo_desc','admissions_cta_title','admissions_cta_subtitle','admissions_apply_btn',
+        'contact_seo_title','contact_seo_desc',
+        'contact_hero_title','contact_hero_subtitle','contact_eyebrow',
+        'contact_info_title','contact_info_subtitle',
+        'contact_form_title','contact_form_subtitle','contact_submit_text',
+        'contact_phone_label','contact_email_label','contact_address_label',
+        'faq_applications_open','faq_age_groups','faq_process_duration','faq_scholarships','faq_visit',
     ];
 
     // No $casts — JSON decoded manually to avoid Eloquent array_diff_key crash

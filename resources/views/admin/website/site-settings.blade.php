@@ -1081,9 +1081,90 @@
 
 {{-- CONTACT TAB --}}
 <div id="ws-contact" class="ws-panel hidden space-y-4">
+
+    {{-- Contact page hero --}}
+    <div class="ws-collapse" id="ws-ct-hero">
+        <div class="ws-collapse-hd" onclick="wsToggle('ws-ct-hero')">
+            <i class="fas fa-heading text-green-500"></i>
+            <div>
+                <p class="text-sm font-bold text-slate-800">Contact Page Hero</p>
+                <p class="text-[11px] text-slate-400">Banner title and subtitle at top of Contact page</p>
+            </div>
+            <i class="fas fa-chevron-down ws-ch"></i>
+        </div>
+        <div class="ws-collapse-bd">
+            <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                    <label class="ws-label">Hero Title (supports &lt;em&gt;)</label>
+                    <input type="text" name="contact_hero_title" value="{{ old('contact_hero_title', $s->contact_hero_title ?? 'We\'d Love to Hear From You') }}" class="ws-input">
+                </div>
+                <div>
+                    <label class="ws-label">Hero Subtitle</label>
+                    <input type="text" name="contact_hero_subtitle" value="{{ old('contact_hero_subtitle', $s->contact_hero_subtitle ?? 'Have a question or want to learn more? Our team is happy to help.') }}" class="ws-input">
+                </div>
+                <div>
+                    <label class="ws-label">Eyebrow Badge Text</label>
+                    <input type="text" name="contact_eyebrow" value="{{ old('contact_eyebrow', $s->contact_eyebrow ?? 'Get In Touch') }}" class="ws-input">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Info panel labels --}}
+    <div class="ws-collapse" id="ws-ct-info">
+        <div class="ws-collapse-hd" onclick="wsToggle('ws-ct-info')">
+            <i class="fas fa-info-circle text-green-500"></i>
+            <div>
+                <p class="text-sm font-bold text-slate-800">Info Panel Text</p>
+                <p class="text-[11px] text-slate-400">Heading and subtitle for the contact info panel</p>
+            </div>
+            <i class="fas fa-chevron-down ws-ch"></i>
+        </div>
+        <div class="ws-collapse-bd">
+            <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                    <label class="ws-label">Info Panel Title</label>
+                    <input type="text" name="contact_info_title" value="{{ old('contact_info_title', $s->contact_info_title ?? 'Find Us') }}" class="ws-input">
+                </div>
+                <div>
+                    <label class="ws-label">Info Panel Subtitle</label>
+                    <input type="text" name="contact_info_subtitle" value="{{ old('contact_info_subtitle', $s->contact_info_subtitle ?? 'We\'re here Monday to Friday. Drop by, call, or send us a message.') }}" class="ws-input">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Form labels --}}
+    <div class="ws-collapse" id="ws-ct-form">
+        <div class="ws-collapse-hd" onclick="wsToggle('ws-ct-form')">
+            <i class="fas fa-paper-plane text-green-500"></i>
+            <div>
+                <p class="text-sm font-bold text-slate-800">Contact Form Text</p>
+                <p class="text-[11px] text-slate-400">Form title, subtitle and button text</p>
+            </div>
+            <i class="fas fa-chevron-down ws-ch"></i>
+        </div>
+        <div class="ws-collapse-bd">
+            <div class="grid grid-cols-3 gap-3 mb-3">
+                <div>
+                    <label class="ws-label">Form Title</label>
+                    <input type="text" name="contact_form_title" value="{{ old('contact_form_title', $s->contact_form_title ?? 'Send a Message') }}" class="ws-input">
+                </div>
+                <div>
+                    <label class="ws-label">Form Subtitle</label>
+                    <input type="text" name="contact_form_subtitle" value="{{ old('contact_form_subtitle', $s->contact_form_subtitle ?? 'Fill in the form and we\'ll get back to you within one business day.') }}" class="ws-input">
+                </div>
+                <div>
+                    <label class="ws-label">Submit Button Text</label>
+                    <input type="text" name="contact_submit_text" value="{{ old('contact_submit_text', $s->contact_submit_text ?? 'Send Message') }}" class="ws-input">
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="card overflow-hidden">
         <div class="px-5 py-4 border-b bg-green-50">
-            <h3 class="text-sm font-bold text-green-900">Contact Information</h3>
+            <h3 class="text-sm font-bold text-green-900">Contact Details &amp; Map</h3>
         </div>
         <div class="px-5 py-5 space-y-4">
             <div class="grid grid-cols-2 gap-3">
@@ -1105,12 +1186,17 @@
                 <input type="text" name="office_hours" value="{{ old('office_hours',$s->office_hours ?? 'Mon – Fri: 7:00 AM – 5:00 PM') }}" class="ws-input">
             </div>
             <div>
+                <label class="ws-label">Google Maps Embed URL</label>
+                <input type="url" name="map_embed_url" value="{{ old('map_embed_url',$s->map_embed_url) }}" class="ws-input" placeholder="https://maps.google.com/maps?q=...&output=embed">
+                <p class="text-[10px] text-gray-400 mt-1"><i class="fas fa-info-circle mr-1"></i>Go to Google Maps → Share → Embed a map → copy the src URL only</p>
+            </div>
+            <div>
                 <label class="ws-label">Contact Form Subjects (one per line)</label>
                 <textarea name="contact_subjects" rows="4" class="ws-input">{{ old('contact_subjects', is_array($s->contact_subjects) ? implode("\n",$s->contact_subjects) : "General Inquiry\nAdmissions\nPrograms\nFees & Payments\nOther") }}</textarea>
             </div>
         </div>
     </div>
-    
+
     <div class="card overflow-hidden">
         <div class="px-5 py-4 border-b bg-purple-50">
             <h3 class="text-sm font-bold text-purple-900">Social Media Links</h3>
