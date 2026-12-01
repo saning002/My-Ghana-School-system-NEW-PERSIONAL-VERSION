@@ -2269,6 +2269,10 @@ Route::get('/setup/add-site-settings-columns', function () {
         'announcement_text',
         // Page hero background images
         'about_hero_image','academics_hero_image','admissions_hero_image','contact_hero_image',
+        // Per-page hero overlay opacity
+        'about_hero_overlay','academics_hero_overlay','admissions_hero_overlay','contact_hero_overlay',
+        // Home hero multi-image slider
+        'hero_bg_images',
         // home page
         'home_page_title','home_news_badge','home_read_more_text','home_explore_text',
         'home_view_all_programs_text','home_prog_badge_text','home_enroll_label',

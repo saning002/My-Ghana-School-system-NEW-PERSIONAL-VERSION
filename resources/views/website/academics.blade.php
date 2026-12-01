@@ -13,9 +13,13 @@ if ($acImg && !filter_var($acImg, FILTER_VALIDATE_URL)) {
 }
 $pr = ltrim($wt['primary'] ?? '#e9a422', '#');
 if (strlen($pr) === 3) $pr = $pr[0].$pr[0].$pr[1].$pr[1].$pr[2].$pr[2];
-$prOverlay = 'rgba(' . hexdec(substr($pr,0,2)) . ',' . hexdec(substr($pr,2,2)) . ',' . hexdec(substr($pr,4,2)) . ',.55);';
+// GCSL-style: secondary-colour overlay at per-page configurable opacity
+$secHx = ltrim($sec, '#');
+if (strlen($secHx) === 3) $secHx = $secHx[0].$secHx[0].$secHx[1].$secHx[1].$secHx[2].$secHx[2];
+$secR2 = hexdec(substr($secHx,0,2)); $secG2 = hexdec(substr($secHx,2,2)); $secB2 = hexdec(substr($secHx,4,2));
+$acOverlayOp   = ($acImg ? (int)($site->attributes['academics_hero_overlay'] ?? 55) : 0) / 100;
 $acHeroBg      = $acImg ? 'background:url('.$acImg.') center/cover no-repeat;' : 'background:linear-gradient(155deg,'.$sec.' 0%,'.$nav.' 100%);';
-$acHeroOverlay = $acImg ? 'background:' . $prOverlay : 'background:transparent;';
+$acHeroOverlay = $acImg ? 'background:rgba('.$secR2.','.$secG2.','.$secB2.','.$acOverlayOp.');' : 'background:transparent;';
 @endphp
 /* Academics */
 .ac-hero{padding:140px 0 80px;{{ $acHeroBg }}position:relative;overflow:hidden;text-align:center;}

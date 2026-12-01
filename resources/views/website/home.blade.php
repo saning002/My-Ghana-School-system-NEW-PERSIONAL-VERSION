@@ -33,13 +33,34 @@ if ($secLum > 0.45) {
     $eyebrowTxt = '#'.$secHex;
     $eyebrowDot = '#'.$secHex;
 }
-// Primary-coloured overlay — rgba of the theme's primary
-$prHex = ltrim($themePrimary, '#');
-if (strlen($prHex) === 3) $prHex = $prHex[0].$prHex[0].$prHex[1].$prHex[1].$prHex[2].$prHex[2];
-$prR = strlen($prHex) === 6 ? hexdec(substr($prHex,0,2)) : 233;
-$prG = strlen($prHex) === 6 ? hexdec(substr($prHex,2,2)) : 164;
-$prB = strlen($prHex) === 6 ? hexdec(substr($prHex,4,2)) : 34;
-if (in_array($heroBgType, ['image','video'])) { $overlayOp = $rawOpacity / 100; } else { $overlayOp = 0; }
+// ── Secondary-coloured overlay (GCSL-style deep brand tint) ──────────
+$secHex2 = ltrim($themeSecondary, '#');
+if (strlen($secHex2) === 3) $secHex2 = $secHex2[0].$secHex2[0].$secHex2[1].$secHex2[1].$secHex2[2].$secHex2[2];
+$secR = strlen($secHex2) === 6 ? hexdec(substr($secHex2,0,2)) : 10;
+$secG = strlen($secHex2) === 6 ? hexdec(substr($secHex2,2,2)) : 31;
+$secB = strlen($secHex2) === 6 ? hexdec(substr($secHex2,4,2)) : 68;
+
+// ── Multi-image slideshow: hero_bg_images JSON array ──────────────────
+$heroBgImagesRaw = $site->attributes['hero_bg_images'] ?? null;
+$heroBgImages = [];
+if ($heroBgImagesRaw) {
+    $decoded = json_decode(is_string($heroBgImagesRaw) ? $heroBgImagesRaw : json_encode($heroBgImagesRaw), true);
+    if (is_array($decoded)) {
+        foreach ($decoded as $u) {
+            $u = trim((string)$u);
+            if ($u && filter_var($u, FILTER_VALIDATE_URL)) $heroBgImages[] = $u;
+        }
+    }
+}
+// Fall back to single hero_bg_image if no multi-images set
+if (empty($heroBgImages) && !empty($site->hero_bg_image)) {
+    $single = img_url($site->hero_bg_image);
+    if ($single) $heroBgImages[] = $single;
+}
+$hasSlideshow = !empty($heroBgImages);
+$overlayOpVal = $rawOpacity > 0 ? $rawOpacity : ($hasSlideshow ? 55 : 0);
+$overlayOp    = $overlayOpVal / 100;
+
 if ($heroBgType === 'solid') {
     $heroBg = 'background:' . ($site->hero_bg_solid_color ?? $themeSecondary) . ';';
 } elseif ($heroBgType === 'gradient') {
@@ -47,9 +68,9 @@ if ($heroBgType === 'solid') {
     $heroBg = 'background:linear-gradient(' . ($site->hero_gradient_angle ?? 150) . 'deg,' . ($site->hero_gradient_from ?? $themeSecondary) . $via . ',' . ($site->hero_gradient_to ?? $themeNavBg) . ');';
 } elseif ($heroBgType === 'glassmorphism') {
     $heroBg = 'background:linear-gradient(' . ($site->hero_gradient_angle ?? 135) . 'deg,' . ($site->hero_gradient_from ?? $themeSecondary) . '80,' . ($site->hero_gradient_to ?? $themeNavBg) . 'c0);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);';
-} elseif ($heroBgType === 'image' && $site->hero_bg_image) {
-    $imgUrl = img_url($site->hero_bg_image);
-    $heroBg = $imgUrl ? 'background:url(' . $imgUrl . ') center/cover no-repeat;' : 'background:linear-gradient(150deg,' . $themeSecondary . ' 0%,' . $themeNavBg . ' 100%);';
+} elseif ($hasSlideshow) {
+    // First image as CSS fallback; JS will handle the crossfade
+    $heroBg = 'background:url(' . $heroBgImages[0] . ') center/cover no-repeat;';
 } elseif ($heroBgType === 'video') {
     $heroBg = 'background:' . $themeSecondary . ';'; $overlayOp = $rawOpacity > 0 ? $rawOpacity / 100 : 0.45;
 } else {
@@ -74,7 +95,11 @@ if ($heroLayout === 'centered') {
 .hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;{{ $heroBg }}}
 .hero-video,.hero-vid-direct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:100%;min-height:100%;width:auto;height:auto;object-fit:cover;z-index:0;}
 iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh;border:0;}
-.hero-overlay{position:absolute;inset:0;background:rgba({{ $prR }},{{ $prG }},{{ $prB }},{{ $overlayOp }});z-index:1;pointer-events:none;}
+.hero-overlay{position:absolute;inset:0;background:rgba({{ $secR }},{{ $secG }},{{ $secB }},{{ $overlayOp }});z-index:1;pointer-events:none;transition:opacity .8s ease;}
+/* ── Multi-image slideshow ── */
+.hero-slides{position:absolute;inset:0;z-index:0;}
+.hero-slide{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0;transition:opacity 1.4s ease-in-out;}
+.hero-slide.active{opacity:1;}
 .hero-noise{position:absolute;inset:0;opacity:.03;z-index:2;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
 .hero-glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:2;}
 .hero-glow-1{width:560px;height:560px;background:rgba(233,164,34,.12);top:-100px;right:-60px;}
@@ -239,6 +264,13 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
 
 {{-- ── Hero ──────────────────────────────────────────────────────────── --}}
 <section class="hero">
+    @if($hasSlideshow)
+    <div class="hero-slides" id="heroSlides">
+        @foreach($heroBgImages as $i => $img)
+        <div class="hero-slide{{ $i === 0 ? ' active' : '' }}" style="background-image:url('{{ $img }}');"></div>
+        @endforeach
+    </div>
+    @endif
     @if($heroBgType === 'video' && $site->hero_bg_video_url)
         @php
             $videoUrl  = $site->hero_bg_video_url;
@@ -297,6 +329,20 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
         </div>
     </div>
 </section>
+@if($hasSlideshow && count($heroBgImages) > 1)
+<script>
+(function(){
+    var slides = document.querySelectorAll('#heroSlides .hero-slide');
+    if (!slides.length) return;
+    var cur = 0, total = slides.length;
+    setInterval(function(){
+        slides[cur].classList.remove('active');
+        cur = (cur + 1) % total;
+        slides[cur].classList.add('active');
+    }, 5000);
+})();
+</script>
+@endif
 
 {{-- ── Stats Band ───────────────────────────────────────────────────── --}}
 <section class="stats-band">

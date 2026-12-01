@@ -378,6 +378,47 @@
                                oninput="document.getElementById('overlayValue').textContent=this.value+'%';document.getElementById('heroOverlayHidden').value=this.value">
                         <p class="text-[10px] text-gray-400 mt-1">Increase to darken image and make text more readable</p>
                     </div>
+
+                    {{-- ── Multiple hero images slideshow (GCSL-style) ── --}}
+                    <div class="pt-3 border-t border-orange-200">
+                        <label class="ws-label flex items-center gap-2">
+                            <i class="fas fa-images text-orange-400"></i>
+                            Multiple Hero Images — Slideshow
+                            <span class="font-normal normal-case text-gray-400">(up to 5 — auto crossfades every 5 s)</span>
+                        </label>
+                        <p class="text-[10px] text-blue-500 mb-2">
+                            Paste public image URLs — one per row. Add up to 5 images and the hero will rotate through them like GCSL.
+                            Leave all blank to use the single image above.
+                        </p>
+                        @php
+                            $heroImgsRaw = $s->attributes['hero_bg_images'] ?? null;
+                            $heroImgsSaved = [];
+                            if ($heroImgsRaw) {
+                                $decoded = json_decode(is_string($heroImgsRaw) ? $heroImgsRaw : json_encode($heroImgsRaw), true);
+                                if (is_array($decoded)) $heroImgsSaved = array_values(array_filter($decoded));
+                            }
+                            // Pad to 5 slots
+                            while (count($heroImgsSaved) < 5) $heroImgsSaved[] = '';
+                        @endphp
+                        <div class="space-y-2" id="heroImgSlots">
+                            @foreach($heroImgsSaved as $idx => $imgUrl)
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-bold text-gray-400 w-4">{{ $idx+1 }}</span>
+                                <input type="url" name="hero_bg_images[]"
+                                       value="{{ old('hero_bg_images.'.$idx, $imgUrl) }}"
+                                       placeholder="https://example.com/image{{ $idx+1 }}.jpg"
+                                       class="ws-input flex-1">
+                                @if($imgUrl)
+                                <img src="{{ $imgUrl }}" class="h-8 w-14 object-cover rounded border border-gray-200 flex-shrink-0" onerror="this.style.display='none'">
+                                @endif
+                            </div>
+                            @endforeach
+                        </div>
+                        <p class="text-[10px] text-gray-400 mt-1">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Images from Google Drive (shared), Cloudinary, Unsplash, or any public URL work. At least 2 URLs needed for slideshow to activate.
+                        </p>
+                    </div>
                 </div>
             </div>
 
@@ -721,6 +762,18 @@
                     <label class="ws-label">Or Upload a File <span class="normal-case font-normal text-gray-400">(JPG, PNG, WebP — max 5MB)</span></label>
                     <input type="file" name="about_hero_image_file" accept="image/jpeg,image/png,image/jpg,image/webp" class="mt-1 text-sm text-gray-600 block">
                 </div>
+
+                {{-- Overlay opacity slider --}}
+                <div class="pt-2 border-t border-blue-100">
+                    @php $aboutOvVal = old('about_hero_overlay', $s->attributes['about_hero_overlay'] ?? 55); @endphp
+                    <label class="ws-label">Hero Overlay Opacity: <span id="aboutOverlayVal">{{ $aboutOvVal }}%</span></label>
+                    <p class="text-[10px] text-gray-400 mb-1">Controls how dark the brand-colour tint is over your photo. Higher = more readable text, more colour tint.</p>
+                    <input type="hidden" name="about_hero_overlay" id="aboutOverlayHidden" value="{{ $aboutOvVal }}">
+                    <input type="range" min="0" max="90" value="{{ $aboutOvVal }}"
+                           class="w-full accent-orange-500"
+                           oninput="document.getElementById('aboutOverlayVal').textContent=this.value+'%';document.getElementById('aboutOverlayHidden').value=this.value">
+                    <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>0% — full image</span><span>90% — heavy tint</span></div>
+                </div>
             </div>
         </div>
     </div>
@@ -849,6 +902,16 @@
                     <label class="ws-label">Or Upload Image</label>
                     <input type="file" name="academics_hero_image_file" accept="image/*" class="text-sm text-gray-600 block mt-1">
                 </div>
+            </div>
+            {{-- Overlay opacity slider --}}
+            @php $acOvVal = old('academics_hero_overlay', $s->attributes['academics_hero_overlay'] ?? 55); @endphp
+            <div class="mt-3 p-3 rounded-xl bg-indigo-50 border border-indigo-100">
+                <label class="ws-label">Hero Overlay Opacity: <span id="acOverlayVal">{{ $acOvVal }}%</span></label>
+                <p class="text-[10px] text-gray-400 mb-1">Controls the dark brand-colour tint over your hero image. Higher = more readable text.</p>
+                <input type="hidden" name="academics_hero_overlay" id="acOverlayHidden" value="{{ $acOvVal }}">
+                <input type="range" min="0" max="90" value="{{ $acOvVal }}" class="w-full accent-indigo-500"
+                       oninput="document.getElementById('acOverlayVal').textContent=this.value+'%';document.getElementById('acOverlayHidden').value=this.value">
+                <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>0% — full image</span><span>90% — heavy tint</span></div>
             </div>
         </div>
     </div>
@@ -1023,6 +1086,16 @@
                     <label class="ws-label">Or Upload Image</label>
                     <input type="file" name="admissions_hero_image_file" accept="image/*" class="text-sm text-gray-600 block mt-1">
                 </div>
+            </div>
+            {{-- Overlay opacity slider --}}
+            @php $admOvVal = old('admissions_hero_overlay', $s->attributes['admissions_hero_overlay'] ?? 55); @endphp
+            <div class="mt-3 p-3 rounded-xl bg-green-50 border border-green-100">
+                <label class="ws-label">Hero Overlay Opacity: <span id="admOverlayVal">{{ $admOvVal }}%</span></label>
+                <p class="text-[10px] text-gray-400 mb-1">Controls the dark brand-colour tint over your hero image. Higher = more readable text.</p>
+                <input type="hidden" name="admissions_hero_overlay" id="admOverlayHidden" value="{{ $admOvVal }}">
+                <input type="range" min="0" max="90" value="{{ $admOvVal }}" class="w-full accent-green-500"
+                       oninput="document.getElementById('admOverlayVal').textContent=this.value+'%';document.getElementById('admOverlayHidden').value=this.value">
+                <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>0% — full image</span><span>90% — heavy tint</span></div>
             </div>
             <div class="grid grid-cols-2 gap-3 mt-3">
                 <div>
@@ -1283,6 +1356,16 @@
                     <label class="ws-label">Or Upload Image</label>
                     <input type="file" name="contact_hero_image_file" accept="image/*" class="text-sm text-gray-600 block mt-1">
                 </div>
+            </div>
+            {{-- Overlay opacity slider --}}
+            @php $ctOvVal = old('contact_hero_overlay', $s->attributes['contact_hero_overlay'] ?? 55); @endphp
+            <div class="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-100">
+                <label class="ws-label">Hero Overlay Opacity: <span id="ctOverlayVal">{{ $ctOvVal }}%</span></label>
+                <p class="text-[10px] text-gray-400 mb-1">Controls the dark brand-colour tint over your hero image. Higher = more readable text.</p>
+                <input type="hidden" name="contact_hero_overlay" id="ctOverlayHidden" value="{{ $ctOvVal }}">
+                <input type="range" min="0" max="90" value="{{ $ctOvVal }}" class="w-full accent-rose-500"
+                       oninput="document.getElementById('ctOverlayVal').textContent=this.value+'%';document.getElementById('ctOverlayHidden').value=this.value">
+                <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>0% — full image</span><span>90% — heavy tint</span></div>
             </div>
         </div>
     </div>

@@ -60,6 +60,14 @@ class WebsiteContentController extends Controller
             'remove_academics_hero_image' => 'nullable|boolean',
             'remove_admissions_hero_image'=> 'nullable|boolean',
             'remove_contact_hero_image'   => 'nullable|boolean',
+            // Per-page overlay opacity
+            'about_hero_overlay'      => 'nullable|integer|between:0,90',
+            'academics_hero_overlay'  => 'nullable|integer|between:0,90',
+            'admissions_hero_overlay' => 'nullable|integer|between:0,90',
+            'contact_hero_overlay'    => 'nullable|integer|between:0,90',
+            // Home multi-image hero
+            'hero_bg_images'          => 'nullable|array',
+            'hero_bg_images.*'        => 'nullable|string|max:1000',
             'hero_title'           => 'nullable|string|max:200',
             'hero_subtitle'        => 'nullable|string|max:400',
             'about_text'           => 'nullable|string',
@@ -333,6 +341,24 @@ class WebsiteContentController extends Controller
             }
         }
 
+        // hero_bg_images — save non-empty URLs as JSON array
+        if ($request->has('hero_bg_images')) {
+            $imgs = array_values(array_filter(
+                array_map('trim', (array) $request->input('hero_bg_images')),
+                fn($u) => !empty($u) && filter_var($u, FILTER_VALIDATE_URL)
+            ));
+            $data['hero_bg_images'] = !empty($imgs) ? json_encode($imgs) : null;
+        }
+
+        // Per-page overlay integers
+        foreach (['about','academics','admissions','contact'] as $page) {
+            $key = $page . '_hero_overlay';
+            if ($request->has($key)) {
+                $val = (int) $request->input($key);
+                $data[$key] = max(0, min(90, $val));
+            }
+        }
+
         foreach ([
             'admissions_requirements' => fn($v) => array_values(array_filter(array_map('trim', explode("\n", $v)))),
             'contact_subjects'        => fn($v) => array_values(array_filter(array_map('trim', explode("\n", $v)))),
@@ -409,6 +435,13 @@ class WebsiteContentController extends Controller
         }
         if (isset($data['hero_bg_image']) && is_object($data['hero_bg_image'])) {
             unset($data['hero_bg_image']);
+        }
+        // hero_bg_images is already JSON-encoded above; remove array remnant if any
+        foreach (['about_hero_image_file','academics_hero_image_file','admissions_hero_image_file','contact_hero_image_file'] as $fk) {
+            if (isset($data[$fk])) unset($data[$fk]);
+        }
+        foreach (['remove_about_hero_image','remove_academics_hero_image','remove_admissions_hero_image','remove_contact_hero_image'] as $rk) {
+            if (isset($data[$rk])) unset($data[$rk]);
         }
 
         // Handle hero_bg_image URL clearing — if the user emptied the URL field,

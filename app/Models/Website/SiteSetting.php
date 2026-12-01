@@ -83,6 +83,10 @@ class SiteSetting extends Model
         'announcement_text',
         // Page hero background images
         'about_hero_image','academics_hero_image','admissions_hero_image','contact_hero_image',
+        // Per-page hero overlay opacity (0-100)
+        'about_hero_overlay','academics_hero_overlay','admissions_hero_overlay','contact_hero_overlay',
+        // Home hero: multiple background images (JSON array)
+        'hero_bg_images',
         // About page
         'about_mission_card_title','about_vision_card_title',
         'about_history_eyebrow','about_story_eyebrow','about_values_eyebrow',
