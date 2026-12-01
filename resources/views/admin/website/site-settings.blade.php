@@ -4,7 +4,7 @@
 @section('content')
 @php $s = $setting; @endphp
 
-<form method="POST" action="{{ route('admin.website.site-settings.debug') }}" enctype="multipart/form-data" class="space-y-5">
+<form method="POST" action="{{ route('admin.website.site-settings.save') }}" enctype="multipart/form-data" class="space-y-5">
 @csrf
 @if($errors->any())
 <div class="rounded-2xl bg-red-50 border border-red-200 px-5 py-4 text-sm text-red-800">
@@ -789,7 +789,7 @@
                     @php $aboutOvVal = old('about_hero_overlay', $s->attributes['about_hero_overlay'] ?? 55); @endphp
                     <label class="ws-label">Hero Overlay Opacity: <span id="aboutOverlayVal">{{ $aboutOvVal }}%</span></label>
                     <p class="text-[10px] text-gray-400 mb-1">Controls how dark the brand-colour tint is over your photo. Higher = more readable text, more colour tint.</p>
-                    <input type="hidden" name="about_hero_overlay" id="aboutOverlayHidden" value="{{ $aboutOvVal }}">
+                    <input type="hidden" id="aboutOverlayHidden" value="{{ $aboutOvVal }}">
                     <input type="range" min="0" max="90" value="{{ $aboutOvVal }}"
                            class="w-full accent-orange-500"
                            oninput="document.getElementById('aboutOverlayVal').textContent=this.value+'%';document.getElementById('aboutOverlayMaster').value=this.value">
@@ -937,7 +937,7 @@
             <div class="mt-3 p-3 rounded-xl bg-indigo-50 border border-indigo-100">
                 <label class="ws-label">Hero Overlay Opacity: <span id="acOverlayVal">{{ $acOvVal }}%</span></label>
                 <p class="text-[10px] text-gray-400 mb-1">Controls the dark brand-colour tint over your hero image. Higher = more readable text.</p>
-                <input type="hidden" name="academics_hero_overlay" id="acOverlayHidden" value="{{ $acOvVal }}">
+                <input type="hidden" id="acOverlayHidden" value="{{ $acOvVal }}">
                 <input type="range" min="0" max="90" value="{{ $acOvVal }}" class="w-full accent-indigo-500"
                        oninput="document.getElementById('acOverlayVal').textContent=this.value+'%';document.getElementById('acOverlayMaster').value=this.value">
                 <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>0% — full image</span><span>90% — heavy tint</span></div>
@@ -1129,7 +1129,7 @@
             <div class="mt-3 p-3 rounded-xl bg-green-50 border border-green-100">
                 <label class="ws-label">Hero Overlay Opacity: <span id="admOverlayVal">{{ $admOvVal }}%</span></label>
                 <p class="text-[10px] text-gray-400 mb-1">Controls the dark brand-colour tint over your hero image. Higher = more readable text.</p>
-                <input type="hidden" name="admissions_hero_overlay" id="admOverlayHidden" value="{{ $admOvVal }}">
+                <input type="hidden" id="admOverlayHidden" value="{{ $admOvVal }}">
                 <input type="range" min="0" max="90" value="{{ $admOvVal }}" class="w-full accent-green-500"
                        oninput="document.getElementById('admOverlayVal').textContent=this.value+'%';document.getElementById('admOverlayMaster').value=this.value">
                 <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>0% — full image</span><span>90% — heavy tint</span></div>
@@ -1407,7 +1407,7 @@
             <div class="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-100">
                 <label class="ws-label">Hero Overlay Opacity: <span id="ctOverlayVal">{{ $ctOvVal }}%</span></label>
                 <p class="text-[10px] text-gray-400 mb-1">Controls the dark brand-colour tint over your hero image. Higher = more readable text.</p>
-                <input type="hidden" name="contact_hero_overlay" id="ctOverlayHidden" value="{{ $ctOvVal }}">
+                <input type="hidden" id="ctOverlayHidden" value="{{ $ctOvVal }}">
                 <input type="range" min="0" max="90" value="{{ $ctOvVal }}" class="w-full accent-rose-500"
                        oninput="document.getElementById('ctOverlayVal').textContent=this.value+'%';document.getElementById('ctOverlayMaster').value=this.value">
                 <div class="flex justify-between text-[10px] text-gray-400 mt-0.5"><span>0% — full image</span><span>90% — heavy tint</span></div>

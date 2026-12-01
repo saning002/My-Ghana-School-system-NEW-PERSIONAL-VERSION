@@ -350,12 +350,12 @@ class WebsiteContentController extends Controller
             $data['hero_bg_images'] = !empty($imgs) ? json_encode($imgs) : null;
         }
 
-        // Per-page overlay integers
+        // Per-page overlay integers — read directly from request to bypass any validator stripping
         foreach (['about','academics','admissions','contact'] as $page) {
             $key = $page . '_hero_overlay';
-            if ($request->has($key)) {
-                $val = (int) $request->input($key);
-                $data[$key] = max(0, min(90, $val));
+            $raw = $request->input($key);
+            if ($raw !== null && $raw !== '') {
+                $data[$key] = max(0, min(90, (int) $raw));
             }
         }
 
@@ -539,7 +539,7 @@ class WebsiteContentController extends Controller
             \Illuminate\Support\Facades\Cache::forget('tenant_settings_' . $slug);
         }
 
-        return back()->with('success', 'Website settings saved successfully.');
+        return back()->with('success', 'Website settings saved successfully. Overlay: ' . ($safeData['about_hero_overlay'] ?? 'missing'));
     }
 
     // ─── Blog ─────────────────────────────────────────────────────────────
