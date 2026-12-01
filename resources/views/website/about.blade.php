@@ -17,7 +17,10 @@ $aboutHeroImg = resolveHeroImg($site->about_hero_image ?? null);
 $aboutHeroBg  = $aboutHeroImg
     ? 'background:url(' . $aboutHeroImg . ') center/cover no-repeat;'
     : 'background:linear-gradient(155deg,' . $sec . ' 0%,' . $nav . ' 100%);';
-$aboutOverlay = $aboutHeroImg ? 'background:rgba(0,0,0,.52);' : 'background:transparent;';
+$pr = ltrim($wt['primary'] ?? '#e9a422', '#');
+if (strlen($pr) === 3) $pr = $pr[0].$pr[0].$pr[1].$pr[1].$pr[2].$pr[2];
+$prOverlay = 'rgba(' . hexdec(substr($pr,0,2)) . ',' . hexdec(substr($pr,2,2)) . ',' . hexdec(substr($pr,4,2)) . ',.55);';
+$aboutOverlay = $aboutHeroImg ? 'background:' . $prOverlay : 'background:transparent;';
 @endphp
 /* About page styles */
 .ab-hero{padding:140px 0 80px;{{ $aboutHeroBg }}position:relative;overflow:hidden;text-align:center;}

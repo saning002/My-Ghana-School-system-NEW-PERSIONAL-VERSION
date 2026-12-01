@@ -11,8 +11,11 @@ $acImg = !empty($site->academics_hero_image) ? $site->academics_hero_image : nul
 if ($acImg && !filter_var($acImg, FILTER_VALIDATE_URL)) {
     try { $acImg = \Illuminate\Support\Facades\Storage::disk('public')->url($acImg); } catch(\Throwable $e) { $acImg = null; }
 }
+$pr = ltrim($wt['primary'] ?? '#e9a422', '#');
+if (strlen($pr) === 3) $pr = $pr[0].$pr[0].$pr[1].$pr[1].$pr[2].$pr[2];
+$prOverlay = 'rgba(' . hexdec(substr($pr,0,2)) . ',' . hexdec(substr($pr,2,2)) . ',' . hexdec(substr($pr,4,2)) . ',.55);';
 $acHeroBg      = $acImg ? 'background:url('.$acImg.') center/cover no-repeat;' : 'background:linear-gradient(155deg,'.$sec.' 0%,'.$nav.' 100%);';
-$acHeroOverlay = $acImg ? 'background:rgba(0,0,0,.52);' : 'background:transparent;';
+$acHeroOverlay = $acImg ? 'background:' . $prOverlay : 'background:transparent;';
 @endphp
 /* Academics */
 .ac-hero{padding:140px 0 80px;{{ $acHeroBg }}position:relative;overflow:hidden;text-align:center;}

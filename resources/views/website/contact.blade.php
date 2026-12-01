@@ -9,8 +9,11 @@ $ctImg = !empty($site->contact_hero_image) ? $site->contact_hero_image : null;
 if ($ctImg && !filter_var($ctImg, FILTER_VALIDATE_URL)) {
     try { $ctImg = \Illuminate\Support\Facades\Storage::disk('public')->url($ctImg); } catch(\Throwable $e) { $ctImg = null; }
 }
+$pr = ltrim($wt['primary'] ?? '#e9a422', '#');
+if (strlen($pr) === 3) $pr = $pr[0].$pr[0].$pr[1].$pr[1].$pr[2].$pr[2];
+$prOverlay = 'rgba(' . hexdec(substr($pr,0,2)) . ',' . hexdec(substr($pr,2,2)) . ',' . hexdec(substr($pr,4,2)) . ',.55);';
 $ctHeroBg      = $ctImg ? 'background:url('.$ctImg.') center/cover no-repeat;' : 'background:linear-gradient(155deg,'.$sec.' 0%,'.$nav.' 100%);';
-$ctHeroOverlay = $ctImg ? 'background:rgba(0,0,0,.52);' : 'background:transparent;';
+$ctHeroOverlay = $ctImg ? 'background:' . $prOverlay : 'background:transparent;';
 @endphp
 .ct-hero{padding:140px 0 80px;{{ $ctHeroBg }}position:relative;overflow:hidden;text-align:center;}
 .ct-hero .ct-hero-overlay{position:absolute;inset:0;{{ $ctHeroOverlay }}z-index:1;pointer-events:none;}
