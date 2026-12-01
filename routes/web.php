@@ -2397,66 +2397,84 @@ Route::get('/setup/add-site-settings-columns', function () {
 });
 
 // ── Targeted overlay columns fix for a single tenant ─────────────────────
-// Hit: /setup/fix-overlay-columns?tenant=saning1-academy  (must be on a tenant subdomain)
+// Hit: /setup/fix-overlay-columns  (must be on a tenant subdomain)
 Route::middleware(['web','tenant'])->get('/setup/fix-overlay-columns', function (\Illuminate\Http\Request $request) {
-    // tenant middleware has already configured the 'tenant' DB connection
+    $conn = \Illuminate\Support\Facades\DB::connection('tenant');
+    $cols = ['about_hero_overlay','academics_hero_overlay','admissions_hero_overlay','contact_hero_overlay','hero_bg_images','about_hero_image','academics_hero_image','admissions_hero_image','contact_hero_image','announcement_text'];
+    $existing = collect($conn->select("SELECT column_name FROM information_schema.columns WHERE table_name='site_settings'"))->pluck('column_name')->all();
+    $added = []; $skipped = []; $errors = [];
+    foreach ($cols as $col) {
+        if (in_array($col, $existing)) { $skipped[] = $col; continue; }
+        try { $conn->statement("ALTER TABLE site_settings ADD COLUMN \"$col\" TEXT NULL"); $added[] = $col; }
+        catch (\Throwable $e) { $errors[] = $col.': '.$e->getMessage(); }
+    }
+    $row = $conn->table('site_settings')->first();
+    $vals = $row ? ['about_hero_overlay'=>$row->about_hero_overlay??null,'academics_hero_overlay'=>$row->academics_hero_overlay??null,'admissions_hero_overlay'=>$row->admissions_hero_overlay??null,'contact_hero_overlay'=>$row->contact_hero_overlay??null] : [];
+    \Illuminate\Support\Facades\Cache::flush();
+    return response()->json(['added'=>$added,'skipped'=>$skipped,'errors'=>$errors,'current_values'=>$vals], 200, [], JSON_PRETTY_PRINT);
+});
+
+// ── Debug: check overlay columns + force-write test values ───────────────
+// Hit: /debug/overlay-save
+Route::middleware(['web','tenant'])->get('/debug/overlay-save', function () {
     $conn = \Illuminate\Support\Facades\DB::connection('tenant');
 
-    $cols = [
-        'about_hero_overlay',
-        'academics_hero_overlay',
-        'admissions_hero_overlay',
-        'contact_hero_overlay',
-        'hero_bg_images',
-        'about_hero_image',
-        'academics_hero_image',
-        'admissions_hero_image',
-        'contact_hero_image',
-        'announcement_text',
-    ];
-
+    // 1. What columns currently exist?
     $existing = collect($conn->select(
-        "SELECT column_name FROM information_schema.columns WHERE table_name='site_settings'"
-    ))->pluck('column_name')->all();
+        "SELECT column_name FROM information_schema.columns WHERE table_name='site_settings' ORDER BY column_name"
+    ))->pluck('column_name')->values()->all();
 
-    $added   = [];
-    $skipped = [];
-    $errors  = [];
+    $overlayColsNeeded = ['about_hero_overlay','academics_hero_overlay','admissions_hero_overlay','contact_hero_overlay','hero_bg_images'];
+    $missing = array_diff($overlayColsNeeded, $existing);
 
-    foreach ($cols as $col) {
-        if (in_array($col, $existing)) {
-            $skipped[] = $col;
-            continue;
-        }
+    // 2. Add any missing columns right now
+    $added = [];
+    foreach ($missing as $col) {
         try {
             $conn->statement("ALTER TABLE site_settings ADD COLUMN \"$col\" TEXT NULL");
             $added[] = $col;
+        } catch (\Throwable $e) {}
+    }
+
+    // 3. Force-write test values directly
+    $row = $conn->table('site_settings')->first();
+    $writeError = null;
+    if ($row) {
+        try {
+            $conn->table('site_settings')->where('id', $row->id)->update([
+                'about_hero_overlay'      => '42',
+                'academics_hero_overlay'  => '43',
+                'admissions_hero_overlay' => '44',
+                'contact_hero_overlay'    => '45',
+                'updated_at'              => now(),
+            ]);
         } catch (\Throwable $e) {
-            $errors[] = $col . ': ' . $e->getMessage();
+            $writeError = $e->getMessage();
         }
     }
 
-    // Read back current overlay values to confirm
-    $row = $conn->table('site_settings')->first();
-    $overlayValues = $row ? [
-        'about_hero_overlay'      => $row->about_hero_overlay      ?? null,
-        'academics_hero_overlay'  => $row->academics_hero_overlay  ?? null,
-        'admissions_hero_overlay' => $row->admissions_hero_overlay ?? null,
-        'contact_hero_overlay'    => $row->contact_hero_overlay    ?? null,
-        'hero_bg_images'          => $row->hero_bg_images          ?? null,
-    ] : [];
+    // 4. Read back to confirm
+    $row2 = $conn->table('site_settings')->first();
+    $readBack = $row2 ? [
+        'about_hero_overlay'      => $row2->about_hero_overlay      ?? 'MISSING',
+        'academics_hero_overlay'  => $row2->academics_hero_overlay  ?? 'MISSING',
+        'admissions_hero_overlay' => $row2->admissions_hero_overlay ?? 'MISSING',
+        'contact_hero_overlay'    => $row2->contact_hero_overlay    ?? 'MISSING',
+    ] : ['error' => 'no row found'];
 
     \Illuminate\Support\Facades\Cache::flush();
 
     return response()->json([
-        'status'                 => 'done',
-        'added_columns'          => $added,
-        'already_existed'        => $skipped,
-        'errors'                 => $errors,
-        'current_overlay_values' => $overlayValues,
-        'next' => count($added) > 0
-            ? 'Columns added. Now go to Website Settings, move a slider and save, then reload this URL to verify the value changed.'
-            : 'All columns already existed. Move a slider in Website Settings, save, then reload this URL — the values above should update.',
+        'columns_in_db'   => $existing,
+        'missing_were'    => array_values($missing),
+        'added_now'       => $added,
+        'write_error'     => $writeError,
+        'read_back'       => $readBack,
+        'conclusion'      => $writeError
+            ? 'WRITE FAILED — see write_error'
+            : (($readBack['about_hero_overlay'] === '42')
+                ? 'SUCCESS — columns exist and writes work. The form save issue is elsewhere.'
+                : 'VALUES DID NOT CHANGE — something is overwriting or caching old values.'),
     ], 200, [], JSON_PRETTY_PRINT);
 });
 
