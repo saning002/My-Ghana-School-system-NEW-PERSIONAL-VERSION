@@ -724,5 +724,6 @@
 })();
 </script>
 @stack('scripts')
+@yield('extra_js')
 </body>
 </html>
