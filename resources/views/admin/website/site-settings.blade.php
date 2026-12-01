@@ -1755,8 +1755,8 @@ $_ctImg    = old('contact_hero_image',      $s->contact_hero_image      ?? '');
 .ws-collapse-hd:hover { background:#f1f5f9; }
 .ws-collapse-hd .ws-ch { margin-left:auto; transition:transform .2s; font-size:11px; color:#94a3b8; }
 .ws-collapse.open .ws-ch { transform:rotate(180deg); }
-.ws-collapse-bd { display:none; padding:16px 18px; }
-.ws-collapse.open .ws-collapse-bd { display:block; }
+.ws-collapse-bd { visibility:hidden; height:0; overflow:hidden; padding:0 18px; }
+.ws-collapse.open .ws-collapse-bd { visibility:visible; height:auto; overflow:visible; padding:16px 18px; }
 </style>
 
 <script>
