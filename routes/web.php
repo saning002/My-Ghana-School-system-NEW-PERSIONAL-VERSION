@@ -2399,14 +2399,9 @@ Route::get('/setup/add-site-settings-columns', function () {
 // ── Targeted overlay columns fix for a single tenant ─────────────────────
 // Hit: /setup/fix-overlay-columns?tenant=saning1-academy
 Route::get('/setup/fix-overlay-columns', function (\Illuminate\Http\Request $request) {
-    $slug = $request->query('tenant', 'saning1-academy');
-
-    $tenant = \Illuminate\Support\Facades\DB::connection('pgsql')
-        ->table('tenants')->where('slug', $slug)->first();
-
-    if (!$tenant) {
-        return response()->json(['error' => 'Tenant not found: ' . $slug], 404);
-    }
+    // The tenant middleware already set up the 'tenant' DB connection —
+    // reuse it directly instead of opening a new connection (which fails Neon auth).
+    $conn = \Illuminate\Support\Facades\DB::connection('tenant');
 
     $cols = [
         'about_hero_overlay',
@@ -2421,33 +2416,17 @@ Route::get('/setup/fix-overlay-columns', function (\Illuminate\Http\Request $req
         'announcement_text',
     ];
 
-    // Use pooler host — Neon rejects direct-endpoint auth outside their own infra
-    $cfg = [
-        'driver'   => 'pgsql',
-        'host'     => $tenant->db_host,
-        'port'     => $tenant->db_port ?: 5432,
-        'database' => $tenant->db_name,
-        'username' => $tenant->db_username,
-        'password' => $tenant->db_password,
-        'charset'  => 'utf8',
-        'schema'   => 'public',
-        'sslmode'  => 'require',
-    ];
-    $connName = 'fix_ov_' . $tenant->id;
-    \Illuminate\Support\Facades\Config::set('database.connections.' . $connName, $cfg);
-    $conn = \Illuminate\Support\Facades\DB::connection($connName);
-
     $existing = collect($conn->select(
         "SELECT column_name FROM information_schema.columns WHERE table_name='site_settings'"
     ))->pluck('column_name')->all();
 
-    $added  = [];
+    $added   = [];
     $skipped = [];
-    $errors = [];
+    $errors  = [];
 
     foreach ($cols as $col) {
         if (in_array($col, $existing)) {
-            $skipped[] = $col . ' (already exists)';
+            $skipped[] = $col;
             continue;
         }
         try {
@@ -2458,23 +2437,27 @@ Route::get('/setup/fix-overlay-columns', function (\Illuminate\Http\Request $req
         }
     }
 
-    // Also read back current values so we can verify
-    $current = (array) $conn->table('site_settings')->first();
-    $overlayValues = array_intersect_key($current, array_flip([
-        'about_hero_overlay','academics_hero_overlay',
-        'admissions_hero_overlay','contact_hero_overlay','hero_bg_images',
-    ]));
+    // Read back current overlay values to confirm
+    $row = $conn->table('site_settings')->first();
+    $overlayValues = $row ? [
+        'about_hero_overlay'      => $row->about_hero_overlay      ?? null,
+        'academics_hero_overlay'  => $row->academics_hero_overlay  ?? null,
+        'admissions_hero_overlay' => $row->admissions_hero_overlay ?? null,
+        'contact_hero_overlay'    => $row->contact_hero_overlay    ?? null,
+        'hero_bg_images'          => $row->hero_bg_images          ?? null,
+    ] : [];
 
-    \Illuminate\Support\Facades\DB::purge($connName);
     \Illuminate\Support\Facades\Cache::flush();
 
     return response()->json([
-        'tenant'          => $slug,
-        'added_columns'   => $added,
-        'already_existed' => $skipped,
-        'errors'          => $errors,
+        'status'                 => 'done',
+        'added_columns'          => $added,
+        'already_existed'        => $skipped,
+        'errors'                 => $errors,
         'current_overlay_values' => $overlayValues,
-        'next' => 'Go to Website Settings, move the opacity sliders and save. Then reload this URL to verify values changed.',
+        'next' => count($added) > 0
+            ? 'Columns added. Now go to Website Settings, move a slider and save, then reload this URL to verify the value changed.'
+            : 'All columns already existed. Move a slider in Website Settings, save, then reload this URL — the values above should update.',
     ], 200, [], JSON_PRETTY_PRINT);
 });
 
