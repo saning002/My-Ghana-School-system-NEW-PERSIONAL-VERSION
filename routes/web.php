@@ -2421,9 +2421,10 @@ Route::get('/setup/fix-overlay-columns', function (\Illuminate\Http\Request $req
         'announcement_text',
     ];
 
+    // Use pooler host — Neon rejects direct-endpoint auth outside their own infra
     $cfg = [
         'driver'   => 'pgsql',
-        'host'     => str_replace('-pooler', '', $tenant->db_host),
+        'host'     => $tenant->db_host,
         'port'     => $tenant->db_port ?: 5432,
         'database' => $tenant->db_name,
         'username' => $tenant->db_username,
@@ -2432,8 +2433,9 @@ Route::get('/setup/fix-overlay-columns', function (\Illuminate\Http\Request $req
         'schema'   => 'public',
         'sslmode'  => 'require',
     ];
-    \Illuminate\Support\Facades\Config::set('database.connections.fix_overlay_' . $tenant->id, $cfg);
-    $conn = \Illuminate\Support\Facades\DB::connection('fix_overlay_' . $tenant->id);
+    $connName = 'fix_ov_' . $tenant->id;
+    \Illuminate\Support\Facades\Config::set('database.connections.' . $connName, $cfg);
+    $conn = \Illuminate\Support\Facades\DB::connection($connName);
 
     $existing = collect($conn->select(
         "SELECT column_name FROM information_schema.columns WHERE table_name='site_settings'"
@@ -2463,7 +2465,7 @@ Route::get('/setup/fix-overlay-columns', function (\Illuminate\Http\Request $req
         'admissions_hero_overlay','contact_hero_overlay','hero_bg_images',
     ]));
 
-    \Illuminate\Support\Facades\DB::purge('fix_overlay_' . $tenant->id);
+    \Illuminate\Support\Facades\DB::purge($connName);
     \Illuminate\Support\Facades\Cache::flush();
 
     return response()->json([
