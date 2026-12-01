@@ -674,12 +674,12 @@
             <i class="fas fa-heading text-blue-500"></i>
             <div>
                 <p class="text-sm font-bold text-slate-800">About Page Hero</p>
-                <p class="text-[11px] text-slate-400">The banner title and subtitle at the top of the About page</p>
+                <p class="text-[11px] text-slate-400">The banner title, subtitle and background image at the top of the About page</p>
             </div>
             <i class="fas fa-chevron-down ws-ch"></i>
         </div>
         <div class="ws-collapse-bd">
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 mb-4">
                 <div>
                     <label class="ws-label">Hero Title</label>
                     <input type="text" name="about_hero_title" value="{{ old('about_hero_title', $s->about_hero_title ?? 'About Our School') }}" class="ws-input" placeholder="About Our School">
@@ -687,6 +687,39 @@
                 <div>
                     <label class="ws-label">Hero Subtitle</label>
                     <input type="text" name="about_hero_subtitle" value="{{ old('about_hero_subtitle', $s->about_hero_subtitle ?? 'Learn more about our history, mission and values') }}" class="ws-input">
+                </div>
+            </div>
+
+            {{-- About hero background image --}}
+            <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-4 space-y-3">
+                <h4 class="text-xs font-bold uppercase tracking-wide text-blue-800"><i class="fas fa-image mr-1"></i> Hero Background Image</h4>
+                <p class="text-[11px] text-blue-600">Upload or paste a URL for the About page hero background. If none set, the theme colour is used automatically.</p>
+
+                @if(!empty($s->about_hero_image))
+                <div>
+                    <label class="ws-label">Current Image</label>
+                    <div class="flex items-center gap-3 mt-1">
+                        <img src="{{ filter_var($s->about_hero_image, FILTER_VALIDATE_URL) ? $s->about_hero_image : \Illuminate\Support\Facades\Storage::disk('public')->url($s->about_hero_image) }}"
+                             class="h-20 rounded-xl object-cover border border-gray-200 w-40" onerror="this.style.display='none'">
+                        <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-red-600">
+                            <input type="checkbox" name="remove_about_hero_image" value="1" class="rounded">
+                            Remove image (use theme colour)
+                        </label>
+                    </div>
+                </div>
+                @endif
+
+                <div>
+                    <label class="ws-label">Paste Image URL</label>
+                    <input type="url" name="about_hero_image"
+                           value="{{ old('about_hero_image', $s->about_hero_image) }}"
+                           class="ws-input mt-1" placeholder="https://example.com/campus-photo.jpg">
+                    <p class="text-[10px] text-gray-400 mt-1">Paste any public image URL — Cloudinary, Google Drive (shared), Unsplash, etc.</p>
+                </div>
+
+                <div>
+                    <label class="ws-label">Or Upload a File <span class="normal-case font-normal text-gray-400">(JPG, PNG, WebP — max 5MB)</span></label>
+                    <input type="file" name="about_hero_image_file" accept="image/jpeg,image/png,image/jpg,image/webp" class="mt-1 text-sm text-gray-600 block">
                 </div>
             </div>
         </div>
@@ -797,7 +830,7 @@
             <i class="fas fa-chevron-down ws-ch"></i>
         </div>
         <div class="ws-collapse-bd">
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 mb-3">
                 <div>
                     <label class="ws-label">Page Hero Title (supports &lt;em&gt;)</label>
                     <input type="text" name="academics_hero_title" value="{{ old('academics_hero_title',$s->academics_hero_title ?? 'Our Academic Programs') }}" class="ws-input">
@@ -805,6 +838,16 @@
                 <div>
                     <label class="ws-label">Page Hero Subtitle</label>
                     <input type="text" name="academics_hero_subtitle" value="{{ old('academics_hero_subtitle',$s->academics_hero_subtitle ?? 'Carefully designed programs rooted in academic excellence and Kingdom values.') }}" class="ws-input">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="ws-label">Hero Background Image URL</label>
+                    <input type="url" name="academics_hero_image" value="{{ old('academics_hero_image',$s->academics_hero_image) }}" class="ws-input" placeholder="https://... (blank = theme colour)">
+                </div>
+                <div>
+                    <label class="ws-label">Or Upload Image</label>
+                    <input type="file" name="academics_hero_image_file" accept="image/*" class="text-sm text-gray-600 block mt-1">
                 </div>
             </div>
         </div>
@@ -972,6 +1015,16 @@
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="ws-label">Hero Background Image URL</label>
+                    <input type="url" name="admissions_hero_image" value="{{ old('admissions_hero_image',$s->admissions_hero_image) }}" class="ws-input" placeholder="https://... (blank = theme colour)">
+                </div>
+                <div>
+                    <label class="ws-label">Or Upload Image</label>
+                    <input type="file" name="admissions_hero_image_file" accept="image/*" class="text-sm text-gray-600 block mt-1">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mt-3">
                 <div>
                     <label class="ws-label">Requirements Section Title</label>
                     <input type="text" name="admissions_req_title" value="{{ old('admissions_req_title', $s->admissions_req_title ?? 'Documents Needed') }}" class="ws-input" placeholder="Documents Needed">
@@ -1219,6 +1272,16 @@
                 <div>
                     <label class="ws-label">Eyebrow Badge Text</label>
                     <input type="text" name="contact_eyebrow" value="{{ old('contact_eyebrow', $s->contact_eyebrow ?? 'Get In Touch') }}" class="ws-input">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="ws-label">Hero Background Image URL</label>
+                    <input type="url" name="contact_hero_image" value="{{ old('contact_hero_image',$s->contact_hero_image) }}" class="ws-input" placeholder="https://... (blank = theme colour)">
+                </div>
+                <div>
+                    <label class="ws-label">Or Upload Image</label>
+                    <input type="file" name="contact_hero_image_file" accept="image/*" class="text-sm text-gray-600 block mt-1">
                 </div>
             </div>
         </div>

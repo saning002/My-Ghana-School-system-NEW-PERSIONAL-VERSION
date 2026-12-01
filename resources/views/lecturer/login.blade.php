@@ -5,147 +5,121 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teacher Portal — {{ $schoolName ?? 'School' }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @php
+        $th = ['primary'=>'#e9a422','secondary'=>'#0a1f44','navBg'=>'#0a1f44'];
+        try { $th = array_merge($th, \App\Models\Website\SiteSetting::instance()->websiteTheme ?? []); } catch (\Throwable $e) {}
+        $bg1 = $th['secondary']; $bg2 = $th['navBg']; $accent = $th['primary'];
+    @endphp
     <style>
-        * { font-family: 'Poppins', sans-serif; box-sizing: border-box; }
-        body { margin: 0; height: 100vh; width: 100vw; max-height: 100vh; max-width: 100vw; padding: 0; overflow: hidden; background: #f3f4f6; display: flex; align-items: center; justify-content: center; }
+        * { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; margin: 0; padding: 0; }
+        body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+               background: linear-gradient(150deg, {{ $bg1 }} 0%, {{ $bg2 }} 100%); position: relative; overflow: hidden; }
+        .mesh { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .mesh .orb { position: absolute; border-radius: 50%; filter: blur(70px); animation: orb 9s ease-in-out infinite; }
+        .mesh .o1 { width: 460px; height: 460px; background: {{ $accent }}30; top: -120px; right: -90px; }
+        .mesh .o2 { width: 360px; height: 360px; background: rgba(8,145,178,.18); bottom: -90px; left: -70px; animation-delay: 4s; }
+        @keyframes orb { 0%,100%{transform:scale(1);opacity:.8} 50%{transform:scale(1.18);opacity:1} }
+        .mesh .dot { position: absolute; border-radius: 50%; background: {{ $accent }}b0; animation: rise linear infinite; }
+        @keyframes rise { 0%{transform:translateY(0);opacity:.7} 100%{transform:translateY(-90vh);opacity:0} }
 
-        .bg-anim { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: linear-gradient(135deg, #f8fafc 0%, #f3f4f6 100%); pointer-events: none; }
-        .orb { position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.26; animation: drift 8s ease-in-out infinite; pointer-events: none; }
-        .orb-1 { width: 500px; height: 500px; background: #0B1121; top: -100px; left: -100px; animation-delay: 0s; }
-        .orb-2 { width: 420px; height: 420px; background: #D4A017; bottom: -120px; right: -80px; animation-delay: 3s; }
-        .orb-3 { width: 320px; height: 320px; background: #2563eb; top: 40%; left: 55%; transform: translate(-50%,-50%); animation-delay: 1.5s; }
-        @keyframes drift { 0%,100%{transform:translate(0,0)} 33%{transform:translate(20px,-20px)} 66%{transform:translate(-15px,15px)} }
-
-        .portal-card { position: relative; z-index: 1000; pointer-events: auto; isolation: isolate; transform: translateZ(0); width: 90%; max-width: 900px; max-height: 90vh; overflow-y: auto; border-radius: 24px; display: flex; box-shadow: 0 40px 90px rgba(15,23,42,0.16); border: 1px solid rgba(255,255,255,0.7); background: #fffcf5; }
-        .left-panel { width: 45%; position: relative; z-index: 2; pointer-events: auto; background: #fffdf8; border-right: 1px solid #f3e8ff; padding: 40px 32px; display: flex; flex-direction: column; justify-content: center; }
-        .right-panel { width: 55%; pointer-events: none; background: #0B1121; padding: 40px 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; }
-        .right-panel::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
-        .portal-input { width: 100%; background: #f8fafc; border: 1.5px solid #d8e0eb; border-radius: 12px; color: #111827; padding: 14px 16px 14px 44px; font-size: 14px; font-family: 'Poppins', sans-serif; transition: all 0.16s; outline: none; }
-        .portal-input:focus { border-color: #2563eb; background: #ffffff; box-shadow: 0 0 0 3px rgba(37,99,235,0.14); }
-        .portal-input::placeholder { color: #64748b; }
-        .portal-btn { width: 100%; padding: 14px; border-radius: 12px; background: #D4A017; color: #111827; font-weight: 700; font-size: 14px; font-family: 'Poppins', sans-serif; border: none; cursor: pointer; transition: all 0.16s; letter-spacing: 0.3px; }
-        .portal-btn:hover { box-shadow: 0 10px 26px rgba(212,160,23,0.24); transform: translateY(-1px); }
-        .closed-banner { background: #fee2e2; border: 1.5px solid #fca5a5; border-radius: 14px; padding: 20px; text-align: center; color: #991b1b; }
-        .portal-footer { margin-top: 20px; text-align: center; }
-        .portal-link { color: #6366f1; font-size: 12px; font-weight: 600; text-decoration: none; transition: all 0.16s; }
-        .portal-link:hover { opacity: 0.8; }
-        @keyframes float { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-15px) rotate(5deg)} }
-        .float-shape { animation: float 4s ease-in-out infinite; }
-        @media (max-width: 900px) { .portal-card { width: 95%; max-height: 95vh; } .left-panel { padding: 35px 25px; } .right-panel { padding: 35px 25px; } .portal-input { padding: 12px 14px 12px 40px; font-size: 13px; } .portal-btn { padding: 12px; font-size: 13px; } }
-        @media (max-width: 768px) { .portal-card { flex-direction: column; } .left-panel { width: 100%; border-right: none; padding: 25px 20px; } .right-panel { display: none; } .portal-input { padding: 11px 13px 11px 36px; font-size: 12px; } .portal-btn { padding: 11px; font-size: 12px; } body { padding: 0; } }
-        @media (max-width: 480px) { .portal-card { width: 100%; border-radius: 0; max-height: 100vh; } .left-panel { width: 100%; padding: 20px 16px; justify-content: flex-start; overflow-y: auto; } .portal-input { padding: 10px 12px 10px 34px; font-size: 11px; } .portal-btn { padding: 10px; font-size: 11px; } }
+        .card { position: relative; z-index: 2; width: 100%; max-width: 420px; background: #fff; border-radius: 14px;
+                padding: 42px 38px 30px; box-shadow: 0 30px 80px rgba(0,0,0,.4); animation: cardIn .5s cubic-bezier(.22,1,.36,1) both; }
+        @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+        .logo-row { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 24px; }
+        .logo-row img { width: 60px; height: 60px; object-fit: contain; margin-bottom: 12px; }
+        .logo-badge { width: 60px; height: 60px; border-radius: 15px; background: {{ $bg1 }}; color: {{ $accent }};
+                      display: flex; align-items: center; justify-content: center; font-size: 1.45rem; margin-bottom: 12px; }
+        .school-name { font-size: 1rem; font-weight: 800; color: {{ $bg1 }}; }
+        .school-sub { font-size: .7rem; color: #8a94a6; margin-top: 3px; }
+        .log-title { text-align: center; font-size: .82rem; font-weight: 800; letter-spacing: .34em; color: {{ $bg1 }};
+                     text-transform: uppercase; margin-bottom: 4px; }
+        .log-sub { text-align: center; font-size: .78rem; color: #8a94a6; margin-bottom: 26px; }
+        .fld { margin-bottom: 20px; }
+        .fld label { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: {{ $bg1 }}; margin-bottom: 6px; }
+        .fld input { width: 100%; border: none; border-bottom: 2px solid #e2e8f0; padding: 10px 2px; font-size: .95rem;
+                     color: #111827; outline: none; background: transparent; transition: border-color .2s; font-family: inherit; }
+        .fld input:focus { border-bottom-color: {{ $accent }}; }
+        .fld input::placeholder { color: #b6bfcc; }
+        .err { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 11px 14px; color: #b91c1c;
+               font-size: .8rem; margin-bottom: 18px; display: flex; gap: 8px; align-items: flex-start; }
+        .closed { background: #fef2f2; border: 1.5px solid #fca5a5; border-radius: 12px; padding: 28px 22px; text-align: center; margin-bottom: 20px; }
+        .closed i { font-size: 1.6rem; color: #dc2626; display: block; margin-bottom: 10px; }
+        .closed h3 { font-size: .95rem; font-weight: 800; color: #991b1b; margin-bottom: 6px; }
+        .closed p { font-size: .8rem; color: #7f1d1d; line-height: 1.55; }
+        .opts { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 22px; }
+        .opts label { display: flex; align-items: center; gap: 7px; font-size: .78rem; color: #64748b; cursor: pointer; }
+        .opts input[type=checkbox] { width: 15px; height: 15px; accent-color: {{ $accent }}; cursor: pointer; }
+        .btn { width: 100%; background: {{ $accent }}; color: {{ $bg1 }}; border: none; border-radius: 8px; padding: 14px;
+               font-size: .88rem; font-weight: 800; letter-spacing: .05em; cursor: pointer; transition: filter .15s, transform .15s; font-family: inherit; }
+        .btn:hover { filter: brightness(.92); transform: translateY(-1px); }
+        .back { text-align: center; margin-top: 20px; }
+        .back a { font-size: .76rem; color: #8a94a6; text-decoration: none; font-weight: 600; }
+        .back a:hover { color: {{ $bg1 }}; }
+        .help { text-align: center; font-size: .72rem; color: #b6bfcc; margin-top: 14px; }
+        @media (max-width: 440px) { .card { padding: 30px 20px 24px; } }
     </style>
 </head>
 <body>
 
-{{-- Animated background --}}
-<div class="bg-anim">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
+<div class="mesh">
+    <div class="orb o1"></div><div class="orb o2"></div>
+    @for($i = 0; $i < 10; $i++)
+    <div class="dot" style="width:{{ 4 + $i % 4 }}px;height:{{ 4 + $i % 4 }}px;left:{{ ($i * 67) % 96 + 2 }}%;bottom:{{ ($i * 31) % 40 + 4 }}%;animation-duration:{{ 8 + ($i * 3) % 8 }}s;animation-delay:-{{ ($i * 5) % 12 }}s;"></div>
+    @endfor
 </div>
 
-<div class="portal-card">
+<div class="card">
 
-    {{-- ── LEFT: Login Form ── --}}
-    <div class="left-panel">
-
-        {{-- Logo + School --}}
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:28px">
-              <img src="{{ $siteLogoUrl ?? asset('images/logo.png') }}" alt="{{ $schoolName ?? 'Logo' }}"
-                 style="width:54px;height:54px;object-fit:contain;margin:0 auto;display:block" />
-                 <p style="color:#111827;font-size:11px;font-weight:700;line-height:1.1">{{ $schoolName ?? 'School' }}</p>
-                 <p style="color:#5b21b6;font-size:10px;font-weight:500">{{ $schoolSubtitle ?? '' }}</p>
-        </div>
-
-        @if(isset($teachersPortalOpen) && !$teachersPortalOpen)
-            {{-- ── CLOSED PORTAL NOTICE ── --}}
-            <div class="closed-banner" style="margin-bottom:20px">
-                <div style="width:48px;height:48px;border-radius:50%;background:#ef4444;color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px">
-                    <i class="fas fa-lock"></i>
-                </div>
-                <h3 style="font-size:16px;font-weight:800;margin:0 0 6px 0;color:#991b1b">Teachers Portal is Closed</h3>
-                <p style="font-size:13px;line-height:1.5;margin:0;color:#7f1d1d">
-                    {{ $teachersPortalMessage ?: 'The teachers portal is currently closed for score entry and maintenance.' }}
-                </p>
-            </div>
+    <div class="logo-row">
+        @if(!empty($siteLogoUrl))
+            <img src="{{ $siteLogoUrl }}" alt="{{ $schoolName ?? 'Logo' }}">
         @else
+            <div class="logo-badge"><i class="fas fa-chalkboard-user"></i></div>
+        @endif
+        <div class="school-name">{{ $schoolName ?? 'School' }}</div>
+        @if(!empty($schoolSubtitle))<div class="school-sub">{{ $schoolSubtitle }}</div>@endif
+    </div>
 
-            {{-- ── LOGIN FORM ── --}}
-            <div style="margin-bottom:20px">
-                <h1 style="color:#111827;font-size:24px;font-weight:800;margin-bottom:4px;line-height:1.2">Welcome Back</h1>
-                <p style="color:#7c3aed;font-size:12px">Sign in to your teacher account</p>
-            </div>
+    @if(isset($teachersPortalOpen) && !$teachersPortalOpen)
+        <div class="closed">
+            <i class="fas fa-lock"></i>
+            <h3>Teachers Portal is Closed</h3>
+            <p>{{ $teachersPortalMessage ?: 'The teachers portal is currently closed for score entry and maintenance.' }}</p>
+        </div>
+    @else
 
-            @if($errors->has('email') || $errors->has('password'))
-            <div style="background:rgba(239,68,68,0.1);border:1.5px solid rgba(239,68,68,0.3);border-radius:12px;padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;gap:10px">
-                <i class="fas fa-exclamation-circle" style="color:#f87171;flex-shrink:0"></i>
-                <p style="color:#dc2626;font-size:13px;margin:0">{{ $errors->first('email') ?: 'Invalid email or password' }}</p>
-            </div>
-            @endif
+        <div class="log-title">Log In</div>
+        <div class="log-sub">Sign in to your teacher account</div>
 
-            <form action="{{ route('lecturer.login.submit') }}{{ request()->has('tenant') ? '?tenant=' . request()->query('tenant') : '' }}" method="POST">
-                @csrf
-
-                {{-- Email Input --}}
-                <div style="margin-bottom:16px;position:relative">
-                    <div style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#7c3aed;font-size:14px">
-                        <i class="fas fa-envelope"></i>
-                    </div>
-                    <input type="email" name="email" value="{{ old('email') }}"
-                        placeholder="your@email.com" class="portal-input"
-                        style="padding:14px 16px 14px 44px" required />
-                </div>
-
-                {{-- Password Input --}}
-                <div style="margin-bottom:16px;position:relative">
-                    <div style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#7c3aed;font-size:14px">
-                        <i class="fas fa-lock"></i>
-                    </div>
-                    <input type="password" name="password"
-                        placeholder="••••••••" class="portal-input"
-                        style="padding:14px 16px 14px 44px" required />
-                </div>
-
-                {{-- Remember Me --}}
-                <div style="margin-bottom:20px">
-                    <label style="display:flex;align-items:center;gap:8px;color:#111827;font-size:13px">
-                        <input type="checkbox" name="remember" style="width:16px;height:16px;cursor:pointer;accent-color:#6366f1" />
-                        Remember me
-                    </label>
-                </div>
-
-                {{-- Login Button --}}
-                <button type="submit" class="portal-btn">
-                    Sign In to Teacher Portal
-                </button>
-            </form>
+        @if($errors->has('email') || $errors->has('password'))
+        <div class="err"><i class="fas fa-exclamation-circle"></i> {{ $errors->first('email') ?: 'Invalid email or password' }}</div>
         @endif
 
-        {{-- Footer Links --}}
-        <div class="portal-footer">
-            <p style="color:#7c3aed;font-size:12px;margin:0">Need help? Contact your administrator</p>
-            <div style="margin-top:8px">
-                <a href="{{ route('login') }}" class="portal-link">← Back to main portals</a>
+        <form action="{{ route('lecturer.login.submit') }}{{ request()->has('tenant') ? '?tenant=' . request()->query('tenant') : '' }}" method="POST">
+            @csrf
+
+            <div class="fld">
+                <label>Username</label>
+                <input type="email" name="email" value="{{ old('email') }}" placeholder="your@email.com" required autofocus>
             </div>
-        </div>
 
-    </div>
-
-    {{-- ── RIGHT: Branding ── --}}
-    <div class="right-panel">
-        <div class="float-shape" style="text-align:center;position:relative;z-index:1">
-            <div style="width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.2);margin:0 auto 24px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.4)">
-                <i class="fas fa-chalkboard-user" style="color:#fff;font-size:40px"></i>
+            <div class="fld">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="••••••••" required>
             </div>
-            <h1 style="color:#fff;font-size:32px;font-weight:800;margin:0 0 12px 0">Teacher Portal</h1>
-            <p style="color:rgba(255,255,255,0.85);font-size:14px;line-height:1.6;max-width:280px">
-                Manage your courses, track student attendance, enter exam scores, and view detailed performance reports.
-            </p>
-        </div>
-    </div>
 
+            <div class="opts">
+                <label><input type="checkbox" name="remember"> Stay signed in</label>
+                <span style="font-size:.76rem;color:#b6bfcc;">Forgot password? Contact admin</span>
+            </div>
+
+            <button type="submit" class="btn"><i class="fas fa-right-to-bracket" style="margin-right:6px;"></i> Sign In</button>
+        </form>
+    @endif
+
+    <div class="help">Need help? Contact your administrator</div>
+    <div class="back"><a href="{{ route('login') }}">← Back to main portals</a></div>
 </div>
 
 </body>

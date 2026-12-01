@@ -4,13 +4,25 @@
 
 @section('extra_css')
 @php
-$wt = $site->websiteTheme;
+$wt  = $site->websiteTheme;
 $sec = $wt['secondary'] ?? '#0a1f44';
 $nav = $wt['navBg']     ?? '#0a1f44';
+// Hero background: image if set, else theme gradient
+function resolveHeroImg($raw) {
+    if (!$raw) return null;
+    if (filter_var($raw, FILTER_VALIDATE_URL)) return $raw;
+    try { return \Illuminate\Support\Facades\Storage::disk('public')->url($raw); } catch(\Throwable $e) { return null; }
+}
+$aboutHeroImg = resolveHeroImg($site->about_hero_image ?? null);
+$aboutHeroBg  = $aboutHeroImg
+    ? 'background:url(' . $aboutHeroImg . ') center/cover no-repeat;'
+    : 'background:linear-gradient(155deg,' . $sec . ' 0%,' . $nav . ' 100%);';
+$aboutOverlay = $aboutHeroImg ? 'background:rgba(0,0,0,.52);' : 'background:transparent;';
 @endphp
 /* About page styles */
-.ab-hero{padding:140px 0 80px;background:linear-gradient(155deg,{{ $sec }} 0%,{{ $nav }} 100%);position:relative;overflow:hidden;text-align:center;}
-.ab-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Ccircle cx='40' cy='40' r='1.5'/%3E%3C/g%3E%3C/svg%3E");}
+.ab-hero{padding:140px 0 80px;{{ $aboutHeroBg }}position:relative;overflow:hidden;text-align:center;}
+.ab-hero .ab-hero-overlay{position:absolute;inset:0;{{ $aboutOverlay }}z-index:1;pointer-events:none;}
+.ab-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Ccircle cx='40' cy='40' r='1.5'/%3E%3C/g%3E%3C/svg%3E");z-index:0;}
 .ab-hero-inner{position:relative;z-index:2;}
 .ab-hero h1{font-size:clamp(2rem,4.5vw,3.4rem);color:var(--hero-text);font-weight:900;margin-bottom:14px;letter-spacing:-.02em;}
 .ab-hero h1 em{font-style:normal;color:var(--gold);}
@@ -73,6 +85,7 @@ $nav = $wt['navBg']     ?? '#0a1f44';
 
 {{-- Hero --}}
 <section class="ab-hero">
+  <div class="ab-hero-overlay"></div>
   <div class="container ab-hero-inner">
     <span class="eyebrow" style="background:rgba(233,164,34,.15);border-color:rgba(233,164,34,.3);color:var(--gold);margin-bottom:18px;display:inline-flex;animation:fade-in .6s ease .2s both;">{{ $site->about_eyebrow ?? 'Who We Are' }}</span>
     <h1 class="reveal" style="animation:fade-in .7s ease .1s both;">{!! $site->about_hero_title ?? 'About <em>Our School</em>' !!}</h1>

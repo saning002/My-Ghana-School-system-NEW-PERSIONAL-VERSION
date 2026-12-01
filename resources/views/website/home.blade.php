@@ -11,6 +11,28 @@ $wt = $site->websiteTheme;
 $themePrimary   = $wt['primary']   ?? '#e9a422';
 $themeSecondary = $wt['secondary'] ?? '#0a1f44';
 $themeNavBg     = $wt['navBg']     ?? '#0a1f44';
+
+// ── Hero eyebrow badge — derives from the SECONDARY theme colour ──────
+// The pill is an auto-tint of secondary (lighter on dark themes, darker on
+// light ones) so it always reads as the school's secondary colour while
+// staying visible on the secondary-coloured hero background.
+$secHex = ltrim($themeSecondary, '#');
+if (strlen($secHex) === 3) $secHex = $secHex[0].$secHex[0].$secHex[1].$secHex[1].$secHex[2].$secHex[2];
+$sr = hexdec(substr($secHex,0,2))/255; $sg = hexdec(substr($secHex,2,2))/255; $sb = hexdec(substr($secHex,4,2))/255;
+$secLum = 0.2126*$sr + 0.7152*$sg + 0.0722*$sb;
+if ($secLum > 0.45) {
+    // Light secondary → pill is the secondary itself, dark text
+    $eyebrowBg  = '#'.$secHex;
+    $eyebrowTxt = '#ffffff';
+    $eyebrowDot = '#ffffff';
+} else {
+    // Dark secondary → pill is a pale tint of secondary, secondary text
+    $r = hexdec(substr($secHex,0,2)); $g = hexdec(substr($secHex,2,2)); $b = hexdec(substr($secHex,4,2));
+    $mix = fn($c) => (int)round($c + (255 - $c) * 0.85); // 85% toward white
+    $eyebrowBg  = sprintf('#%02x%02x%02x', $mix($r), $mix($g), $mix($b));
+    $eyebrowTxt = '#'.$secHex;
+    $eyebrowDot = '#'.$secHex;
+}
 if (in_array($heroBgType, ['image','video'])) { $overlayOp = $rawOpacity / 100; } else { $overlayOp = 0; }
 if ($heroBgType === 'solid') {
     $heroBg = 'background:' . ($site->hero_bg_solid_color ?? $themeSecondary) . ';';
@@ -52,7 +74,7 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
 .hero-glow-1{width:560px;height:560px;background:rgba(233,164,34,.12);top:-100px;right:-60px;}
 .hero-glow-2{width:400px;height:400px;background:rgba(30,77,183,.16);bottom:-80px;left:-60px;}
 .hero-inner{position:relative;z-index:10;margin:0 auto;padding:80px 28px 80px;display:grid;grid-template-columns:{{ $gridCols }};gap:72px;align-items:center;{{ $innerCss }}}
-.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(233,164,34,.12);border:1px solid rgba(233,164,34,.3);color:var(--gold);padding:6px 16px;border-radius:100px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:22px;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:{{ $eyebrowBg }};color:{{ $eyebrowTxt }};padding:6px 16px;border-radius:100px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:22px;}
 .hero h1{font-size:clamp(2.4rem,5vw,4.2rem);font-weight:900;color:var(--hero-text);line-height:1.08;margin-bottom:22px;letter-spacing:-.03em;}
 .hero h1 em{font-style:normal;color:var(--gold);}
 .hero-desc{font-size:1.08rem;color:var(--hero-text-muted);line-height:1.82;margin-bottom:36px;max-width:460px;{{ $descExtra }}}
@@ -240,7 +262,7 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
     <div class="hero-inner">
         <div>
             <div class="hero-eyebrow">
-                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:4px;"></span>
+                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{{ $eyebrowDot }};margin-right:4px;animation:blink 1.6s ease-in-out infinite;"></span>
                 {{ $site->hero_eyebrow ?? 'Welcome to ' . $site->site_name }}
             </div>
             <h1>{!! $site->hero_title ?? 'Nurturing Young Minds for a <em>Bright Future</em>' !!}</h1>
@@ -330,7 +352,7 @@ $whyFeatures = $site->why_features ?? [
         <div class="prog-head">
           <div class="prog-num">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</div>
           <h3>{{ $prog->name }}</h3>
-          <p>{{ $prog->duration ?? ($prog->level ?? '') }}</p>
+          <p>{{ ($prog->duration ?? null) ?: (($prog->level ?? null) ?: '') }}</p>
         </div>
         <div class="prog-body">
           <p>{{ Str::limit($prog->description ?? 'A comprehensive programme designed to equip students with the knowledge and skills needed for success.', 110) }}</p>

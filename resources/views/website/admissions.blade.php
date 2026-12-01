@@ -3,9 +3,18 @@
 @section('meta_description', $site->admissions_seo_desc ?? 'How to apply to '.($site->site_name ?? 'our school').' – requirements, process and enrollment.')
 
 @section('extra_css')
-@php $wt=$site->websiteTheme; $sec=$wt['secondary']??'#0a1f44'; $nav=$wt['navBg']??'#0a1f44'; @endphp
-.adm-hero{padding:140px 0 80px;background:linear-gradient(155deg,{{ $sec }} 0%,{{ $nav }} 100%);position:relative;overflow:hidden;text-align:center;}
-.adm-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Ccircle cx='40' cy='40' r='1.5'/%3E%3C/g%3E%3C/svg%3E");}
+@php
+$wt=$site->websiteTheme; $sec=$wt['secondary']??'#0a1f44'; $nav=$wt['navBg']??'#0a1f44';
+$admImg = !empty($site->admissions_hero_image) ? $site->admissions_hero_image : null;
+if ($admImg && !filter_var($admImg, FILTER_VALIDATE_URL)) {
+    try { $admImg = \Illuminate\Support\Facades\Storage::disk('public')->url($admImg); } catch(\Throwable $e) { $admImg = null; }
+}
+$admHeroBg      = $admImg ? 'background:url('.$admImg.') center/cover no-repeat;' : 'background:linear-gradient(155deg,'.$sec.' 0%,'.$nav.' 100%);';
+$admHeroOverlay = $admImg ? 'background:rgba(0,0,0,.52);' : 'background:transparent;';
+@endphp
+.adm-hero{padding:140px 0 80px;{{ $admHeroBg }}position:relative;overflow:hidden;text-align:center;}
+.adm-hero .adm-hero-overlay{position:absolute;inset:0;{{ $admHeroOverlay }}z-index:1;pointer-events:none;}
+.adm-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Ccircle cx='40' cy='40' r='1.5'/%3E%3C/g%3E%3C/svg%3E");z-index:0;}
 .adm-hero-inner{position:relative;z-index:2;}
 .adm-hero h1{font-size:clamp(2rem,4.5vw,3.4rem);color:var(--hero-text);font-weight:900;margin-bottom:14px;letter-spacing:-.02em;}
 .adm-hero h1 em{font-style:normal;color:var(--gold);}
@@ -59,6 +68,7 @@
 
 {{-- Hero --}}
 <section class="adm-hero">
+  <div class="adm-hero-overlay"></div>
   <div class="container adm-hero-inner">
     <span class="eyebrow" style="background:rgba(233,164,34,.15);border-color:rgba(233,164,34,.3);color:var(--gold);margin-bottom:18px;display:inline-flex;">{{ $site->admissions_eyebrow ?? 'Join Our Community' }}</span>
     <h1>{!! $site->admissions_hero_title ?? '<em>Admissions</em>' !!}</h1>

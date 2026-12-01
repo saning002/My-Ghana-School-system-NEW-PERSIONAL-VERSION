@@ -7,10 +7,17 @@
 $wt  = $site->websiteTheme;
 $sec = $wt['secondary'] ?? '#0a1f44';
 $nav = $wt['navBg']     ?? '#0a1f44';
+$acImg = !empty($site->academics_hero_image) ? $site->academics_hero_image : null;
+if ($acImg && !filter_var($acImg, FILTER_VALIDATE_URL)) {
+    try { $acImg = \Illuminate\Support\Facades\Storage::disk('public')->url($acImg); } catch(\Throwable $e) { $acImg = null; }
+}
+$acHeroBg      = $acImg ? 'background:url('.$acImg.') center/cover no-repeat;' : 'background:linear-gradient(155deg,'.$sec.' 0%,'.$nav.' 100%);';
+$acHeroOverlay = $acImg ? 'background:rgba(0,0,0,.52);' : 'background:transparent;';
 @endphp
 /* Academics */
-.ac-hero{padding:140px 0 80px;background:linear-gradient(155deg,{{ $sec }} 0%,{{ $nav }} 100%);position:relative;overflow:hidden;text-align:center;}
-.ac-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Ccircle cx='40' cy='40' r='1.5'/%3E%3C/g%3E%3C/svg%3E");}
+.ac-hero{padding:140px 0 80px;{{ $acHeroBg }}position:relative;overflow:hidden;text-align:center;}
+.ac-hero .ac-hero-overlay{position:absolute;inset:0;{{ $acHeroOverlay }}z-index:1;pointer-events:none;}
+.ac-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Ccircle cx='40' cy='40' r='1.5'/%3E%3C/g%3E%3C/svg%3E");z-index:0;}
 .ac-hero-inner{position:relative;z-index:2;}
 .ac-hero h1{font-size:clamp(2rem,4.5vw,3.4rem);color:var(--hero-text);font-weight:900;margin-bottom:14px;letter-spacing:-.02em;}
 .ac-hero h1 em{font-style:normal;color:var(--gold);}
@@ -56,6 +63,7 @@ $nav = $wt['navBg']     ?? '#0a1f44';
 
 {{-- Hero --}}
 <section class="ac-hero">
+  <div class="ac-hero-overlay"></div>
   <div class="container ac-hero-inner">
     <span class="eyebrow" style="background:rgba(233,164,34,.15);border-color:rgba(233,164,34,.3);color:var(--gold);margin-bottom:18px;display:inline-flex;">{{ $site->academics_eyebrow ?? 'Our Programs' }}</span>
     <h1>{!! $site->academics_hero_title ?? 'Our <em>Academic Programs</em>' !!}</h1>
@@ -121,7 +129,7 @@ $nav = $wt['navBg']     ?? '#0a1f44';
           @endif
 
           <div class="pc-footer">
-            <span class="pc-footer-info"><i class="fas fa-graduation-cap" style="margin-right:4px;color:var(--gold);"></i> {{ $prog->sequence ? ($site->academics_level_prefix ?? 'Level') . ' ' . $prog->sequence : ($site->academics_open_enrolment ?? 'Open enrolment') }}</span>
+            <span class="pc-footer-info"><i class="fas fa-graduation-cap" style="margin-right:4px;color:var(--gold);"></i> {{ !empty($prog->sequence) ? ($site->academics_level_prefix ?? 'Level') . ' ' . $prog->sequence : ($site->academics_open_enrolment ?? 'Open enrolment') }}</span>
             <div style="display:flex;gap:8px;">
               @if(!empty($prog->curriculum) || !empty($prog->highlights) || !empty($prog->schedule))
               <button type="button" onclick="togglePcDetails(this)" class="btn btn-outline" style="font-size:.75rem;padding:6px 14px;" data-details-text="{{ $site->academics_details_btn ?? 'Details' }}" data-less-text="{{ $site->academics_less_btn ?? 'Less' }}">{{ $site->academics_details_btn ?? 'Details' }} <i class="fas fa-chevron-down" style="font-size:.6rem;margin-left:3px;"></i></button>

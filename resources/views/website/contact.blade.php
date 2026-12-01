@@ -3,9 +3,18 @@
 @section('meta_description', $site->contact_seo_desc ?? 'Contact '.($site->site_name ?? 'our school').' – we\'d love to hear from you.')
 
 @section('extra_css')
-@php $wt=$site->websiteTheme; $sec=$wt['secondary']??'#0a1f44'; $nav=$wt['navBg']??'#0a1f44'; @endphp
-.ct-hero{padding:140px 0 80px;background:linear-gradient(155deg,{{ $sec }} 0%,{{ $nav }} 100%);position:relative;overflow:hidden;text-align:center;}
-.ct-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Ccircle cx='40' cy='40' r='1.5'/%3E%3C/g%3E%3C/svg%3E");}
+@php
+$wt=$site->websiteTheme; $sec=$wt['secondary']??'#0a1f44'; $nav=$wt['navBg']??'#0a1f44';
+$ctImg = !empty($site->contact_hero_image) ? $site->contact_hero_image : null;
+if ($ctImg && !filter_var($ctImg, FILTER_VALIDATE_URL)) {
+    try { $ctImg = \Illuminate\Support\Facades\Storage::disk('public')->url($ctImg); } catch(\Throwable $e) { $ctImg = null; }
+}
+$ctHeroBg      = $ctImg ? 'background:url('.$ctImg.') center/cover no-repeat;' : 'background:linear-gradient(155deg,'.$sec.' 0%,'.$nav.' 100%);';
+$ctHeroOverlay = $ctImg ? 'background:rgba(0,0,0,.52);' : 'background:transparent;';
+@endphp
+.ct-hero{padding:140px 0 80px;{{ $ctHeroBg }}position:relative;overflow:hidden;text-align:center;}
+.ct-hero .ct-hero-overlay{position:absolute;inset:0;{{ $ctHeroOverlay }}z-index:1;pointer-events:none;}
+.ct-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Ccircle cx='40' cy='40' r='1.5'/%3E%3C/g%3E%3C/svg%3E");z-index:0;}
 .ct-hero-inner{position:relative;z-index:2;}
 .ct-hero h1{font-size:clamp(2rem,4.5vw,3.4rem);color:var(--hero-text);font-weight:900;margin-bottom:14px;letter-spacing:-.02em;}
 .ct-hero h1 em{font-style:normal;color:var(--gold);}
@@ -57,6 +66,7 @@
 
 {{-- Hero --}}
 <section class="ct-hero">
+  <div class="ct-hero-overlay"></div>
   <div class="container ct-hero-inner">
     <span class="eyebrow" style="background:rgba(233,164,34,.15);border-color:rgba(233,164,34,.3);color:var(--gold);margin-bottom:18px;display:inline-flex;">{{ $site->contact_eyebrow ?? 'Get In Touch' }}</span>
     <h1>{!! $site->contact_hero_title ?? 'We\'d Love to <em>Hear From You</em>' !!}</h1>

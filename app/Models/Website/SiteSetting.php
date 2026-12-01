@@ -66,7 +66,7 @@ class SiteSetting extends Model
         'nav_home_text','nav_about_text','nav_academics_text','nav_admissions_text',
         'nav_blog_text','nav_events_text','nav_gallery_text','nav_staff_text','nav_contact_text',
         // New fields for redesigned pages
-        'about_seo_title','about_seo_desc',
+        'about_seo_title','about_seo_desc','about_hero_image',
         'academics_seo_title','academics_seo_desc','academics_section_eyebrow',
         'admissions_seo_title','admissions_seo_desc','admissions_cta_title','admissions_cta_subtitle','admissions_apply_btn',
         'contact_seo_title','contact_seo_desc',
@@ -81,6 +81,8 @@ class SiteSetting extends Model
         'home_view_all_programs_text','home_prog_badge_text','home_enroll_label',
         // Announcement bar (separate from tagline)
         'announcement_text',
+        // Page hero background images
+        'about_hero_image','academics_hero_image','admissions_hero_image','contact_hero_image',
         // About page
         'about_mission_card_title','about_vision_card_title',
         'about_history_eyebrow','about_story_eyebrow','about_values_eyebrow',

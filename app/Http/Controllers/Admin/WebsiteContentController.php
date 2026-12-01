@@ -47,6 +47,19 @@ class WebsiteContentController extends Controller
             'site_name'            => 'required|string|max:120',
             'tagline'              => 'nullable|string|max:300',
             'announcement_text'    => 'nullable|string|max:400',
+            // Page hero images
+            'about_hero_image'     => 'nullable|string|max:500',
+            'academics_hero_image' => 'nullable|string|max:500',
+            'admissions_hero_image'=> 'nullable|string|max:500',
+            'contact_hero_image'   => 'nullable|string|max:500',
+            'about_hero_image_file'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'academics_hero_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'admissions_hero_image_file'=> 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'contact_hero_image_file'   => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'remove_about_hero_image'      => 'nullable|boolean',
+            'remove_academics_hero_image' => 'nullable|boolean',
+            'remove_admissions_hero_image'=> 'nullable|boolean',
+            'remove_contact_hero_image'   => 'nullable|boolean',
             'hero_title'           => 'nullable|string|max:200',
             'hero_subtitle'        => 'nullable|string|max:400',
             'about_text'           => 'nullable|string',
@@ -300,6 +313,26 @@ class WebsiteContentController extends Controller
         }
 
         // JSON fields from textarea (one item per line)
+
+        // Page hero images — About / Academics / Admissions / Contact
+        foreach (['about','academics','admissions','contact'] as $page) {
+            $col = $page . '_hero_image';
+            if ($request->boolean('remove_' . $col)) {
+                $old = $setting->{$col} ?? null;
+                if ($old && str_contains($old, 'cloudinary.com')) { try { \App\Services\CloudinaryService::delete($old); } catch(\Throwable $e) {} }
+                $data[$col] = null;
+            } elseif ($request->filled($col)) {
+                $url = trim($request->input($col));
+                if (filter_var($url, FILTER_VALIDATE_URL)) {
+                    $data[$col] = $url;
+                }
+            } elseif ($request->hasFile($col . '_file')) {
+                try { $data[$col] = \App\Http\Controllers\Admin\StudentController::storePhotoFile(
+                    $request->file($col . '_file'), 'website/' . $page . '-hero'
+                ); } catch (\Throwable $e) {}
+            }
+        }
+
         foreach ([
             'admissions_requirements' => fn($v) => array_values(array_filter(array_map('trim', explode("\n", $v)))),
             'contact_subjects'        => fn($v) => array_values(array_filter(array_map('trim', explode("\n", $v)))),

@@ -4,122 +4,131 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ ucfirst($role ?? 'Staff') }} Portal — {{ \App\Models\Setting::get('school_name', config('app.name')) }}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @php
+        $th = ['primary'=>'#e9a422','secondary'=>'#0a1f44','navBg'=>'#0a1f44'];
+        try { $th = array_merge($th, \App\Models\Website\SiteSetting::instance()->websiteTheme ?? []); } catch (\Throwable $e) {}
+        $bg1 = $th['secondary']; $bg2 = $th['navBg']; $accent = $th['primary'];
+        $roleConfig = [
+            'accountant'  => ['label'=>'Accountant Portal',  'icon'=>'fa-coins'],
+            'headmaster'  => ['label'=>'Headmaster Portal',  'icon'=>'fa-crown'],
+            'headteacher' => ['label'=>'Headteacher Portal', 'icon'=>'fa-chalkboard-user'],
+            'deputy'      => ['label'=>'Deputy Head Portal', 'icon'=>'fa-user-tie'],
+            'secretary'   => ['label'=>'Secretary Portal',   'icon'=>'fa-file-alt'],
+            'staff'       => ['label'=>'Staff Portal',       'icon'=>'fa-user-shield'],
+        ];
+        $rc = $roleConfig[$role ?? 'staff'] ?? $roleConfig['staff'];
+    @endphp
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        @keyframes float { 0%,100%{transform:translateY(0) scale(1);} 50%{transform:translateY(-18px) scale(1.03);} }
-        @keyframes shimmer { 0%{transform:translateX(-120%) skewX(-15deg);} 100%{transform:translateX(280%) skewX(-15deg);} }
-        .orb { position:absolute; border-radius:50%; filter:blur(72px); pointer-events:none; animation:float 7s ease-in-out infinite; }
-        .hero-bg::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent); animation:shimmer 4s ease-in-out infinite; pointer-events:none; }
+        * { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; margin: 0; padding: 0; }
+        body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+               background: linear-gradient(150deg, {{ $bg1 }} 0%, {{ $bg2 }} 100%); position: relative; overflow: hidden; }
+        .mesh { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .mesh .orb { position: absolute; border-radius: 50%; filter: blur(70px); animation: orb 9s ease-in-out infinite; }
+        .mesh .o1 { width: 460px; height: 460px; background: {{ $accent }}30; top: -120px; right: -90px; }
+        .mesh .o2 { width: 360px; height: 360px; background: rgba(8,145,178,.18); bottom: -90px; left: -70px; animation-delay: 4s; }
+        @keyframes orb { 0%,100%{transform:scale(1);opacity:.8} 50%{transform:scale(1.18);opacity:1} }
+        .mesh .dot { position: absolute; border-radius: 50%; background: {{ $accent }}b0; animation: rise linear infinite; }
+        @keyframes rise { 0%{transform:translateY(0);opacity:.7} 100%{transform:translateY(-90vh);opacity:0} }
+
+        .card { position: relative; z-index: 2; width: 100%; max-width: 420px; background: #fff; border-radius: 14px;
+                padding: 40px 36px 26px; box-shadow: 0 30px 80px rgba(0,0,0,.4); animation: cardIn .5s cubic-bezier(.22,1,.36,1) both; }
+        @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+        .logo-row { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 22px; }
+        .logo-row img { width: 58px; height: 58px; object-fit: contain; margin-bottom: 11px; }
+        .logo-badge { width: 58px; height: 58px; border-radius: 15px; background: {{ $bg1 }}; color: {{ $accent }};
+                      display: flex; align-items: center; justify-content: center; font-size: 1.35rem; margin-bottom: 11px; }
+        .school-name { font-size: 1rem; font-weight: 800; color: {{ $bg1 }}; }
+        .school-sub { font-size: .7rem; color: #8a94a6; margin-top: 2px; }
+        .log-title { text-align: center; font-size: .82rem; font-weight: 800; letter-spacing: .34em; color: {{ $bg1 }};
+                     text-transform: uppercase; margin-bottom: 4px; }
+        .log-sub { text-align: center; font-size: .78rem; color: #8a94a6; margin-bottom: 24px; }
+        .role-chip { display: inline-flex; align-items: center; gap: 7px; background: {{ $bg1 }}08; border: 1px solid {{ $bg1 }}22;
+                     color: {{ $bg1 }}; font-size: .72rem; font-weight: 700; padding: 5px 14px; border-radius: 100px; margin: 0 auto 22px; }
+        .role-chip-wrap { text-align: center; }
+        .fld { margin-bottom: 20px; }
+        .fld label { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: {{ $bg1 }}; margin-bottom: 6px; }
+        .fld input { width: 100%; border: none; border-bottom: 2px solid #e2e8f0; padding: 10px 2px; font-size: .95rem;
+                     color: #111827; outline: none; background: transparent; transition: border-color .2s; font-family: inherit; }
+        .fld input:focus { border-bottom-color: {{ $accent }}; }
+        .fld input::placeholder { color: #b6bfcc; }
+        .err { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 11px 14px; color: #b91c1c;
+               font-size: .8rem; margin-bottom: 18px; display: flex; gap: 8px; align-items: flex-start; }
+        .btn { width: 100%; background: {{ $accent }}; color: {{ $bg1 }}; border: none; border-radius: 8px; padding: 14px;
+               font-size: .88rem; font-weight: 800; letter-spacing: .05em; cursor: pointer; transition: filter .15s, transform .15s; font-family: inherit; }
+        .btn:hover { filter: brightness(.92); transform: translateY(-1px); }
+        .other-roles { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; margin-top: 22px; padding-top: 18px; border-top: 1px solid #f1f5f9; }
+        .other-roles a { font-size: .72rem; font-weight: 700; color: #8a94a6; text-decoration: none; transition: color .15s; }
+        .other-roles a:hover { color: {{ $bg1 }}; }
+        .note { text-align: center; font-size: .68rem; color: #b6bfcc; margin-top: 14px; }
+        @media (max-width: 440px) { .card { padding: 30px 20px 22px; } }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden" style="background:linear-gradient(135deg,#0d0a2e 0%,#1a1550 20%,#2d2480 45%,#4c1d95 65%,#7c3aed 85%,#a78bfa 100%)">
+<body>
 
-    {{-- Background orbs --}}
-    <div class="orb w-96 h-96 top-0 -right-20" style="background:radial-gradient(circle,rgba(245,166,35,.08),transparent 70%); animation-delay:0s;"></div>
-    <div class="orb w-80 h-80 -bottom-16 -left-16" style="background:radial-gradient(circle,rgba(79,70,229,.12),transparent 70%); animation-delay:-3s;"></div>
+<div class="mesh">
+    <div class="orb o1"></div><div class="orb o2"></div>
+    @for($i = 0; $i < 10; $i++)
+    <div class="dot" style="width:{{ 4 + $i % 4 }}px;height:{{ 4 + $i % 4 }}px;left:{{ ($i * 67) % 96 + 2 }}%;bottom:{{ ($i * 31) % 40 + 4 }}%;animation-duration:{{ 8 + ($i * 3) % 8 }}s;animation-delay:-{{ ($i * 5) % 12 }}s;"></div>
+    @endfor
+</div>
 
-    <div class="relative z-10 w-full max-w-md">
+<div class="card">
 
-        {{-- School branding --}}
-        <div class="text-center mb-8">
-            @php $logoUrl = \App\Models\Setting::get('site_logo_url'); @endphp
-            @if($logoUrl)
-            <img src="{{ $logoUrl }}" alt="Logo" class="h-14 w-14 object-contain rounded-2xl mx-auto mb-3 bg-white/10 p-1">
-            @else
-            <div class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 border border-white/20 mb-3">
-                <i class="fas fa-shield-halved text-2xl text-violet-300"></i>
-            </div>
-            @endif
-            <p class="text-sm font-extrabold text-violet-300 uppercase tracking-widest">
-                {{ \App\Models\Setting::get('school_name', config('app.name')) }}
-            </p>
-            <p class="text-xs text-white/50 mt-0.5">Staff Portal Access</p>
-        </div>
-
-        {{-- Login card --}}
-        <div class="rounded-3xl bg-white shadow-2xl overflow-hidden">
-
-            {{-- Card header --}}
-            @php
-            $roleConfig = [
-                'accountant'  => ['label'=>'Accountant Portal',  'icon'=>'fa-coins',          'from'=>'#d97706','to'=>'#b45309'],
-                'headmaster'  => ['label'=>'Headmaster Portal',  'icon'=>'fa-crown',           'from'=>'#4f46e5','to'=>'#6d28d9'],
-                'headteacher' => ['label'=>'Headteacher Portal', 'icon'=>'fa-chalkboard-user', 'from'=>'#0891b2','to'=>'#0e7490'],
-                'deputy'      => ['label'=>'Deputy Head Portal', 'icon'=>'fa-user-tie',        'from'=>'#059669','to'=>'#047857'],
-                'secretary'   => ['label'=>'Secretary Portal',   'icon'=>'fa-file-alt',        'from'=>'#db2777','to'=>'#be185d'],
-                'staff'       => ['label'=>'Staff Portal',       'icon'=>'fa-user-shield',     'from'=>'#5647d6','to'=>'#4338ca'],
-            ];
-            $rc = $roleConfig[$role ?? 'staff'] ?? $roleConfig['staff'];
-            @endphp
-            <div class="px-8 py-7 text-white text-center"
-                 style="background:linear-gradient(135deg,{{ $rc['from'] }},{{ $rc['to'] }})">
-                <div class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 mb-3">
-                    <i class="fas {{ $rc['icon'] }} text-2xl text-white"></i>
-                </div>
-                <h2 class="text-xl font-extrabold">{{ $rc['label'] }}</h2>
-                <p class="text-white/70 text-xs mt-1">{{ \App\Models\Setting::get('school_name', config('app.name')) }}</p>
-            </div>
-
-            {{-- Form --}}
-            <div class="px-8 py-7">
-                @if($errors->any())
-                <div class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 mb-5 text-sm text-red-800 font-semibold">
-                    <i class="fas fa-circle-exclamation mr-1.5"></i>
-                    {{ $errors->first() }}
-                </div>
-                @endif
-
-                <form method="POST" action="{{ route('staff-portal.login.submit') }}{{ request()->has('tenant') ? '?tenant=' . request()->query('tenant') : '' }}" class="space-y-4">
-                    @csrf
-                    <input type="hidden" name="role" value="{{ $role ?? '' }}">
-
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Email Address</label>
-                        <div class="relative">
-                            <i class="fas fa-envelope absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-                            <input type="email" name="email" value="{{ old('email') }}" required autofocus
-                                placeholder="your@email.com"
-                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:border-transparent transition-all"
-                                style="--tw-ring-color:{{ $rc['from'] }}">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
-                        <div class="relative">
-                            <i class="fas fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-                            <input type="password" name="password" required
-                                placeholder="••••••••"
-                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:border-transparent transition-all">
-                        </div>
-                    </div>
-
-                    <button type="submit"
-                        class="w-full py-3.5 rounded-xl text-white text-sm font-extrabold shadow-lg transition-all active:scale-95 hover:opacity-90"
-                        style="background:linear-gradient(135deg,{{ $rc['from'] }},{{ $rc['to'] }})">
-                        <i class="fas fa-sign-in-alt mr-2"></i> Sign In
-                    </button>
-                </form>
-
-                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-                    @foreach(\App\Models\StaffPortalUser::$roleLabels as $r => $lbl)
-                    @if($r !== ($role ?? 'staff'))
-                    <a href="{{ route('staff-portal.login.role', $r) }}"
-                       class="text-xs font-semibold text-slate-400 hover:text-slate-700 transition-colors">
-                        {{ $lbl }} →
-                    </a>
-                    @endif
-                    @endforeach
-                </div>
-            </div>
-        </div>
-
-        <p class="text-center text-xs text-white/30 mt-6">
-            Staff only. Unauthorised access is prohibited.
-        </p>
+    <div class="logo-row">
+        @php $logoUrl = \App\Models\Setting::get('site_logo_url'); @endphp
+        @if($logoUrl)
+            <img src="{{ filter_var($logoUrl, FILTER_VALIDATE_URL) ? $logoUrl : \Illuminate\Support\Facades\Storage::disk('public')->url($logoUrl) }}" alt="Logo">
+        @else
+            <div class="logo-badge"><i class="fas {{ $rc['icon'] }}"></i></div>
+        @endif
+        <div class="school-name">{{ \App\Models\Setting::get('school_name', config('app.name')) }}</div>
+        <div class="school-sub">Staff Portal Access</div>
     </div>
+
+    <div class="role-chip-wrap">
+        <span class="role-chip"><i class="fas {{ $rc['icon'] }}"></i> {{ $rc['label'] }}</span>
+    </div>
+
+    <div class="log-title">Log In</div>
+    <div class="log-sub">Sign in to your {{ strtolower($rc['label'] ?? 'staff') }}</div>
+
+    @if($errors->any())
+    <div class="err"><i class="fas fa-exclamation-circle"></i> {{ $errors->first() }}</div>
+    @endif
+
+    <form method="POST" action="{{ route('staff-portal.login.submit') }}{{ request()->has('tenant') ? '?tenant=' . request()->query('tenant') : '' }}">
+        @csrf
+        <input type="hidden" name="role" value="{{ $role ?? '' }}">
+
+        <div class="fld">
+            <label>Username</label>
+            <input type="email" name="email" value="{{ old('email') }}" placeholder="your@email.com" required autofocus>
+        </div>
+
+        <div class="fld">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="••••••••" required>
+        </div>
+
+        <div class="opts" style="margin:16px 0 20px;text-align:right;">
+            <span style="font-size:.76rem;color:#b6bfcc;">Forgot password? Contact admin</span>
+        </div>
+
+        <button type="submit" class="btn"><i class="fas fa-right-to-bracket" style="margin-right:6px;"></i> Sign In</button>
+    </form>
+
+    <div class="other-roles">
+        @foreach(\App\Models\StaffPortalUser::$roleLabels as $r => $lbl)
+        @if($r !== ($role ?? 'staff'))
+        <a href="{{ route('staff-portal.login.role', $r) }}{{ request()->has('tenant') ? '?tenant=' . request()->query('tenant') : '' }}">{{ $lbl }} →</a>
+        @endif
+        @endforeach
+    </div>
+
+    <div class="note">Staff only. Unauthorised access is prohibited.</div>
+</div>
+
 </body>
 </html>
