@@ -2396,6 +2396,86 @@ Route::get('/setup/add-site-settings-columns', function () {
     ], 200, [], JSON_PRETTY_PRINT);
 });
 
+// ── Targeted overlay columns fix for a single tenant ─────────────────────
+// Hit: /setup/fix-overlay-columns?tenant=saning1-academy
+Route::get('/setup/fix-overlay-columns', function (\Illuminate\Http\Request $request) {
+    $slug = $request->query('tenant', 'saning1-academy');
+
+    $tenant = \Illuminate\Support\Facades\DB::connection('pgsql')
+        ->table('tenants')->where('slug', $slug)->first();
+
+    if (!$tenant) {
+        return response()->json(['error' => 'Tenant not found: ' . $slug], 404);
+    }
+
+    $cols = [
+        'about_hero_overlay',
+        'academics_hero_overlay',
+        'admissions_hero_overlay',
+        'contact_hero_overlay',
+        'hero_bg_images',
+        'about_hero_image',
+        'academics_hero_image',
+        'admissions_hero_image',
+        'contact_hero_image',
+        'announcement_text',
+    ];
+
+    $cfg = [
+        'driver'   => 'pgsql',
+        'host'     => str_replace('-pooler', '', $tenant->db_host),
+        'port'     => $tenant->db_port ?: 5432,
+        'database' => $tenant->db_name,
+        'username' => $tenant->db_username,
+        'password' => $tenant->db_password,
+        'charset'  => 'utf8',
+        'schema'   => 'public',
+        'sslmode'  => 'require',
+    ];
+    \Illuminate\Support\Facades\Config::set('database.connections.fix_overlay_' . $tenant->id, $cfg);
+    $conn = \Illuminate\Support\Facades\DB::connection('fix_overlay_' . $tenant->id);
+
+    $existing = collect($conn->select(
+        "SELECT column_name FROM information_schema.columns WHERE table_name='site_settings'"
+    ))->pluck('column_name')->all();
+
+    $added  = [];
+    $skipped = [];
+    $errors = [];
+
+    foreach ($cols as $col) {
+        if (in_array($col, $existing)) {
+            $skipped[] = $col . ' (already exists)';
+            continue;
+        }
+        try {
+            $conn->statement("ALTER TABLE site_settings ADD COLUMN \"$col\" TEXT NULL");
+            $added[] = $col;
+        } catch (\Throwable $e) {
+            $errors[] = $col . ': ' . $e->getMessage();
+        }
+    }
+
+    // Also read back current values so we can verify
+    $current = (array) $conn->table('site_settings')->first();
+    $overlayValues = array_intersect_key($current, array_flip([
+        'about_hero_overlay','academics_hero_overlay',
+        'admissions_hero_overlay','contact_hero_overlay','hero_bg_images',
+    ]));
+
+    \Illuminate\Support\Facades\DB::purge('fix_overlay_' . $tenant->id);
+    \Illuminate\Support\Facades\Cache::flush();
+
+    return response()->json([
+        'tenant'          => $slug,
+        'added_columns'   => $added,
+        'already_existed' => $skipped,
+        'errors'          => $errors,
+        'current_overlay_values' => $overlayValues,
+        'next' => 'Go to Website Settings, move the opacity sliders and save. Then reload this URL to verify values changed.',
+    ], 200, [], JSON_PRETTY_PRINT);
+});
+
 // ── Fix double-encoded JSON in site_settings for all tenants ─────────────
 // Hit: /setup/fix-site-settings-json?tenant=saning1-academy
 Route::get('/setup/fix-site-settings-json', function (\Illuminate\Http\Request $request) {
