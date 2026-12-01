@@ -154,12 +154,21 @@
     /* Cards */
     .card { background: var(--white); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); transition: var(--trans); border: 1px solid var(--gray-200); }
     .card-hover:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: transparent; }
-    /* Announcement bar */
-    .ann-bar { position: relative; z-index: 1001; background: var(--gold); color: var(--navy); text-align: center; padding: 9px 40px; font-size: .82rem; font-weight: 700; line-height: 1.4; animation: ann-drop .5s cubic-bezier(.22,1,.36,1) both; }
-    @keyframes ann-drop { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
-    .ann-bar a { color: var(--navy); text-decoration: underline; margin-left: 6px; }
-    .ann-bar .ann-close { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.1rem; color: var(--navy); opacity: .6; padding: 4px; transition: opacity .15s; }
-    .ann-bar .ann-close:hover { opacity: 1; }
+    /* Announcement bar — scrolling ticker (like UG) */
+    .ann-bar { position: relative; z-index: 1001; background: var(--gold); color: var(--navy); font-size: .82rem; font-weight: 700; line-height: 1.4; display: flex; align-items: center; height: 40px; overflow: hidden; }
+    .ann-bar .ann-ico { flex-shrink: 0; padding: 0 12px 0 16px; font-size: .9rem; opacity: .8; }
+    .ann-track { flex: 1; overflow: hidden; position: relative; }
+    .ann-move { display: flex; width: max-content; animation: ann-marquee 22s linear infinite; }
+    .ann-move .ann-seg { display: flex; align-items: center; white-space: nowrap; font-size: .82rem; font-weight: 700; }
+    .ann-move .ann-seg .ann-sep { display: inline-block; margin: 0 30px; opacity: .5; }
+    @keyframes ann-marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    /* Pause on hover */
+    .ann-bar:hover .ann-move { animation-play-state: paused; }
+    .ann-bar .ann-close { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: rgba(10,31,68,.08); border: none; cursor: pointer; font-size: .95rem; color: var(--navy); opacity: .75; padding: 3px 8px; border-radius: 6px; transition: all .15s; z-index: 2; }
+    .ann-bar .ann-close:hover { opacity: 1; background: rgba(10,31,68,.16); }
     /* Navbar — ALWAYS solid, visible on every page immediately */
     .nav { position: sticky; top: 0; left: 0; right: 0; z-index: 1000; transition: box-shadow .3s; }
     .nav .nav-inner { background: var(--nav-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 2px 24px rgba(0,0,0,.2); }
@@ -405,11 +414,17 @@
 </head>
 <body>
 
-{{-- Announcement bar — above sticky nav so it doesn't overlap --}}
+{{-- Announcement bar — scrolling ticker like UG (moves left, loops from right) --}}
 @if(!empty($site->announcement_text ?? $site->tagline))
+@php $annText = trim($site->announcement_text ?? $site->tagline); @endphp
 <div class="ann-bar" id="ann-bar">
-  <i class="fas fa-bullhorn" style="margin-right:7px;opacity:.7;"></i>
-  {{ $site->announcement_text ?? $site->tagline }}
+  <span class="ann-ico"><i class="fas fa-bullhorn"></i></span>
+  <div class="ann-track">
+    <div class="ann-move">
+      <span class="ann-seg">{{ $annText }}<span class="ann-sep">•</span></span>
+      <span class="ann-seg" aria-hidden="true">{{ $annText }}<span class="ann-sep">•</span></span>
+    </div>
+  </div>
   <button onclick="document.getElementById('ann-bar').style.display='none'" class="ann-close" aria-label="Dismiss">&times;</button>
 </div>
 @endif
