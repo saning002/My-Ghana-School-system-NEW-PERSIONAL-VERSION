@@ -95,12 +95,12 @@
       --hero-border: {{ $heroTextColor === '#ffffff' ? 'rgba(255,255,255,.12)' : 'rgba(17,24,39,.12)' }};
       --nav-border: {{ $navBorderColor }};
       /* Animation colours — adapt to light/dark theme automatically */
-      --mesh-line:  {{ $heroTextColor === '#ffffff' ? 'rgba(255,255,255,.05)' : 'rgba(233,164,34,.10)' }};
-      --mesh-dot:   {{ $heroTextColor === '#ffffff' ? 'rgba(233,164,34,.85)' : 'rgba(233,164,34,.75)' }};
-      --ring-color: {{ $heroTextColor === '#ffffff' ? 'rgba(233,164,34,.28)' : 'rgba(233,164,34,.35)' }};
-      --wave-color: {{ $heroTextColor === '#ffffff' ? 'rgba(255,255,255,.06)' : 'rgba(233,164,34,.05)' }};
-      --orb-gold:   {{ $heroTextColor === '#ffffff' ? 'rgba(233,164,34,.30)' : 'rgba(233,164,34,.22)' }};
-      --orb-teal:   {{ $heroTextColor === '#ffffff' ? 'rgba(8,145,178,.25)' : 'rgba(8,145,178,.16)' }};
+      --mesh-line:  {{ $heroTextColor === '#ffffff' ? 'rgba(255,255,255,.08)' : 'rgba(233,164,34,.15)' }};
+      --mesh-dot:   {{ $heroTextColor === '#ffffff' ? 'rgba(233,164,34,.95)' : 'rgba(233,164,34,.85)' }};
+      --ring-color: {{ $heroTextColor === '#ffffff' ? 'rgba(233,164,34,.45)' : 'rgba(233,164,34,.50)' }};
+      --wave-color: {{ $heroTextColor === '#ffffff' ? 'rgba(255,255,255,.10)' : 'rgba(233,164,34,.08)' }};
+      --orb-gold:   {{ $heroTextColor === '#ffffff' ? 'rgba(233,164,34,.50)' : 'rgba(233,164,34,.38)' }};
+      --orb-teal:   {{ $heroTextColor === '#ffffff' ? 'rgba(8,145,178,.42)' : 'rgba(8,145,178,.30)' }};
       /* "?"? Static design tokens "?"?"? */
       --off-white:  #f8f7f4;
       --gray-100:   #f1f0ed;
@@ -266,26 +266,27 @@
     }
     @keyframes hm-grid-drift { from { background-position: 0 0; } to { background-position: 52px 52px; } }
     .hero-mesh .hm-orb {
-      position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none;
+      position: absolute; border-radius: 50%; filter: blur(50px); pointer-events: none;
       animation: hm-orb-float 8s ease-in-out infinite;
     }
-    .hero-mesh .hm-orb-gold { width: 480px; height: 480px; background: radial-gradient(circle, var(--orb-gold, rgba(233,164,34,.28)) 0%, transparent 60%); top: -110px; right: -80px; }
-    .hero-mesh .hm-orb-teal { width: 380px; height: 380px; background: radial-gradient(circle, var(--orb-teal, rgba(8,145,178,.22)) 0%, transparent 60%); bottom: -70px; left: -50px; animation-delay: 4s; }    @keyframes hm-orb-float { 0%,100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.2); opacity: 1; } }
+    .hero-mesh .hm-orb-gold { width: 560px; height: 560px; background: radial-gradient(circle, var(--orb-gold, rgba(233,164,34,.50)) 0%, transparent 65%); top: -130px; right: -100px; }
+    .hero-mesh .hm-orb-teal { width: 440px; height: 440px; background: radial-gradient(circle, var(--orb-teal, rgba(8,145,178,.42)) 0%, transparent 65%); bottom: -80px; left: -60px; animation-delay: 4s; }
+    @keyframes hm-orb-float { 0%,100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.25); opacity: 1; } }
 
-    /* Floating particles on heroes — strong, theme-aware colour */
-    .hm-dot { position: absolute; border-radius: 50%; pointer-events: none; background: var(--mesh-dot, rgba(233,164,34,.8)); animation: hm-dot-rise linear infinite; box-shadow: 0 0 8px var(--mesh-dot, rgba(233,164,34,.5)); }
+    /* Floating particles — bigger, more visible */
+    .hm-dot { position: absolute; border-radius: 50%; pointer-events: none; background: var(--mesh-dot, rgba(233,164,34,.95)); animation: hm-dot-rise linear infinite; box-shadow: 0 0 12px 3px var(--mesh-dot, rgba(233,164,34,.6)); }
     @keyframes hm-dot-rise {
-      0%   { transform: translateY(0) scale(1); opacity: .85; }
-      100% { transform: translateY(-55vh) scale(.4); opacity: 0; }
+      0%   { transform: translateY(0) scale(1); opacity: .9; }
+      100% { transform: translateY(-55vh) scale(.3); opacity: 0; }
     }
 
-    /* Rotating accent rings — theme-aware */
-    .hm-ring { position: absolute; border-radius: 50%; border: 1.5px solid var(--ring-color, rgba(233,164,34,.28)); animation: hm-ring-spin linear infinite; pointer-events: none; }
+    /* Rotating rings — thicker, more visible */
+    .hm-ring { position: absolute; border-radius: 50%; border: 2px solid var(--ring-color, rgba(233,164,34,.45)); animation: hm-ring-spin linear infinite; pointer-events: none; }
     @keyframes hm-ring-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 
-    /* Wave shimmer sweep across heroes */
-    .hm-wave { position: absolute; left: -60%; top: 0; width: 45%; height: 100%; background: linear-gradient(90deg, transparent, var(--wave-color, rgba(255,255,255,.06)), transparent); animation: hm-wave-sweep 9s ease-in-out infinite; pointer-events: none; }
-    .hm-wave.w2 { animation-delay: 4.5s; width: 32%; }
+    /* Wave sweep — stronger */
+    .hm-wave { position: absolute; left: -60%; top: 0; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, var(--wave-color, rgba(255,255,255,.10)), transparent); animation: hm-wave-sweep 9s ease-in-out infinite; pointer-events: none; }
+    .hm-wave.w2 { animation-delay: 4.5s; width: 35%; }
     @keyframes hm-wave-sweep { 0% { left: -60%; } 100% { left: 115%; } }
 
     /* Gradient text for headings */
@@ -371,9 +372,9 @@
     .scroll-top.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
     .scroll-top:hover { transform: translateY(-3px) scale(1.05); }
 
-    /* "?"? Animations "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"? */
-    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .65s var(--ease), transform .65s var(--ease); }
-    .reveal.in { opacity: 1; transform: translateY(0); }
+    /* Scroll-reveal — single definition, more visible travel */
+    .reveal { opacity: 0; transform: translateY(44px) scale(.985); transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1); }
+    .reveal.visible, .reveal.in { opacity: 1; transform: translateY(0) scale(1); }
     .reveal-delay-1 { transition-delay: .1s; }
     .reveal-delay-2 { transition-delay: .2s; }
     .reveal-delay-3 { transition-delay: .3s; }

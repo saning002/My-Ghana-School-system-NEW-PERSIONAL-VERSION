@@ -157,6 +157,7 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
   .hero h1{font-size:1.7rem;}
   .hero-ctas{flex-direction:column;width:100%;}
   .hero-ctas .btn{width:100%;justify-content:center;}
+}
 
 /* ── STATS BAND ── */
 .stats-band{padding:0;background:#fff;}
