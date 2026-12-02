@@ -155,7 +155,7 @@
     .card { background: var(--white); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); transition: var(--trans); border: 1px solid var(--gray-200); }
     .card-hover:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: transparent; }
     /* Announcement bar — scrolling ticker (like UG) */
-    .ann-bar { position: relative; z-index: 1001; background: var(--gold); color: var(--navy); font-size: .82rem; font-weight: 700; line-height: 1.4; display: flex; align-items: center; height: 40px; overflow: hidden; }
+    .ann-bar { position: relative; z-index: 1001; background: var(--gold); color: #fff; font-size: .82rem; font-weight: 700; line-height: 1.4; display: flex; align-items: center; height: 40px; overflow: hidden; }
     .ann-bar .ann-ico { flex-shrink: 0; padding: 0 12px 0 16px; font-size: .9rem; opacity: .8; }
     .ann-track { flex: 1; overflow: hidden; position: relative; }
     .ann-move { display: flex; width: max-content; animation: ann-marquee 22s linear infinite; }

@@ -41,10 +41,12 @@ $secG = strlen($secHex2) === 6 ? hexdec(substr($secHex2,2,2)) : 31;
 $secB = strlen($secHex2) === 6 ? hexdec(substr($secHex2,4,2)) : 68;
 
 // ── Multi-image slideshow: hero_bg_images JSON array ──────────────────
-$heroBgImagesRaw = $site->attributes['hero_bg_images'] ?? null;
+$heroBgImagesRaw = $site->hero_bg_images ?? null;
 $heroBgImages = [];
 if ($heroBgImagesRaw) {
-    $decoded = json_decode(is_string($heroBgImagesRaw) ? $heroBgImagesRaw : json_encode($heroBgImagesRaw), true);
+    $decoded = is_array($heroBgImagesRaw)
+        ? $heroBgImagesRaw
+        : json_decode(is_string($heroBgImagesRaw) ? $heroBgImagesRaw : json_encode($heroBgImagesRaw), true);
     if (is_array($decoded)) {
         foreach ($decoded as $u) {
             $u = trim((string)$u);
