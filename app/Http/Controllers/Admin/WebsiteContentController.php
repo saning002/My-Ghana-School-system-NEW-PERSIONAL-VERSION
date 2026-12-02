@@ -360,15 +360,17 @@ class WebsiteContentController extends Controller
             $data['hero_bg_images'] = !empty($imgs) ? json_encode($imgs) : null;
         }
 
-        // hero_slide_texts — save title/subtitle pairs as JSON array
-        if ($request->has('slide_title') || $request->has('slide_subtitle')) {
+        // hero_slide_texts — save title/subtitle/accent_word pairs as JSON array
+        if ($request->has('slide_title') || $request->has('slide_subtitle') || $request->has('slide_accent')) {
             $titles    = (array) $request->input('slide_title',    []);
             $subtitles = (array) $request->input('slide_subtitle', []);
+            $accents   = (array) $request->input('slide_accent',   []);
             $texts = [];
             for ($si = 0; $si < 5; $si++) {
                 $texts[] = [
-                    'title'    => trim($titles[$si]    ?? ''),
-                    'subtitle' => trim($subtitles[$si] ?? ''),
+                    'title'       => trim($titles[$si]    ?? ''),
+                    'subtitle'    => trim($subtitles[$si] ?? ''),
+                    'accent_word' => trim($accents[$si]   ?? ''),
                 ];
             }
             $data['hero_slide_texts'] = json_encode($texts);

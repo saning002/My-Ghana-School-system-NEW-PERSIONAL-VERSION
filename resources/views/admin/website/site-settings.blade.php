@@ -456,6 +456,17 @@
                                                onchange="document.getElementById('slideSubMaster{{ $idx }}').value=this.value">
                                     </div>
                                 </div>
+                                @php $stAccent = $stArr[$idx]['accent_word'] ?? ''; @endphp
+                                <div class="pl-6">
+                                    <label class="text-[10px] text-gray-500 font-semibold">Accent Word(s) <span class="font-normal text-orange-500">(optional — the word(s) in the title to show in your brand colour, e.g. "Inspired")</span></label>
+                                    <input type="text" id="slide_accent_{{ $idx }}"
+                                           value="{{ old('slide_accent.'.$idx, $stAccent) }}"
+                                           placeholder="e.g. Inspired"
+                                           class="ws-input mt-0.5 text-xs"
+                                           oninput="document.getElementById('slideAccentMaster{{ $idx }}').value=this.value"
+                                           onchange="document.getElementById('slideAccentMaster{{ $idx }}').value=this.value">
+                                    <p class="text-[10px] text-gray-400 mt-0.5">Must match exactly a word or phrase in the title above. That word will appear in your brand/gold colour.</p>
+                                </div>
                             </div>
                             @endforeach
                         </div>
@@ -1739,6 +1750,7 @@ $_ctImg    = old('contact_hero_image',      $s->contact_hero_image      ?? '');
 <input type="hidden" name="hero_bg_images[]"   id="heroBgImgMaster{{ $mi }}"  value="{{ old('hero_bg_images.'.$mi, $mv) }}">
 <input type="hidden" name="slide_title[]"       id="slideTitleMaster{{ $mi }}" value="{{ old('slide_title.'.$mi, $stMaster[$mi]['title'] ?? '') }}">
 <input type="hidden" name="slide_subtitle[]"    id="slideSubMaster{{ $mi }}"   value="{{ old('slide_subtitle.'.$mi, $stMaster[$mi]['subtitle'] ?? '') }}">
+<input type="hidden" name="slide_accent[]"      id="slideAccentMaster{{ $mi }}" value="{{ old('slide_accent.'.$mi, $stMaster[$mi]['accent_word'] ?? '') }}">
 @endforeach
 <script>
 // Sync visible URL inputs → master hidden inputs so collapsed panels still submit
@@ -1753,11 +1765,11 @@ $_ctImg    = old('contact_hero_image',      $s->contact_hero_image      ?? '');
         ['hero_bg_images_2',            'heroBgImgMaster2'],
         ['hero_bg_images_3',            'heroBgImgMaster3'],
         ['hero_bg_images_4',            'heroBgImgMaster4'],
-        ['slide_title_0',  'slideTitleMaster0'], ['slide_subtitle_0', 'slideSubMaster0'],
-        ['slide_title_1',  'slideTitleMaster1'], ['slide_subtitle_1', 'slideSubMaster1'],
-        ['slide_title_2',  'slideTitleMaster2'], ['slide_subtitle_2', 'slideSubMaster2'],
-        ['slide_title_3',  'slideTitleMaster3'], ['slide_subtitle_3', 'slideSubMaster3'],
-        ['slide_title_4',  'slideTitleMaster4'], ['slide_subtitle_4', 'slideSubMaster4'],
+        ['slide_title_0',  'slideTitleMaster0'], ['slide_subtitle_0', 'slideSubMaster0'], ['slide_accent_0', 'slideAccentMaster0'],
+        ['slide_title_1',  'slideTitleMaster1'], ['slide_subtitle_1', 'slideSubMaster1'], ['slide_accent_1', 'slideAccentMaster1'],
+        ['slide_title_2',  'slideTitleMaster2'], ['slide_subtitle_2', 'slideSubMaster2'], ['slide_accent_2', 'slideAccentMaster2'],
+        ['slide_title_3',  'slideTitleMaster3'], ['slide_subtitle_3', 'slideSubMaster3'], ['slide_accent_3', 'slideAccentMaster3'],
+        ['slide_title_4',  'slideTitleMaster4'], ['slide_subtitle_4', 'slideSubMaster4'], ['slide_accent_4', 'slideAccentMaster4'],
     ];
     pairs.forEach(function(p){
         var src = document.getElementById(p[0]);

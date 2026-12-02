@@ -71,8 +71,13 @@ if ($slideTextsRaw) {
         : json_decode(is_string($slideTextsRaw) ? $slideTextsRaw : json_encode($slideTextsRaw), true);
     if (is_array($dec)) {
         foreach ($dec as $st) {
-            $t = trim((string)($st['title']    ?? ''));
-            $s = trim((string)($st['subtitle'] ?? ''));
+            $t  = trim((string)($st['title']       ?? ''));
+            $s  = trim((string)($st['subtitle']    ?? ''));
+            $aw = trim((string)($st['accent_word'] ?? ''));
+            // If accent_word set, wrap it in <em> inside the title
+            if ($aw && $t && str_contains($t, $aw)) {
+                $t = str_replace($aw, '<em>' . $aw . '</em>', $t);
+            }
             $slideTexts[] = ['title' => $t, 'subtitle' => $s];
         }
     }
@@ -109,54 +114,72 @@ if ($heroLayout === 'centered') {
 }
 @endphp
 
-/* ── HERO ── */
-.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;{{ $heroBg }}}
+/* ── HERO — left-aligned, Republic Academy style ── */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;{{ $heroBg }}}
 .hero-video,.hero-vid-direct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:100%;min-height:100%;width:auto;height:auto;object-fit:cover;z-index:0;}
 iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh;border:0;}
-/* Layer 1 — brand colour tint */
+/* Dark overlay — heavier left so text always readable */
 .hero-overlay{position:absolute;inset:0;background:rgba({{ $secR }},{{ $secG }},{{ $secB }},{{ $overlayOp }});z-index:1;pointer-events:none;}
-/* Layer 2 — bottom-to-top scrim so text area is always dark */
 .hero-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:linear-gradient(to top,rgba(0,0,0,.78) 0%,rgba(0,0,0,.52) 40%,rgba(0,0,0,.18) 70%,rgba(0,0,0,0) 100%);}
+  background:linear-gradient(to right,rgba(0,0,0,.85) 0%,rgba(0,0,0,.62) 42%,rgba(0,0,0,.2) 72%,rgba(0,0,0,0) 100%);}
 /* Multi-image slideshow */
 .hero-slides{position:absolute;inset:0;z-index:0;}
 .hero-slide{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0;transition:opacity 1.6s ease-in-out;}
 .hero-slide.active{opacity:1;}
-.hero-noise{position:absolute;inset:0;opacity:.03;z-index:2;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
-/* Hero content wrapper — centred column, never overlaps buttons */
-.hero-inner{position:relative;z-index:10;width:100%;max-width:900px;margin:0 auto;padding:140px 32px 80px;display:flex;flex-direction:column;align-items:center;text-align:center;{{ $innerCss }}}
-/* Eyebrow */
-.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:{{ $eyebrowBg }};color:{{ $eyebrowTxt }};padding:6px 18px;border-radius:100px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:24px;text-shadow:none;}
-/* Per-slide text container: fixed min-height so buttons never jump */
-.hero-text-wrap{width:100%;min-height:200px;position:relative;display:flex;align-items:center;justify-content:center;}
-.hero-slide-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 1.4s ease-in-out;pointer-events:none;}
+.hero-noise{position:absolute;inset:0;opacity:.025;z-index:2;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+/* Inner wrapper — LEFT aligned */
+.hero-inner{position:relative;z-index:10;width:100%;max-width:1180px;margin:0 auto;padding:160px 60px 120px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;}
+/* Pill badge */
+.hero-badge{display:inline-flex;align-items:center;gap:8px;border:1.5px solid rgba(255,255,255,.4);color:rgba(255,255,255,.88);background:rgba(255,255,255,.07);backdrop-filter:blur(6px);padding:5px 16px;border-radius:100px;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:28px;}
+.hero-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block;flex-shrink:0;}
+/* Per-slide text — fixed height, no layout shift */
+.hero-text-wrap{width:100%;max-width:680px;min-height:240px;position:relative;}
+.hero-slide-text{position:absolute;top:0;left:0;width:100%;opacity:0;transition:opacity 1.4s ease-in-out;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;}
 .hero-slide-text.active{opacity:1;pointer-events:auto;}
-/* Headings and desc */
-.hero h1{font-size:clamp(2.2rem,4.5vw,4rem);font-weight:900;color:var(--hero-text);line-height:1.1;margin-bottom:18px;letter-spacing:-.03em;text-shadow:0 2px 16px rgba(0,0,0,.6),0 1px 4px rgba(0,0,0,.8);}
+/* Static text */
+.hero-static{width:100%;max-width:680px;display:flex;flex-direction:column;align-items:flex-start;}
+/* Giant headline */
+.hero h1{font-size:clamp(2.8rem,5.5vw,5.2rem);font-weight:900;color:#fff;line-height:1.03;margin-bottom:22px;letter-spacing:-.03em;text-shadow:0 2px 24px rgba(0,0,0,.55);}
 .hero h1 em{font-style:normal;color:var(--gold);}
-.hero-desc{font-size:1.05rem;color:var(--hero-text-muted);line-height:1.8;margin:0 auto;max-width:600px;text-shadow:0 1px 8px rgba(0,0,0,.55);}
-/* Static text (no slideshow) */
-.hero-static{width:100%;display:flex;flex-direction:column;align-items:center;}
-/* CTAs — always below text, never covered */
-.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:36px;position:relative;z-index:11;}
-.hero-ctas .btn{filter:drop-shadow(0 2px 10px rgba(0,0,0,.5));}
-/* Side panel — hidden when centred layout */
+/* Subtitle */
+.hero-desc{font-size:1rem;color:rgba(255,255,255,.8);line-height:1.78;margin:0;max-width:500px;text-shadow:0 1px 8px rgba(0,0,0,.4);}
+/* CTA row */
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:40px;position:relative;z-index:11;}
+/* Primary — filled pill */
+.hero-btn-primary{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#fff;font-size:.9rem;font-weight:700;padding:14px 30px;border-radius:100px;text-decoration:none;box-shadow:0 4px 20px rgba(0,0,0,.3);transition:all .2s;white-space:nowrap;}
+.hero-btn-primary:hover{background:var(--primary-dark);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.4);}
+/* Secondary — dark outlined pill */
+.hero-btn-secondary{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.3);color:#fff;font-size:.9rem;font-weight:600;padding:13px 28px;border-radius:100px;border:1.5px solid rgba(255,255,255,.45);text-decoration:none;backdrop-filter:blur(6px);transition:all .2s;white-space:nowrap;}
+.hero-btn-secondary:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.85);}
+/* Slide dots bottom-left */
+.hero-nav{position:absolute;bottom:36px;left:60px;z-index:20;display:flex;align-items:center;gap:8px;}
+.hero-dot{width:30px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);cursor:pointer;transition:all .35s;}
+.hero-dot.active{background:var(--gold);width:44px;}
+/* Prev/Next arrows */
+.hero-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:20;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.22);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:all .2s;font-size:.85rem;}
+.hero-arrow:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.8);}
+.hero-arrow-prev{left:18px;}
+.hero-arrow-next{right:18px;}
+/* Panel hidden */
 .hero-panel{display:none;}
 /* Mobile */
 @media(max-width:768px){
   .hero{min-height:100svh;}
-  .hero-inner{padding:110px 20px 60px;max-width:100%;}
-  .hero-text-wrap{min-height:160px;}
-  .hero h1{font-size:clamp(1.8rem,6.5vw,2.6rem);}
-  .hero-desc{font-size:.95rem;max-width:100%;}
-  .hero-ctas{gap:10px;margin-top:28px;}
-  .hero-ctas .btn{padding:12px 22px;font-size:.9rem;}
+  .hero-scrim{background:linear-gradient(to right,rgba(0,0,0,.88) 0%,rgba(0,0,0,.7) 60%,rgba(0,0,0,.35) 100%);}
+  .hero-inner{padding:110px 20px 90px;}
+  .hero h1{font-size:clamp(2rem,7.5vw,3rem);}
+  .hero-text-wrap,.hero-static{max-width:100%;}
+  .hero-text-wrap{min-height:200px;}
+  .hero-desc{font-size:.92rem;max-width:100%;}
+  .hero-ctas{margin-top:28px;gap:10px;}
+  .hero-nav{left:20px;bottom:24px;}
+  .hero-arrow{width:38px;height:38px;font-size:.78rem;}
 }
 @media(max-width:480px){
-  .hero-inner{padding:100px 16px 52px;}
-  .hero h1{font-size:1.7rem;}
-  .hero-ctas{flex-direction:column;width:100%;}
-  .hero-ctas .btn{width:100%;justify-content:center;}
+  .hero-inner{padding:100px 16px 80px;}
+  .hero h1{font-size:1.95rem;}
+  .hero-ctas{flex-direction:column;align-items:flex-start;}
+  .hero-btn-primary,.hero-btn-secondary{width:100%;justify-content:center;}
 }
 
 /* ── STATS BAND ── */
@@ -307,6 +330,7 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
         @endforeach
     </div>
     @endif
+
     @if($heroBgType === 'video' && $site->hero_bg_video_url)
         @php
             $videoUrl  = $site->hero_bg_video_url;
@@ -324,19 +348,25 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
         @else
         <video class="hero-vid-direct" autoplay muted loop playsinline preload="auto" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:100%;min-height:100%;width:auto;height:auto;object-fit:cover;z-index:0;pointer-events:none;">
             <source src="{{ $videoUrl }}" type="video/mp4">
-            <source src="{{ $videoUrl }}" type="video/webm">
         </video>
         @endif
     @endif
+
     <div class="hero-overlay"></div>
     <div class="hero-scrim"></div>
     <div class="hero-noise"></div>
 
+    {{-- Prev/Next arrows --}}
+    @if($hasSlideshow && count($heroBgImages) > 1)
+    <button class="hero-arrow hero-arrow-prev" id="heroPrev" aria-label="Previous slide"><i class="fas fa-chevron-left"></i></button>
+    <button class="hero-arrow hero-arrow-next" id="heroNext" aria-label="Next slide"><i class="fas fa-chevron-right"></i></button>
+    @endif
+
     <div class="hero-inner">
-        {{-- Eyebrow badge --}}
-        <div class="hero-eyebrow">
-            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{{ $eyebrowDot }};margin-right:4px;animation:blink 1.6s ease-in-out infinite;"></span>
-            {{ $site->hero_eyebrow ?? 'Welcome to ' . $site->site_name }}
+        {{-- Pill badge --}}
+        <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            {{ $site->hero_eyebrow ?? $site->site_name ?? 'Welcome' }}
         </div>
 
         @if($hasSlideTexts)
@@ -354,32 +384,65 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
         @else
         <div class="hero-static">
             <h1>{!! $site->hero_title ?? 'Nurturing Young Minds for a <em>Bright Future</em>' !!}</h1>
-            <p class="hero-desc">{{ $site->hero_subtitle ?? 'A premier learning environment where every child thrives through play-based education, expert care, and endless possibilities.' }}</p>
+            <p class="hero-desc">{{ $site->hero_subtitle ?? 'A premier learning environment where every student is known, loved and inspired.' }}</p>
         </div>
         @endif
 
-        @if($showCtasBool ?? true)
+        {{-- 3-button CTA row --}}
         <div class="hero-ctas">
-            <a href="{{ wu('apply') }}" class="btn btn-primary"><i class="fas fa-graduation-cap"></i> {{ $site->hero_cta_primary_text ?? 'Apply Now' }}</a>
-            <a href="{{ wu('about') }}" class="btn btn-outline"><i class="fas fa-arrow-right"></i> {{ $site->hero_cta_secondary_text ?? 'Learn More' }}</a>
+            <a href="{{ wu('apply') }}" class="hero-btn-primary">
+                {{ $site->hero_cta_primary_text ?? 'Apply Now' }} <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="{{ wu('admissions') }}" class="hero-btn-secondary">
+                {{ $site->hero_cta_secondary_text ?? 'Explore Admissions' }}
+            </a>
+            @if(!empty($site->contact_phone))
+            <a href="tel:{{ $site->contact_phone }}" class="hero-btn-secondary">
+                <i class="fas fa-phone-alt" style="color:var(--gold)"></i> {{ $site->contact_phone }}
+            </a>
+            @endif
         </div>
-        @endif
     </div>
+
+    {{-- Slide dots bottom-left --}}
+    @if($hasSlideshow && count($heroBgImages) > 1)
+    <div class="hero-nav" id="heroDots">
+        @foreach($heroBgImages as $i => $img)
+        <div class="hero-dot{{ $i === 0 ? ' active' : '' }}" data-index="{{ $i }}"></div>
+        @endforeach
+    </div>
+    @endif
+</section>
 </section>
 @if($hasSlideshow && count($heroBgImages) > 1)
 <script>
 (function(){
-    var slides = document.querySelectorAll('#heroSlides .hero-slide');
+    var slides    = document.querySelectorAll('#heroSlides .hero-slide');
+    var textSls   = document.querySelectorAll('#heroTextSlides .hero-slide-text');
+    var dots      = document.querySelectorAll('#heroDots .hero-dot');
+    var prev      = document.getElementById('heroPrev');
+    var next      = document.getElementById('heroNext');
     if (!slides.length) return;
-    var textSlides = document.querySelectorAll('#heroTextSlides .hero-slide-text');
-    var cur = 0, total = slides.length;
-    setInterval(function(){
+    var cur = 0, total = slides.length, timer;
+
+    function goTo(n) {
         slides[cur].classList.remove('active');
-        if (textSlides.length) textSlides[cur % textSlides.length].classList.remove('active');
-        cur = (cur + 1) % total;
+        if (textSls.length) textSls[cur % textSls.length].classList.remove('active');
+        if (dots.length)    dots[cur].classList.remove('active');
+        cur = (n + total) % total;
         slides[cur].classList.add('active');
-        if (textSlides.length) textSlides[cur % textSlides.length].classList.add('active');
-    }, 8000);
+        if (textSls.length) textSls[cur % textSls.length].classList.add('active');
+        if (dots.length)    dots[cur].classList.add('active');
+    }
+
+    function startTimer() { timer = setInterval(function(){ goTo(cur + 1); }, 8000); }
+    function resetTimer()  { clearInterval(timer); startTimer(); }
+
+    if (prev) prev.addEventListener('click', function(){ goTo(cur - 1); resetTimer(); });
+    if (next) next.addEventListener('click', function(){ goTo(cur + 1); resetTimer(); });
+    dots.forEach(function(d, i){ d.addEventListener('click', function(){ goTo(i); resetTimer(); }); });
+
+    startTimer();
 })();
 </script>
 @endif
