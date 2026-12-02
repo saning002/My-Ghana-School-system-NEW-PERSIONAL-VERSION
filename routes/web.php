@@ -539,14 +539,18 @@ Route::middleware(['tenant', 'role:admin'])->prefix('admin')->name('admin.')->gr
     Route::get('/calendar/feed',               [\App\Http\Controllers\Admin\SchoolEventController::class, 'feed'])->name('calendar.feed');
 
     // ── Daily Fees ─────────────────────────────────────────────────────────────
-    Route::get('/daily-fees',                  [\App\Http\Controllers\Admin\DailyFeesController::class, 'index'])->name('daily-fees.index');
-    Route::post('/daily-fees',                 [\App\Http\Controllers\Admin\DailyFeesController::class, 'store'])->name('daily-fees.store');
-    Route::post('/daily-fees/unmark',          [\App\Http\Controllers\Admin\DailyFeesController::class, 'unmark'])->name('daily-fees.unmark');
-    Route::post('/daily-fees/exemption',       [\App\Http\Controllers\Admin\DailyFeesController::class, 'setExemption'])->name('daily-fees.exemption');
-    Route::post('/daily-fees/exemption/remove',[\App\Http\Controllers\Admin\DailyFeesController::class, 'removeExemption'])->name('daily-fees.exemption.remove');
-    Route::get('/daily-fees/report',           [\App\Http\Controllers\Admin\DailyFeesController::class, 'dailyReport'])->name('daily-fees.report');
-    Route::get('/daily-fees/monthly',          [\App\Http\Controllers\Admin\DailyFeesController::class, 'monthlyReport'])->name('daily-fees.monthly');
-    Route::get('/daily-fees/pdf',              [\App\Http\Controllers\Admin\DailyFeesController::class, 'dailyReportPdf'])->name('daily-fees.pdf');
+    Route::get('/daily-fees',                        [\App\Http\Controllers\Admin\DailyFeesController::class, 'index'])->name('daily-fees.index');
+    Route::post('/daily-fees',                       [\App\Http\Controllers\Admin\DailyFeesController::class, 'store'])->name('daily-fees.store');
+    Route::post('/daily-fees/unmark',                [\App\Http\Controllers\Admin\DailyFeesController::class, 'unmark'])->name('daily-fees.unmark');
+    Route::post('/daily-fees/exemption',             [\App\Http\Controllers\Admin\DailyFeesController::class, 'setExemption'])->name('daily-fees.exemption');
+    Route::post('/daily-fees/exemption/remove',      [\App\Http\Controllers\Admin\DailyFeesController::class, 'removeExemption'])->name('daily-fees.exemption.remove');
+    Route::get('/daily-fees/report',                 [\App\Http\Controllers\Admin\DailyFeesController::class, 'dailyReport'])->name('daily-fees.report');
+    Route::get('/daily-fees/monthly',                [\App\Http\Controllers\Admin\DailyFeesController::class, 'monthlyReport'])->name('daily-fees.monthly');
+    Route::get('/daily-fees/pdf',                    [\App\Http\Controllers\Admin\DailyFeesController::class, 'dailyReportPdf'])->name('daily-fees.pdf');
+    // Advance payments
+    Route::get('/daily-fees/advance',                [\App\Http\Controllers\Admin\DailyFeesController::class, 'advanceIndex'])->name('daily-fees.advance');
+    Route::post('/daily-fees/advance',               [\App\Http\Controllers\Admin\DailyFeesController::class, 'storeAdvance'])->name('daily-fees.advance.store');
+    Route::delete('/daily-fees/advance/{advance}',   [\App\Http\Controllers\Admin\DailyFeesController::class, 'deleteAdvance'])->name('daily-fees.advance.delete');
 
     // Academic Sessions (required for attendance period selection)
     Route::get('/academic-sessions',                      [\App\Http\Controllers\Admin\AcademicSessionController::class, 'index'])->name('academic-sessions.index');
@@ -2487,6 +2491,49 @@ Route::middleware(['web','tenant'])->get('/debug/overlay-save', function () {
                 ? 'SUCCESS — columns exist and writes work. The form save issue is elsewhere.'
                 : 'VALUES DID NOT CHANGE — something is overwriting or caching old values.'),
     ], 200, [], JSON_PRETTY_PRINT);
+});
+
+// ── Create daily_fee_advance_payments table in all tenant DBs ────────────
+// Hit: /setup/add-advance-payments-table
+Route::middleware(['web','tenant'])->get('/setup/add-advance-payments-table', function () {
+    $conn = \Illuminate\Support\Facades\DB::connection('tenant');
+
+    // Check if already exists
+    $exists = collect($conn->select(
+        "SELECT table_name FROM information_schema.tables WHERE table_name='daily_fee_advance_payments'"
+    ))->isNotEmpty();
+
+    if ($exists) {
+        \Illuminate\Support\Facades\Cache::flush();
+        return response()->json(['status' => 'already_exists', 'message' => 'Table already exists — nothing to do.'], 200, [], JSON_PRETTY_PRINT);
+    }
+
+    try {
+        $conn->statement("
+            CREATE TABLE daily_fee_advance_payments (
+                id              BIGSERIAL PRIMARY KEY,
+                student_id      BIGINT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+                payment_date    DATE NOT NULL,
+                days_paid       INTEGER NOT NULL,
+                amount_per_day  NUMERIC(10,2) NOT NULL,
+                total_amount    NUMERIC(10,2) NOT NULL,
+                payment_method  VARCHAR(40) NOT NULL DEFAULT 'cash',
+                receipt_number  VARCHAR(80),
+                notes           TEXT,
+                recorded_by     BIGINT,
+                created_at      TIMESTAMP,
+                updated_at      TIMESTAMP
+            )
+        ");
+        \Illuminate\Support\Facades\Cache::flush();
+        return response()->json([
+            'status'  => 'created',
+            'message' => 'daily_fee_advance_payments table created successfully.',
+            'next'    => 'Go to Admin → Daily Fees → Advance Payments to record advance payments.',
+        ], 200, [], JSON_PRETTY_PRINT);
+    } catch (\Throwable $e) {
+        return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500, [], JSON_PRETTY_PRINT);
+    }
 });
 
 // ── Fix double-encoded JSON in site_settings for all tenants ─────────────

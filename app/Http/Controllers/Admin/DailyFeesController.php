@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\DailyFeeRecord;
+use App\Models\DailyFeeAdvancePayment;
 use App\Models\Student;
 use App\Models\StudentFeeExemption;
 use App\Models\Setting;
@@ -58,8 +59,32 @@ class DailyFeesController extends Controller
             'total_collected' => $paid->sum('amount'),
         ];
 
+        // Pre-load advance credit balances for all students
+        $advanceRemaining = collect();
+        try {
+            $studentIds = $students->pluck('id')->all();
+            // For each student: total advance days bought minus days already used
+            if (!empty($studentIds)) {
+                $totalBought = DailyFeeAdvancePayment::whereIn('student_id', $studentIds)
+                    ->groupBy('student_id')
+                    ->selectRaw('student_id, SUM(days_paid) as total_days')
+                    ->pluck('total_days', 'student_id');
+
+                foreach ($totalBought as $sid => $bought) {
+                    $firstAdv = DailyFeeAdvancePayment::where('student_id', $sid)
+                        ->orderBy('payment_date')->value('payment_date');
+                    $used = $firstAdv
+                        ? DailyFeeRecord::where('student_id', $sid)->where('date', '>=', $firstAdv)->count()
+                        : 0;
+                    $rem = max(0, (int)$bought - $used);
+                    if ($rem > 0) $advanceRemaining[$sid] = $rem;
+                }
+            }
+        } catch (\Throwable $e) {}
+
         return view('admin.daily-fees.index', compact(
-            'students', 'paid', 'today', 'globalRate', 'studentRates', 'programs', 'summary', 'programFees'
+            'students', 'paid', 'today', 'globalRate', 'studentRates', 'programs', 'summary', 'programFees',
+            'advanceRemaining'
         ));
         } catch (\Throwable $e) {
             if (str_contains($e->getMessage(), 'daily_fee_records') || str_contains($e->getMessage(), 'student_fee_exemptions')) {
@@ -73,6 +98,7 @@ class DailyFeesController extends Controller
                     'programs'      => Program::orderBy('sequence')->get(),
                     'summary'       => ['expected'=>0,'paid'=>0,'exempted'=>0,'unpaid'=>0,'total_collected'=>0],
                     'migrationNeeded' => true,
+                    'advanceRemaining' => collect(),
                 ]);
             }
             throw $e;
@@ -233,6 +259,90 @@ class DailyFeesController extends Controller
         ))->setPaper('a4');
 
         return $pdf->download('daily_fees_' . $date . '.pdf');
+    }
+
+    // ── Advance Payments ─────────────────────────────────────────────────────
+
+    public function advanceIndex(Request $request)
+    {
+        $programs   = Program::orderBy('sequence')->get();
+        $globalRate = (float) Setting::get('daily_fee_rate', 5);
+        $programFees = \App\Models\ProgramFee::all()->keyBy('program_id');
+
+        $query = Student::with(['user', 'program'])->forExams();
+        if ($request->filled('program_id')) {
+            $query->where('program_id', $request->program_id);
+        }
+        $students = $query->orderBy('student_id')->get();
+
+        // Build advance summary per student
+        $advances = DailyFeeAdvancePayment::with(['student.user', 'recorder'])
+            ->orderByDesc('payment_date')
+            ->orderByDesc('created_at')
+            ->get();
+
+        // Remaining days per student
+        $advanceRemaining = collect();
+        $studentIds = $students->pluck('id')->all();
+        if (!empty($studentIds)) {
+            $totalBought = DailyFeeAdvancePayment::whereIn('student_id', $studentIds)
+                ->groupBy('student_id')
+                ->selectRaw('student_id, SUM(days_paid) as total_days')
+                ->pluck('total_days', 'student_id');
+
+            foreach ($totalBought as $sid => $bought) {
+                $firstAdv = DailyFeeAdvancePayment::where('student_id', $sid)
+                    ->orderBy('payment_date')->value('payment_date');
+                $used = $firstAdv
+                    ? DailyFeeRecord::where('student_id', $sid)->where('date', '>=', $firstAdv)->count()
+                    : 0;
+                $rem = max(0, (int)$bought - $used);
+                if ($rem >= 0) $advanceRemaining[$sid] = $rem;
+            }
+        }
+
+        return view('admin.daily-fees.advance', compact(
+            'students', 'programs', 'globalRate', 'programFees',
+            'advances', 'advanceRemaining'
+        ));
+    }
+
+    public function storeAdvance(Request $request)
+    {
+        $request->validate([
+            'student_id'     => 'required|exists:students,id',
+            'payment_date'   => 'required|date',
+            'days_paid'      => 'required|integer|min:1|max:365',
+            'amount_per_day' => 'required|numeric|min:0',
+            'payment_method' => 'required|in:cash,momo,bank_transfer,cheque',
+            'receipt_number' => 'nullable|string|max:80',
+            'notes'          => 'nullable|string|max:500',
+        ]);
+
+        $total = round((float)$request->days_paid * (float)$request->amount_per_day, 2);
+
+        DailyFeeAdvancePayment::create([
+            'student_id'     => $request->student_id,
+            'payment_date'   => $request->payment_date,
+            'days_paid'      => $request->days_paid,
+            'amount_per_day' => $request->amount_per_day,
+            'total_amount'   => $total,
+            'payment_method' => $request->payment_method,
+            'receipt_number' => $request->receipt_number,
+            'notes'          => $request->notes,
+            'recorded_by'    => auth()->id(),
+        ]);
+
+        $student = Student::with('user')->find($request->student_id);
+        return back()->with('success',
+            "Advance payment recorded for {$student->user->full_name}: {$request->days_paid} day(s) × GH₵{$request->amount_per_day} = GH₵{$total}."
+        );
+    }
+
+    public function deleteAdvance(Request $request, DailyFeeAdvancePayment $advance)
+    {
+        $advance->delete();
+        return back()->with('success', 'Advance payment record deleted.');
     }
 
     private function raisePdfMemory(): void
