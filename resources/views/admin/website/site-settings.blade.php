@@ -397,24 +397,25 @@
                             Leave all blank to use the single image above.
                         </p>
                         @php
-                            $heroImgsRaw = $s->attributes['hero_bg_images'] ?? null;
+                            $heroImgsRaw = $s->hero_bg_images ?? null;
                             $heroImgsSaved = [];
                             if ($heroImgsRaw) {
                                 $decoded = json_decode(is_string($heroImgsRaw) ? $heroImgsRaw : json_encode($heroImgsRaw), true);
                                 if (is_array($decoded)) $heroImgsSaved = array_values(array_filter($decoded));
                             }
-                            // Pad to 5 slots
                             while (count($heroImgsSaved) < 5) $heroImgsSaved[] = '';
                         @endphp
                         <div class="space-y-2" id="heroImgSlots">
                             @foreach($heroImgsSaved as $idx => $imgUrl)
                             <div class="flex items-center gap-2">
                                 <span class="text-[10px] font-bold text-gray-400 w-4">{{ $idx+1 }}</span>
-                                <input type="url" name="hero_bg_images[]"
+                                <input type="url"
                                        id="hero_bg_images_{{ $idx }}"
                                        value="{{ old('hero_bg_images.'.$idx, $imgUrl) }}"
                                        placeholder="https://example.com/image{{ $idx+1 }}.jpg"
-                                       class="ws-input flex-1">
+                                       class="ws-input flex-1"
+                                       oninput="document.getElementById('heroBgImgMaster{{ $idx }}').value=this.value"
+                                       onchange="document.getElementById('heroBgImgMaster{{ $idx }}').value=this.value">
                                 <button type="button" onclick="openGalleryPicker('hero_bg_images_{{ $idx }}')"
                                         class="flex-shrink-0 px-2.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 transition" title="Pick from Gallery">
                                     <i class="fas fa-images"></i>
@@ -1690,6 +1691,19 @@ $_ctImg    = old('contact_hero_image',      $s->contact_hero_image      ?? '');
 <input type="hidden" name="academics_hero_image"    id="acImgMaster"        value="{{ $_acImg }}">
 <input type="hidden" name="admissions_hero_image"   id="admImgMaster"       value="{{ $_admImg }}">
 <input type="hidden" name="contact_hero_image"      id="ctImgMaster"        value="{{ $_ctImg }}">
+{{-- Hero slideshow image masters (inside hero-bg-panel which uses Tailwind 'hidden') --}}
+@php
+    $heroImgsRaw2 = $s->hero_bg_images ?? null;
+    $heroImgsMaster = [];
+    if ($heroImgsRaw2) {
+        $dec2 = json_decode(is_string($heroImgsRaw2) ? $heroImgsRaw2 : json_encode($heroImgsRaw2), true);
+        if (is_array($dec2)) $heroImgsMaster = array_values(array_filter($dec2));
+    }
+    while (count($heroImgsMaster) < 5) $heroImgsMaster[] = '';
+@endphp
+@foreach($heroImgsMaster as $mi => $mv)
+<input type="hidden" name="hero_bg_images[]" id="heroBgImgMaster{{ $mi }}" value="{{ old('hero_bg_images.'.$mi, $mv) }}">
+@endforeach
 <script>
 // Sync visible URL inputs → master hidden inputs so collapsed panels still submit
 (function(){
@@ -1698,6 +1712,11 @@ $_ctImg    = old('contact_hero_image',      $s->contact_hero_image      ?? '');
         ['academics_hero_image_input',  'acImgMaster'],
         ['admissions_hero_image_input', 'admImgMaster'],
         ['contact_hero_image_input',    'ctImgMaster'],
+        ['hero_bg_images_0',            'heroBgImgMaster0'],
+        ['hero_bg_images_1',            'heroBgImgMaster1'],
+        ['hero_bg_images_2',            'heroBgImgMaster2'],
+        ['hero_bg_images_3',            'heroBgImgMaster3'],
+        ['hero_bg_images_4',            'heroBgImgMaster4'],
     ];
     pairs.forEach(function(p){
         var src = document.getElementById(p[0]);
