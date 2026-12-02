@@ -7,10 +7,10 @@
 <div class="max-w-4xl mx-auto space-y-6">
 
     {{-- Header Banner --}}
-    <div class="card border border-amber-200/60 bg-gradient-to-r from-amber-50 to-white p-6">
+    <div class="card p-6" style="background:linear-gradient(to right,var(--primary-pale),white);border:1px solid color-mix(in srgb,var(--brand) 20%,transparent)">
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Teacher Studio</p>
+                <p class="text-xs font-bold uppercase tracking-wider" style="color:var(--brand)">Teacher Studio</p>
                 <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Score Entry Form</h2>
                 <p class="text-xs text-slate-600 mt-0.5">Enter student Continuous Assessment (SBA Test 1, Group Work, Test 2, Project) and Final Examination marks.</p>
             </div>
@@ -22,8 +22,8 @@
 
     {{-- Step 1: Course / Assignment Selection --}}
     <div class="card border border-slate-200 bg-white p-6">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-3 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold">1</span>
+        <h3 class="text-xs font-bold uppercase tracking-wider mb-3 flex items-center gap-2" style="color:var(--primary-dark)">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center font-bold text-white" style="background:var(--brand)">1</span>
             Step 1 — Select Assigned Class / Program
         </h3>
         <form method="GET" action="{{ route('lecturer.exams.create') }}">
@@ -47,8 +47,8 @@
     {{-- Step 2: Select Student --}}
     @if($selectedAssignment || $selectedProgram)
     <div class="card border border-slate-200 bg-white p-6">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-3 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold">2</span>
+        <h3 class="text-xs font-bold uppercase tracking-wider mb-3 flex items-center gap-2" style="color:var(--primary-dark)">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center font-bold text-white" style="background:var(--brand)">2</span>
             Step 2 — Select Student
         </h3>
 
@@ -106,13 +106,15 @@
                 <span class="text-xs font-bold text-slate-500 mr-2">Attempt:</span>
                 @foreach($attempts as $att)
                     <a href="{{ route('lecturer.exams.create', array_merge(request()->all(), ['attempt' => $att])) }}"
-                       class="px-4 py-1.5 rounded-full text-xs font-bold transition-all {{ $att == $currentAttempt ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                       class="px-4 py-1.5 rounded-full text-xs font-bold transition-all {{ $att == $currentAttempt ? 'text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}"
+                       @if($att == $currentAttempt) style="background:var(--brand)" @endif>
                         Attempt {{ $att }}
                     </a>
                 @endforeach
                 @php $newAtt = ($attempts->max() ?? 0) + 1; @endphp
                 <a href="{{ route('lecturer.exams.create', array_merge(request()->all(), ['attempt' => $newAtt])) }}"
-                   class="ml-auto px-3 py-1 rounded-full text-xs font-bold border border-dashed border-amber-400 text-amber-700 hover:bg-amber-50">
+                   class="ml-auto px-3 py-1 rounded-full text-xs font-bold border border-dashed text-white"
+                   style="border-color:var(--brand);color:var(--primary-dark);background:var(--primary-pale)">
                     + New Attempt ({{ $newAtt }})
                 </a>
             </div>
@@ -151,7 +153,8 @@
                 <div class="table-wrap overflow-x-auto">
                     <table class="w-full text-left text-sm whitespace-nowrap">
                         <thead>
-                            <tr class="bg-amber-50/80 text-xs font-bold uppercase tracking-wider text-amber-900 border-b border-slate-200">
+                            <tr class="text-xs font-bold uppercase tracking-wider border-b border-slate-200"
+                            style="background:var(--primary-pale);color:var(--primary-dark)">
                                 <th class="px-5 py-3">Course</th>
                                 @foreach($subCols as $col)
                                     <th class="px-3 py-3 text-center font-bold text-{{ $col['color'] }}-900" style="background: {{ $col['bg'] }}">

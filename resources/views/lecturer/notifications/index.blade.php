@@ -6,15 +6,15 @@
 @section('content')
 <div class="space-y-6">
     {{-- Header Banner --}}
-    <div class="card border border-amber-200/60 bg-gradient-to-r from-amber-50 to-white p-6">
+    <div class="card p-6" style="background:linear-gradient(to right,var(--primary-pale),white);border:1px solid color-mix(in srgb,var(--brand) 20%,transparent)">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Communication Center</p>
+                <p class="text-xs font-bold uppercase tracking-wider" style="color:var(--brand)">Communication Center</p>
                 <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Class Notifications</h2>
                 <p class="text-xs text-slate-600 mt-0.5">Broadcast announcements to students and read messages sent from administration.</p>
             </div>
-            <div class="inline-flex items-center gap-2 rounded-full border border-amber-300/60 bg-white px-3.5 py-1.5 text-xs font-bold text-amber-800 shadow-sm shrink-0">
-                <i class="fas fa-bell text-amber-500"></i> Notifications Studio
+            <div class="inline-flex items-center gap-2 rounded-full border bg-white px-3.5 py-1.5 text-xs font-bold shadow-sm shrink-0" style="border-color:color-mix(in srgb,var(--brand) 40%,transparent);color:var(--primary-dark)">
+                <i class="fas fa-bell" style="color:var(--brand)"></i> Notifications Studio
             </div>
         </div>
     </div>
@@ -24,7 +24,7 @@
         <div class="lg:col-span-2">
             <div class="card border border-slate-200 bg-white overflow-hidden sticky top-20 shadow-sm">
                 <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/80 flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">
+                    <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs" style="background:var(--primary-pale);color:var(--brand)">
                         <i class="fas fa-paper-plane"></i>
                     </div>
                     <h3 class="text-sm font-extrabold text-slate-900">Send Notification</h3>
