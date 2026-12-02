@@ -130,6 +130,8 @@ class StaffPortalUser extends Authenticatable
         // ── Daily Fees ────────────────────────────────────────────────────────
         'daily_fees'             => 'Daily Fees Overview',
         'daily_fees_manage'      => 'Record / Edit Daily Fee Entries',
+        'daily_fees_advance'     => 'View Advance Feeding Fee Payments',
+        'daily_fees_advance_manage' => 'Record / Delete Advance Feeding Fee Payments',
 
         // ── Promotions ────────────────────────────────────────────────────────
         'promotions'             => 'View Promotion History',
@@ -219,6 +221,7 @@ class StaffPortalUser extends Authenticatable
         'work_logs',
         'work_logs_comment',
         'daily_fees',
+        'daily_fees_advance',
         'promotions',
         'academic_sessions',
     ];

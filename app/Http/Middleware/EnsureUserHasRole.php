@@ -39,6 +39,9 @@ class EnsureUserHasRole
 
         // ── Fees & Payments ───────────────────────────────────────────────────
         'admin.fees'                        => 'fees',
+        'admin.daily-fees.advance'          => 'daily_fees_advance',
+        'admin.daily-fees.advance.store'    => 'daily_fees_advance_manage',
+        'admin.daily-fees.advance.delete'   => 'daily_fees_advance_manage',
         'admin.daily-fees'                  => 'daily_fees',
         'admin.fee-reminders'               => 'fee_reminders',
 
