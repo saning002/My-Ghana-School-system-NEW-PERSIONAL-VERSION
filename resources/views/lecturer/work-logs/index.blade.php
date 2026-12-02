@@ -228,7 +228,7 @@
 @push('styles')
 <style>
 .field-input { padding:10px 14px; border:1px solid #e2e8f0; border-radius:10px; font-size:13px; background:#f8fafc; outline:none; transition:all .15s; width:100%; }
-.field-input:focus { border-color:var(--brand); box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 15%,transparent); background:#fff; }
+.field-input:focus { border-color:#eab308; box-shadow:0 0 0 3px rgba(234,179,8,.12); background:#fff; }
 </style>
 @endpush
 @endsection

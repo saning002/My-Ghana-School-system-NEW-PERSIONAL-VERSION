@@ -81,7 +81,7 @@
     {{-- Desktop header --}}
     <div class="hidden lg:flex items-center justify-between px-8 py-6 border-b border-slate-100">
         <div class="flex items-center gap-4">
-            <div class="h-14 w-14 rounded-2xl flex items-center justify-center text-white shadow-lg" style="background:var(--brand)">
+            <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-500 flex items-center justify-center text-white shadow-lg">
                 <i class="fas fa-chalkboard-teacher text-lg"></i>
             </div>
             <div>
@@ -91,8 +91,8 @@
         </div>
         @php $activePeriod = \App\Models\AcademicSession::activePeriod(); @endphp
         @if($activePeriod)
-        <div class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold" style="background:var(--primary-pale);color:var(--primary-dark);border:1px solid color-mix(in srgb,var(--primary) 30%,transparent)">
-            <i class="fas fa-calendar-check" style="color:var(--brand)"></i>
+        <div class="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-200 px-4 py-2 text-sm font-bold text-amber-700">
+            <i class="fas fa-calendar-check text-amber-500"></i>
             {{ $activePeriod->full_label }}
         </div>
         @endif
@@ -134,8 +134,7 @@
     <div class="px-5 lg:px-8 pb-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
         @if(\App\Models\Setting::lecturerCan('attendance'))
         <a href="{{ route('lecturer.attendance.create') }}"
-           class="flex items-center justify-center gap-2 rounded-2xl p-4 text-white text-sm font-bold shadow-md transition-all active:scale-95"
-           style="background:var(--brand)">
+           class="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 hover:bg-emerald-600 p-4 text-white text-sm font-bold shadow-md transition-all active:scale-95">
             <i class="fas fa-clipboard-check"></i>
             <span class="hidden sm:inline">Take Attendance</span>
             <span class="sm:hidden">Attendance</span>
@@ -150,8 +149,7 @@
         @php $isClassTeacher = \App\Models\ClassTeacherAssignment::isClassTeacher(auth()->id() ?? 0); @endphp
         @if($isClassTeacher)
         <a href="{{ route('lecturer.class-register.index') }}"
-           class="flex items-center justify-center gap-2 rounded-2xl p-4 text-white text-sm font-bold shadow-md transition-all active:scale-95"
-           style="background:var(--brand-2)">
+           class="flex items-center justify-center gap-2 rounded-2xl bg-teal-500 hover:bg-teal-600 p-4 text-white text-sm font-bold shadow-md transition-all active:scale-95">
             <i class="fas fa-clipboard-list"></i>
             <span class="hidden sm:inline">Class Register</span>
             <span class="sm:hidden">Register</span>
@@ -165,8 +163,7 @@
         
         @if(\App\Models\Setting::lecturerCan('exams'))
         <a href="{{ route('lecturer.exams.create') }}"
-           class="flex items-center justify-center gap-2 rounded-2xl p-4 text-white text-sm font-bold shadow-md transition-all active:scale-95"
-           style="background:var(--primary-dark)">
+           class="flex items-center justify-center gap-2 rounded-2xl bg-amber-500 hover:bg-amber-600 p-4 text-white text-sm font-bold shadow-md transition-all active:scale-95">
             <i class="fas fa-pen-to-square"></i>
             <span class="hidden sm:inline">Enter Scores</span>
             <span class="sm:hidden">Scores</span>
@@ -243,12 +240,12 @@
 
     @php
     $palettes = [
-        ['var(--brand)','var(--primary-dark)', 'from-primary to-primary-dark',   'bg-primary-pale text-primary-dark'],
-        ['var(--brand-2)','#0e7490',           'from-cyan-600 to-teal-700',      'bg-cyan-50 text-cyan-800'],
-        ['#db2777','#c026d3',                  'from-pink-600 to-fuchsia-600',   'bg-pink-50 text-pink-800'],
-        ['var(--primary-dark)','#0891b2',      'from-blue-600 to-cyan-600',      'bg-blue-50 text-blue-800'],
-        ['#ea580c','var(--brand)',             'from-orange-600 to-amber-500',   'bg-orange-50 text-orange-800'],
-        ['var(--brand-2)','#0e7490',           'from-cyan-600 to-teal-700',      'bg-cyan-50 text-cyan-800'],
+        ['#d97706','#dc2626', 'from-amber-500 to-red-600',      'bg-amber-50 text-amber-800'],
+        ['#059669','#0891b2', 'from-emerald-600 to-cyan-600',   'bg-emerald-50 text-emerald-800'],
+        ['#db2777','#c026d3', 'from-pink-600 to-fuchsia-600',   'bg-pink-50 text-pink-800'],
+        ['#2563eb','#0891b2', 'from-blue-600 to-cyan-600',      'bg-blue-50 text-blue-800'],
+        ['#ea580c','#d97706', 'from-orange-600 to-amber-500',   'bg-orange-50 text-orange-800'],
+        ['#0891b2','#0e7490', 'from-cyan-600 to-teal-700',      'bg-cyan-50 text-cyan-800'],
     ];
     @endphp
 

@@ -16,15 +16,15 @@
     }
 }">
     {{-- Header Banner --}}
-    <div class="card p-6" style="background:linear-gradient(to right,var(--primary-pale),white);border:1px solid color-mix(in srgb,var(--brand) 20%,transparent)">
+    <div class="card border border-amber-200/60 bg-gradient-to-r from-amber-50 via-amber-50/40 to-white p-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <p class="text-xs font-bold uppercase tracking-wider" style="color:var(--brand)">Account Settings</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Account Settings</p>
                 <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Teacher Profile</h2>
                 <p class="text-xs text-slate-600 mt-0.5">Keep your contact information, credentials, and security password up to date.</p>
             </div>
-            <div class="inline-flex items-center gap-2 rounded-full border bg-white px-3.5 py-1.5 text-xs font-bold shadow-sm shrink-0" style="border-color:color-mix(in srgb,var(--brand) 40%,transparent);color:var(--primary-dark)">
-                <i class="fas fa-user-circle" style="color:var(--brand)"></i> Profile Management
+            <div class="inline-flex items-center gap-2 rounded-full border border-amber-300/60 bg-white px-3.5 py-1.5 text-xs font-bold text-amber-800 shadow-sm shrink-0">
+                <i class="fas fa-user-circle text-amber-500"></i> Profile Management
             </div>
         </div>
     </div>
@@ -39,18 +39,18 @@
                 <div class="card p-6 border border-slate-200 bg-white text-center space-y-4">
                     <div class="relative w-28 h-28 mx-auto">
                         <template x-if="photoPreview">
-                            <img :src="photoPreview" alt="Profile Preview" class="w-28 h-28 rounded-full object-cover shadow-md" style="border:4px solid var(--brand)">
+                            <img :src="photoPreview" alt="Profile Preview" class="w-28 h-28 rounded-full object-cover border-4 border-amber-400 shadow-md">
                         </template>
                         <template x-if="!photoPreview">
                             @if($lecturer->photo)
-                                <img src="{{ $lecturer->photo_url ?? $lecturer->photo }}" alt="Profile Photo" class="w-28 h-28 rounded-full object-cover shadow-md" style="border:4px solid var(--brand)">
+                                <img src="{{ $lecturer->photo_url ?? $lecturer->photo }}" alt="Profile Photo" class="w-28 h-28 rounded-full object-cover border-4 border-amber-400 shadow-md">
                             @else
-                                <div class="w-28 h-28 rounded-full flex items-center justify-center font-extrabold text-3xl shadow-inner" style="background:var(--primary-pale);color:var(--primary-dark);border:4px solid var(--brand)">
+                                <div class="w-28 h-28 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-extrabold text-3xl border-4 border-amber-300 shadow-inner">
                                     {{ strtoupper(substr($lecturer->full_name ?? 'T', 0, 1)) }}
                                 </div>
                             @endif
                         </template>
-                        <label for="photo" class="absolute bottom-0 right-0 w-8 h-8 rounded-full text-white flex items-center justify-center cursor-pointer shadow-lg transition-colors" style="background:var(--admin-nav)">
+                        <label for="photo" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-slate-900 hover:bg-amber-600 text-white flex items-center justify-center cursor-pointer shadow-lg transition-colors">
                             <i class="fas fa-camera text-xs"></i>
                             <input type="file" name="photo" id="photo" accept="image/*" @change="previewImage" class="hidden">
                         </label>

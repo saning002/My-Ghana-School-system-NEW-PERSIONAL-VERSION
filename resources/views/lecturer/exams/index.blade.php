@@ -6,10 +6,10 @@
 <div class="space-y-6">
 
     {{-- Header Banner --}}
-    <div class="card p-6" style="background:linear-gradient(to right,var(--primary-pale),white);border:1px solid color-mix(in srgb,var(--brand) 20%,transparent)">
+    <div class="card border border-amber-200/60 bg-gradient-to-r from-amber-50 via-amber-50/40 to-white p-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <p class="text-xs font-bold uppercase tracking-wider" style="color:var(--brand)">Exam Studio</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Exam Studio</p>
                 <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Course Score Entry</h2>
                 <p class="text-xs text-slate-600 mt-0.5">Enter scores, download report cards individually or in bulk.</p>
             </div>
@@ -20,8 +20,7 @@
                 </a>
                 @if(\App\Models\ClassTeacherAssignment::isClassTeacher(auth()->id() ?? 0))
                 <a href="{{ route('lecturer.class-performance.index') }}"
-                   class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-white text-xs font-bold shadow-md transition-all active:scale-95"
-                   style="background:var(--brand-2)">
+                   class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md transition-all active:scale-95">
                     <i class="fas fa-chart-bar"></i> Class Report
                 </a>
                 @endif
@@ -137,14 +136,12 @@
                     </div>
                     <div class="flex gap-2">
                         <a href="{{ route('lecturer.courses.scores', ['courseId'=>$assignment->course_id,'programId'=>$assignment->program_id]) }}"
-                           class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-white text-xs font-bold transition-all active:scale-95"
-                           style="background:var(--brand-2)">
+                           class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all active:scale-95">
                             <i class="fas fa-table-cells-large text-[10px]"></i> Batch Entry
                         </a>
                         <a href="{{ route('lecturer.exams.create') }}?assignment={{ $assignment->course_id }}|{{ $assignment->program_id }}"
-                           class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-white text-xs font-bold transition-all active:scale-95"
-                           style="background:var(--admin-nav)">
-                            <i class="fas fa-pen text-[10px]" style="color:var(--brand)"></i> Enter Scores
+                           class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all active:scale-95">
+                            <i class="fas fa-pen text-amber-400 text-[10px]"></i> Enter Scores
                         </a>
                     </div>
                 </div>

@@ -17,12 +17,12 @@
 
     {{-- ── Active Period Banner ──────────────────────────────────────────── --}}
     @if($activePeriod)
-    <div class="rounded-2xl px-5 py-3.5 flex items-center gap-3 shadow-md" style="background:linear-gradient(to right,var(--admin-nav),var(--brand-2))">
+    <div class="rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-3.5 flex items-center gap-3 shadow-md shadow-indigo-200">
         <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/20">
             <i class="fas fa-bolt text-white text-xs"></i>
         </span>
         <div>
-            <p class="text-[10px] font-bold uppercase tracking-widest text-white/60">Active Period</p>
+            <p class="text-[10px] font-bold uppercase tracking-widest text-indigo-200">Active Period</p>
             <p class="text-sm font-extrabold text-white">{{ $activePeriod->full_label }}</p>
         </div>
         <span class="ml-auto flex items-center gap-1.5 rounded-full bg-emerald-400 text-white text-[10px] font-extrabold px-2.5 py-1 uppercase">
@@ -110,8 +110,7 @@
             </div>
 
             <button type="submit"
-                class="inline-flex items-center justify-center gap-2 rounded-xl text-sm font-bold py-2.5 px-5 shadow transition-all active:scale-95 text-white"
-                style="background:linear-gradient(to right,var(--admin-nav),var(--brand-2))">
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-bold py-2.5 px-5 shadow transition-all active:scale-95">
                 <i class="fas fa-search text-xs"></i>
                 {{ $isEditMode ? 'Edit Record' : 'Load Roster' }}
             </button>
@@ -191,7 +190,7 @@
                             <td class="px-5 py-3.5 font-mono text-xs font-bold text-slate-600">{{ $student->student_id }}</td>
                             <td class="px-5 py-3.5">
                                 <div class="flex items-center gap-3">
-                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white text-xs font-bold" style="background:linear-gradient(135deg,var(--brand),var(--brand-2))">
+                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-400 to-indigo-500 text-white text-xs font-bold">
                                         {{ strtoupper(substr($student->user->full_name ?? '?', 0, 1)) }}
                                     </div>
                                     <span class="font-semibold text-slate-800">{{ $student->user->full_name }}</span>
@@ -274,8 +273,7 @@
                     @endif
                 </p>
                 <button type="submit"
-                    class="inline-flex items-center gap-2 rounded-xl text-white text-sm font-bold px-7 py-3 shadow-lg transition-all active:scale-95"
-                    style="background:linear-gradient(to right,var(--admin-nav),var(--brand-2))">
+                    class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-bold px-7 py-3 shadow-lg shadow-indigo-200 transition-all active:scale-95">
                     <i class="fas fa-floppy-disk"></i>
                     {{ $isEditMode ? 'Update Attendance' : 'Save Attendance' }}
                 </button>
