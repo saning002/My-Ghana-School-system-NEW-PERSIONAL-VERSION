@@ -110,63 +110,53 @@ if ($heroLayout === 'centered') {
 @endphp
 
 /* ── HERO ── */
-.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;{{ $heroBg }}}
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;{{ $heroBg }}}
 .hero-video,.hero-vid-direct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:100%;min-height:100%;width:auto;height:auto;object-fit:cover;z-index:0;}
 iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh;border:0;}
-/* Layer 1 — brand colour tint (configured by slider) */
-.hero-overlay{position:absolute;inset:0;background:rgba({{ $secR }},{{ $secG }},{{ $secB }},{{ $overlayOp }});z-index:1;pointer-events:none;transition:opacity .8s ease;}
-/* Layer 2 — directional scrim: dark at bottom-left (where text lives), clear at top-right */
+/* Layer 1 — brand colour tint */
+.hero-overlay{position:absolute;inset:0;background:rgba({{ $secR }},{{ $secG }},{{ $secB }},{{ $overlayOp }});z-index:1;pointer-events:none;}
+/* Layer 2 — bottom-to-top scrim so text area is always dark */
 .hero-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:linear-gradient(
-    135deg,
-    rgba(0,0,0,.72) 0%,
-    rgba(0,0,0,.55) 30%,
-    rgba(0,0,0,.18) 65%,
-    rgba(0,0,0,0)   100%
-  );}
-/* Layer 3 — text shadow on all hero text so individual letters are always crisp */
-.hero-inner{position:relative;z-index:10;}
-.hero h1,.hero .hero-desc,.hero .hero-eyebrow{text-shadow:0 2px 12px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.7);}
-.hero .btn{filter:drop-shadow(0 2px 8px rgba(0,0,0,.45));}
-/* ── Multi-image slideshow ── */
+  background:linear-gradient(to top,rgba(0,0,0,.78) 0%,rgba(0,0,0,.52) 40%,rgba(0,0,0,.18) 70%,rgba(0,0,0,0) 100%);}
+/* Multi-image slideshow */
 .hero-slides{position:absolute;inset:0;z-index:0;}
 .hero-slide{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0;transition:opacity 1.6s ease-in-out;}
 .hero-slide.active{opacity:1;}
-/* ── Per-slide text crossfade ── */
-.hero-slide-text{position:absolute;width:100%;opacity:0;transition:opacity 1.4s ease-in-out;pointer-events:none;}
-.hero-slide-text.active{opacity:1;pointer-events:auto;}
 .hero-noise{position:absolute;inset:0;opacity:.03;z-index:2;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
-.hero-glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:2;}
-.hero-glow-1{width:560px;height:560px;background:rgba(233,164,34,.12);top:-100px;right:-60px;}
-.hero-glow-2{width:400px;height:400px;background:rgba(30,77,183,.16);bottom:-80px;left:-60px;}
-.hero-inner{position:relative;z-index:10;margin:0 auto;padding:60px 28px 60px;display:grid;grid-template-columns:{{ $gridCols }};gap:72px;align-items:center;{{ $innerCss }}}
-.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:{{ $eyebrowBg }};color:{{ $eyebrowTxt }};padding:6px 16px;border-radius:100px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:22px;}
-.hero h1{font-size:clamp(2.2rem,4.5vw,4rem);font-weight:900;color:var(--hero-text);line-height:1.08;margin-bottom:22px;letter-spacing:-.03em;}
+/* Hero content wrapper — centred column, never overlaps buttons */
+.hero-inner{position:relative;z-index:10;width:100%;max-width:900px;margin:0 auto;padding:140px 32px 80px;display:flex;flex-direction:column;align-items:center;text-align:center;{{ $innerCss }}}
+/* Eyebrow */
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:{{ $eyebrowBg }};color:{{ $eyebrowTxt }};padding:6px 18px;border-radius:100px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:24px;text-shadow:none;}
+/* Per-slide text container: fixed min-height so buttons never jump */
+.hero-text-wrap{width:100%;min-height:200px;position:relative;display:flex;align-items:center;justify-content:center;}
+.hero-slide-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 1.4s ease-in-out;pointer-events:none;}
+.hero-slide-text.active{opacity:1;pointer-events:auto;}
+/* Headings and desc */
+.hero h1{font-size:clamp(2.2rem,4.5vw,4rem);font-weight:900;color:var(--hero-text);line-height:1.1;margin-bottom:18px;letter-spacing:-.03em;text-shadow:0 2px 16px rgba(0,0,0,.6),0 1px 4px rgba(0,0,0,.8);}
 .hero h1 em{font-style:normal;color:var(--gold);}
-.hero-desc{font-size:1.05rem;color:var(--hero-text-muted);line-height:1.82;margin-bottom:36px;max-width:460px;{{ $descExtra }}}
-.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:40px;{{ $ctasCss }}}
-.hero-stats{display:flex;gap:36px;flex-wrap:wrap;padding-top:32px;border-top:1px solid var(--hero-border);{{ $statsCss }}}
-.hero-stat strong{display:block;font-size:2.4rem;font-weight:900;color:var(--gold);line-height:1;}
-.hero-stat span{font-size:.72rem;color:var(--hero-text-faint);margin-top:4px;display:block;text-transform:uppercase;letter-spacing:.08em;}
-.hero-panel{flex-direction:column;gap:14px;{{ $panelShow }}}
-.hero-card{background:var(--hero-text-faint);border:1px solid var(--hero-border);border-radius:20px;padding:22px;backdrop-filter:blur(12px);}
-.hero-card-label{font-size:.72rem;font-weight:700;color:var(--hero-text-faint);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;}
-.hero-card-value{font-size:1.05rem;font-weight:700;color:var(--hero-text);}
-.hero-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-.hero-mini{background:var(--hero-text-faint);border:1px solid var(--hero-border);border-radius:16px;padding:18px;text-align:center;backdrop-filter:blur(12px);}
-.hero-mini-val{font-size:1.6rem;font-weight:900;color:var(--gold);line-height:1;}
-.hero-mini-label{font-size:.72rem;color:var(--hero-text-faint);margin-top:6px;text-transform:uppercase;letter-spacing:.06em;}
-/* ── Mobile hero ── */
+.hero-desc{font-size:1.05rem;color:var(--hero-text-muted);line-height:1.8;margin:0 auto;max-width:600px;text-shadow:0 1px 8px rgba(0,0,0,.55);}
+/* Static text (no slideshow) */
+.hero-static{width:100%;display:flex;flex-direction:column;align-items:center;}
+/* CTAs — always below text, never covered */
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:36px;position:relative;z-index:11;}
+.hero-ctas .btn{filter:drop-shadow(0 2px 10px rgba(0,0,0,.5));}
+/* Side panel — hidden when centred layout */
+.hero-panel{display:none;}
+/* Mobile */
 @media(max-width:768px){
-  .hero{min-height:100svh;align-items:flex-end;padding-bottom:0;}
-  .hero-inner{grid-template-columns:1fr!important;gap:28px!important;padding:100px 20px 48px!important;text-align:center!important;}
-  .hero h1{font-size:clamp(1.9rem,7vw,2.8rem);}
-  .hero-desc{margin-left:auto;margin-right:auto;max-width:100%!important;font-size:.97rem;}
-  .hero-ctas{justify-content:center!important;}
-  .hero-panel{display:none!important;}
-  .hero-glow-1,.hero-glow-2{display:none;}
-  .hero-slide-text{position:static!important;}
+  .hero{min-height:100svh;}
+  .hero-inner{padding:110px 20px 60px;max-width:100%;}
+  .hero-text-wrap{min-height:160px;}
+  .hero h1{font-size:clamp(1.8rem,6.5vw,2.6rem);}
+  .hero-desc{font-size:.95rem;max-width:100%;}
+  .hero-ctas{gap:10px;margin-top:28px;}
+  .hero-ctas .btn{padding:12px 22px;font-size:.9rem;}
 }
+@media(max-width:480px){
+  .hero-inner{padding:100px 16px 52px;}
+  .hero h1{font-size:1.7rem;}
+  .hero-ctas{flex-direction:column;width:100%;}
+  .hero-ctas .btn{width:100%;justify-content:center;}
 
 /* ── STATS BAND ── */
 .stats-band{padding:0;background:#fff;}
@@ -341,54 +331,39 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
     <div class="hero-overlay"></div>
     <div class="hero-scrim"></div>
     <div class="hero-noise"></div>
-    <div class="hero-glow hero-glow-1"></div>
-    <div class="hero-glow hero-glow-2"></div>
 
     <div class="hero-inner">
-        <div>
-            <div class="hero-eyebrow">
-                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{{ $eyebrowDot }};margin-right:4px;animation:blink 1.6s ease-in-out infinite;"></span>
-                {{ $site->hero_eyebrow ?? 'Welcome to ' . $site->site_name }}
-            </div>
+        {{-- Eyebrow badge --}}
+        <div class="hero-eyebrow">
+            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{{ $eyebrowDot }};margin-right:4px;animation:blink 1.6s ease-in-out infinite;"></span>
+            {{ $site->hero_eyebrow ?? 'Welcome to ' . $site->site_name }}
+        </div>
 
-            @if($hasSlideTexts)
-            {{-- Per-slide titles — stacked, crossfaded by JS --}}
-            <div id="heroTextSlides" style="position:relative;min-height:1em;">
-                @foreach($slideTexts as $si => $st)
-                @if(!empty($st['title']))
-                <div class="hero-slide-text{{ $si === 0 ? ' active' : '' }}" data-slide="{{ $si }}">
-                    <h1>{!! $st['title'] !!}</h1>
-                    @if(!empty($st['subtitle']))<p class="hero-desc">{{ $st['subtitle'] }}</p>@endif
-                </div>
-                @endif
-                @endforeach
+        @if($hasSlideTexts)
+        {{-- Fixed-height container so buttons never jump --}}
+        <div class="hero-text-wrap" id="heroTextSlides">
+            @foreach($slideTexts as $si => $st)
+            @if(!empty($st['title']))
+            <div class="hero-slide-text{{ $si === 0 ? ' active' : '' }}" data-slide="{{ $si }}">
+                <h1>{!! $st['title'] !!}</h1>
+                @if(!empty($st['subtitle']))<p class="hero-desc">{{ $st['subtitle'] }}</p>@endif
             </div>
-            @else
+            @endif
+            @endforeach
+        </div>
+        @else
+        <div class="hero-static">
             <h1>{!! $site->hero_title ?? 'Nurturing Young Minds for a <em>Bright Future</em>' !!}</h1>
             <p class="hero-desc">{{ $site->hero_subtitle ?? 'A premier learning environment where every child thrives through play-based education, expert care, and endless possibilities.' }}</p>
-            @endif
-
-            @if($showCtasBool ?? true)
-            <div class="hero-ctas">
-                <a href="{{ wu('apply') }}" class="btn btn-primary"><i class="fas fa-graduation-cap"></i> {{ $site->hero_cta_primary_text ?? 'Apply Now' }}</a>
-                <a href="{{ wu('about') }}" class="btn btn-outline"><i class="fas fa-arrow-right"></i> {{ $site->hero_cta_secondary_text ?? 'Learn More' }}</a>
-            </div>
-            @endif
-            {{-- Stats removed from hero — shown in the stats band below instead --}}
         </div>
+        @endif
 
-        <div class="hero-panel">
-            <div class="hero-card">
-                <div class="hero-card-label">{{ $site->hero_panel_title ?? 'Why Choose Us' }}</div>
-                <div class="hero-card-value" style="font-size:1.15rem;line-height:1.4;">{{ $site->hero_panel_subtitle ?? 'Excellence in education, holistic development, and a community that cares.' }}</div>
-            </div>
-            <div class="hero-grid-2">
-                @php $heroMinis = $site->hero_minis ?? [['val'=>'98%','label'=>'Satisfaction'],['val'=>'5:1','label'=>'Teacher Ratio'],['val'=>'24/7','label'=>'Support'],['val'=>'Safe','label'=>'Environment']]; @endphp
-                @foreach($heroMinis as $mini)
-                <div class="hero-mini"><div class="hero-mini-val">{{ $mini['val'] }}</div><div class="hero-mini-label">{{ $mini['label'] }}</div></div>
-                @endforeach
-            </div>
+        @if($showCtasBool ?? true)
+        <div class="hero-ctas">
+            <a href="{{ wu('apply') }}" class="btn btn-primary"><i class="fas fa-graduation-cap"></i> {{ $site->hero_cta_primary_text ?? 'Apply Now' }}</a>
+            <a href="{{ wu('about') }}" class="btn btn-outline"><i class="fas fa-arrow-right"></i> {{ $site->hero_cta_secondary_text ?? 'Learn More' }}</a>
         </div>
+        @endif
     </div>
 </section>
 @if($hasSlideshow && count($heroBgImages) > 1)
