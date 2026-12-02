@@ -56,14 +56,14 @@
         ['Paid Today', 'val'=>$summary['paid'],                                  'bg'=>'from-emerald-500 to-teal-600',  'icon'=>'fa-check-circle'],
         ['Exempted',   'val'=>$summary['exempted'],                              'bg'=>'from-amber-500 to-orange-500',  'icon'=>'fa-graduation-cap'],
         ['Unpaid',     'val'=>$summary['unpaid'],                                'bg'=>'from-rose-500 to-red-600',      'icon'=>'fa-exclamation-circle'],
-        ['Collected',  'val'=>'GH&#8373; '.number_format($summary['total_collected'],2),'bg'=>'from-blue-500 to-cyan-600',   'icon'=>'fa-coins'],
+        ['Collected',  'val'=>"GH\u{20B5} ".number_format($summary['total_collected'],2),'bg'=>'from-blue-500 to-cyan-600',   'icon'=>'fa-coins'],
     ] as $k)
     <div class="rounded-2xl bg-gradient-to-br {{ $k['bg'] }} p-4 text-white shadow-sm">
         <div class="flex items-center justify-between mb-2">
             <p class="text-[10px] font-bold uppercase tracking-wider text-white/70">{{ $k[0] }}</p>
             <i class="fas {{ $k['icon'] }} text-white/50 text-sm"></i>
         </div>
-        <p class="text-2xl font-extrabold">{{ $k['val'] }}</p>
+        <p class="text-2xl font-extrabold">{!! $k['val'] !!}</p>
     </div>
     @endforeach
 </div>
@@ -106,7 +106,7 @@
                     </div>
                     <span class="rounded-full text-[10px] font-extrabold px-2.5 py-0.5
                         {{ $ex->isFull() ? 'bg-[var(--primary-pale)] text-[var(--primary-text)]' : 'bg-blue-100 text-blue-800' }}">
-                        {{ $ex->isFull() ? 'Full Exempt' : 'GH&#8373;'.number_format($ex->daily_override,2).'/day' }}
+                        {!! $ex->isFull() ? 'Full Exempt' : 'GH&#8373;'.number_format($ex->daily_override,2).'/day' !!}
                     </span>
                     <span class="text-[10px] text-slate-500">
                         {{ ucfirst($ex->exemption_type) }}
