@@ -344,28 +344,40 @@
     .flash-close   { margin-left: auto; background: none; border: none; font-size: .95rem; opacity: .5; cursor: pointer; color: inherit; }
     @keyframes slideIn { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
-    /* "?"? Footer "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"? */
-    .footer { background: #050d1e; color: rgba(255,255,255,.6); padding: 80px 0 0; }
-    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr; gap: 48px; padding-bottom: 56px; border-bottom: 1px solid rgba(255,255,255,.07); }
-    .footer-logo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
-    .footer-brand-name { font-size: 1.15rem; font-weight: 800; color: var(--white); }
-    .footer-desc { font-size: .88rem; line-height: 1.85; margin-bottom: 22px; color: rgba(255,255,255,.48); }
-    .footer-socials { display: flex; gap: 8px; }
-    .footer-social { width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,.07); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.6); font-size: .85rem; transition: var(--trans); }
+    /* ── Footer ── */
+    .footer { background: #060d1f; color: rgba(255,255,255,.58); padding: 52px 0 0; }
+    /* Top accent line */
+    .footer::before { content:''; display:block; height:3px; background:linear-gradient(90deg,var(--gold),var(--navy-mid),var(--gold)); margin-bottom:0; }
+    .footer-inner { padding: 44px 0 32px; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr; gap: 36px; padding-bottom: 32px; border-bottom: 1px solid rgba(255,255,255,.07); }
+    /* Brand column */
+    .footer-logo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .footer-brand-name { font-size: 1rem; font-weight: 800; color: #fff; letter-spacing:-.01em; }
+    .footer-desc { font-size: .82rem; line-height: 1.72; margin-bottom: 16px; color: rgba(255,255,255,.42); max-width: 260px; }
+    .footer-socials { display: flex; gap: 6px; }
+    .footer-social { width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,.07); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.55); font-size: .8rem; transition: var(--trans); }
     .footer-social:hover { background: var(--gold); color: var(--navy); transform: translateY(-2px); }
-    .footer-col h5 { font-size: .8rem; font-weight: 700; color: var(--white); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 18px; }
-    .footer-col ul li { margin-bottom: 10px; }
-    .footer-col ul li a { font-size: .88rem; color: rgba(255,255,255,.5); transition: var(--trans); display: flex; align-items: center; gap: 7px; }
-    .footer-col ul li a:hover { color: var(--gold); padding-left: 3px; }
-    .footer-col ul li a i { font-size: .7rem; opacity: .6; }
-    .footer-contact-item { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
-    .footer-contact-item i { color: var(--gold); width: 16px; margin-top: 3px; flex-shrink: 0; font-size: .85rem; }
-    .footer-contact-item span { font-size: .88rem; color: rgba(255,255,255,.5); line-height: 1.6; }
-    .footer-bottom { padding: 20px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .footer-bottom p { font-size: .8rem; color: rgba(255,255,255,.28); }
-    .footer-bottom-links { display: flex; gap: 20px; }
-    .footer-bottom-links a { font-size: .8rem; color: rgba(255,255,255,.3); transition: var(--trans); }
+    /* Nav/links columns */
+    .footer-col h5 { font-size: .72rem; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .footer-col ul li { margin-bottom: 7px; }
+    .footer-col ul li a { font-size: .82rem; color: rgba(255,255,255,.46); transition: var(--trans); display: flex; align-items: center; gap: 6px; }
+    .footer-col ul li a:hover { color: var(--gold); padding-left: 2px; }
+    .footer-col ul li a i { font-size: .6rem; opacity: .5; }
+    /* Contact column */
+    .footer-contact-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+    .footer-contact-item i { color: var(--gold); width: 14px; margin-top: 3px; flex-shrink: 0; font-size: .78rem; }
+    .footer-contact-item span { font-size: .82rem; color: rgba(255,255,255,.46); line-height: 1.55; }
+    .footer-contact-item a { color: rgba(255,255,255,.46); transition: color .2s; }
+    .footer-contact-item a:hover { color: var(--gold); }
+    /* Bottom bar */
+    .footer-bottom { padding: 14px 0 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .footer-bottom p { font-size: .75rem; color: rgba(255,255,255,.25); }
+    .footer-bottom-links { display: flex; gap: 16px; }
+    .footer-bottom-links a { font-size: .75rem; color: rgba(255,255,255,.28); transition: var(--trans); }
     .footer-bottom-links a:hover { color: var(--gold); }
+    /* Powered by */
+    .footer-powered { text-align:center; padding: 10px 0 16px; }
+    .footer-powered p { font-size:.72rem; color:rgba(255,255,255,.22); letter-spacing:.02em; }
 
     /* "?"? Scroll-to-top "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"? */
     .scroll-top { position: fixed; bottom: 28px; right: 28px; z-index: 990; width: 44px; height: 44px; border-radius: 50%; background: var(--gold); color: var(--navy); display: flex; align-items: center; justify-content: center; border: none; font-size: 1rem; box-shadow: 0 4px 18px rgba(233,164,34,.4); cursor: pointer; transition: var(--trans); opacity: 0; transform: translateY(12px) scale(.9); pointer-events: none; }
@@ -380,9 +392,17 @@
     .reveal-delay-3 { transition-delay: .3s; }
 
     /* "?"? Responsive "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"? */
-    @media (max-width: 1024px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 36px; } }
+    @media (max-width: 1024px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px; } }
     @media (max-width: 768px) {
-      .nav-links, .nav-actions { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .footer-bottom-links { flex-wrap: wrap; justify-content: center; gap: 12px; }
+      .footer { padding: 0; }
+      .footer-inner { padding: 32px 0 24px; }
+    }
+    @media (max-width: 480px) {
+      .footer-grid { grid-template-columns: 1fr; gap: 20px; }
+    }
       .hamburger { display: flex; }
       .section { padding: 60px 0; }
       .section-sm { padding: 44px 0; }
@@ -512,18 +532,19 @@
 
 {{-- "?"? FOOTER "?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"?"? --}}
 <footer class="footer">
+  <div class="footer-inner">
   <div class="container">
     <div class="footer-grid">
       <div>
         <div class="footer-logo-row">
           @if(isset($site) && $site->logo_url)
-            <img src="{{ $site->logo_url }}" alt="{{ $site->footer_site_name ?? $site->site_name }}" style="height:34px;width:auto;object-fit:contain;margin-right:8px;">
+            <img src="{{ $site->logo_url }}" alt="{{ $site->footer_site_name ?? $site->site_name }}" style="height:30px;width:auto;object-fit:contain;">
           @else
-            <svg width="34" height="34" viewBox="0 0 80 80" fill="none"><path d="M40 4L10 22v22c0 20 30 32 30 32s30-12 30-32V22L40 4z" fill="rgba(255,255,255,.08)" stroke="#e9a422" stroke-width="2"/><path d="M28 40l12-8 12 8v14l-12 8-12-8V40z" fill="#e9a422"/><rect x="36" y="36" width="8" height="18" rx="1" fill="#050d1e"/></svg>
+            <svg width="30" height="30" viewBox="0 0 80 80" fill="none"><path d="M40 4L10 22v22c0 20 30 32 30 32s30-12 30-32V22L40 4z" fill="rgba(255,255,255,.08)" stroke="#e9a422" stroke-width="2"/><path d="M28 40l12-8 12 8v14l-12 8-12-8V40z" fill="#e9a422"/><rect x="36" y="36" width="8" height="18" rx="1" fill="#060d1f"/></svg>
           @endif
           <span class="footer-brand-name">{{ $site->footer_site_name ?? $site->site_name ?? 'School' }}</span>
         </div>
-        <p class="footer-desc">{{ $site->footer_tagline ?? $site->tagline ?? 'A nurturing environment where every child is celebrated, respected, and inspired to reach their full potential.' }}</p>
+        <p class="footer-desc">{{ $site->footer_tagline ?? $site->tagline ?? 'A nurturing environment where every learner is celebrated and inspired to reach their full potential.' }}</p>
         <div class="footer-socials">
           @if(isset($site) && $site->facebook)<a href="{{ $site->facebook }}" class="footer-social" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>@endif
           @if(isset($site) && $site->instagram)<a href="{{ $site->instagram }}" class="footer-social" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>@endif
@@ -531,52 +552,56 @@
           @if(isset($site) && $site->youtube)<a href="{{ $site->youtube }}" class="footer-social" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube"></i></a>@endif
         </div>
       </div>
+
       <div class="footer-col">
-        <h5>{{ $site->footer_nav_title ?? 'Navigation' }}</h5>
+        <h5>{{ $site->footer_nav_title ?? 'Quick Links' }}</h5>
         <ul>
           <li><a href="{{ wu('home') }}"><i class="fas fa-chevron-right"></i>Home</a></li>
           <li><a href="{{ wu('about') }}"><i class="fas fa-chevron-right"></i>About Us</a></li>
           <li><a href="{{ wu('academics') }}"><i class="fas fa-chevron-right"></i>Academics</a></li>
           <li><a href="{{ wu('admissions') }}"><i class="fas fa-chevron-right"></i>Admissions</a></li>
-          <li><a href="{{ wu('events') }}"><i class="fas fa-chevron-right"></i>Events &amp; News</a></li>
+          <li><a href="{{ wu('events') }}"><i class="fas fa-chevron-right"></i>Events</a></li>
           <li><a href="{{ wu('gallery') }}"><i class="fas fa-chevron-right"></i>Gallery</a></li>
           <li><a href="{{ wu('contact') }}"><i class="fas fa-chevron-right"></i>Contact</a></li>
         </ul>
       </div>
+
       <div class="footer-col">
         <h5>{{ $site->footer_programs_title ?? 'Programs' }}</h5>
         <ul>
           @php
           $footerPrograms = $site->footer_programs ?? [
-            ['name'=>'Day Care (Ages 1–2)',      'href'=>wu('academics')],
-            ['name'=>'Nursery (Ages 2–3)',        'href'=>wu('academics')],
-            ['name'=>'Preschool (Ages 3–4)',      'href'=>wu('academics')],
-            ['name'=>'Kindergarten (Ages 4–5)',   'href'=>wu('academics')],
+            ['name'=>'Day Care','href'=>wu('academics')],
+            ['name'=>'Nursery','href'=>wu('academics')],
+            ['name'=>'Preschool','href'=>wu('academics')],
+            ['name'=>'Kindergarten','href'=>wu('academics')],
           ];
           @endphp
           @foreach($footerPrograms as $fp)
           <li><a href="{{ $fp['href'] ?? wu('academics') }}"><i class="fas fa-chevron-right"></i>{{ $fp['name'] }}</a></li>
           @endforeach
-          <li><a href="{{ wu('apply') }}" style="color:var(--gold);"><i class="fas fa-chevron-right"></i>{{ $site->footer_apply_text ?? 'Apply Online' }}</a></li>
+          <li><a href="{{ wu('apply') }}" style="color:var(--gold);font-weight:700;"><i class="fas fa-chevron-right"></i>{{ $site->footer_apply_text ?? 'Apply Now' }}</a></li>
         </ul>
       </div>
+
       <div class="footer-col">
-        <h5>{{ $site->footer_contact_title ?? 'Contact' }}</h5>
+        <h5>{{ $site->footer_contact_title ?? 'Contact Us' }}</h5>
         @if(!empty($site->footer_address) || !empty($site->address))
-          <div class="footer-contact-item"><i class="fas fa-map-marker-alt"></i><span>{{ $site->footer_address ?: $site->address }}</span></div>
+        <div class="footer-contact-item"><i class="fas fa-map-marker-alt"></i><span>{{ $site->footer_address ?: $site->address }}</span></div>
         @endif
         @if(!empty($site->footer_phone) || !empty($site->contact_phone))
-          @php $fPhone = $site->footer_phone ?: $site->contact_phone; @endphp
-          <div class="footer-contact-item"><i class="fas fa-phone"></i><span><a href="tel:{{ $fPhone }}" style="color:rgba(255,255,255,.5);">{{ $fPhone }}</a></span></div>
+        @php $fPhone = $site->footer_phone ?: $site->contact_phone; @endphp
+        <div class="footer-contact-item"><i class="fas fa-phone"></i><span><a href="tel:{{ $fPhone }}">{{ $fPhone }}</a></span></div>
         @endif
         @if(!empty($site->footer_email) || !empty($site->contact_email))
-          @php $fEmail = $site->footer_email ?: $site->contact_email; @endphp
-          <div class="footer-contact-item"><i class="fas fa-envelope"></i><span><a href="mailto:{{ $fEmail }}" style="color:rgba(255,255,255,.5);">{{ $fEmail }}</a></span></div>
+        @php $fEmail = $site->footer_email ?: $site->contact_email; @endphp
+        <div class="footer-contact-item"><i class="fas fa-envelope"></i><span><a href="mailto:{{ $fEmail }}">{{ $fEmail }}</a></span></div>
         @endif
         <div class="footer-contact-item"><i class="fas fa-clock"></i><span>{{ $site->footer_office_hours ?? $site->office_hours ?? 'Mon–Fri: 7:00 AM – 5:00 PM' }}</span></div>
-        <a href="{{ wu('portal') }}" style="display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:.82rem;font-weight:700;color:var(--gold);"><i class="fas fa-shield-halved"></i> {{ $site->footer_portal_text ?? 'Staff Portals' }}</a>
+        <a href="{{ wu('portal') }}" style="display:inline-flex;align-items:center;gap:5px;margin-top:12px;font-size:.78rem;font-weight:700;color:var(--gold);"><i class="fas fa-shield-halved"></i>{{ $site->footer_portal_text ?? 'Staff Portals' }}</a>
       </div>
     </div>
+
     <div class="footer-bottom">
       <p>&copy; {{ date('Y') }} {{ $site->footer_site_name ?? $site->site_name ?? 'School' }}. {{ $site->footer_copyright ?? 'All rights reserved.' }}</p>
       <div class="footer-bottom-links">
@@ -585,11 +610,10 @@
         <a href="{{ $site->footer_support_url ?: wu('contact') }}">{{ $site->footer_support_text ?? 'Support' }}</a>
       </div>
     </div>
-    <div style="text-align:center;padding:10px 0 20px;border-top:1px solid rgba(255,255,255,.05);margin-top:0;">
-      <p style="font-size:.76rem;color:rgba(255,255,255,.28);letter-spacing:.02em;">
-        Powered &amp; built by <a href="https://saningtech.com" target="_blank" rel="noopener" style="color:rgba(255,255,255,.45);font-weight:700;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='rgba(255,255,255,.45)'">SaningTech Solutions</a>
-      </p>
-    </div>
+  </div>
+  </div>
+  <div class="footer-powered">
+    <p>Powered by <a href="https://saningtech.com" target="_blank" rel="noopener" style="color:rgba(255,255,255,.38);font-weight:700;transition:color .2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='rgba(255,255,255,.38)'">SaningTech Solutions</a></p>
   </div>
 </footer>
 
