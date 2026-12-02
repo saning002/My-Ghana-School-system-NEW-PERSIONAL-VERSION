@@ -239,27 +239,28 @@
 }
 
 /* ── Activity feed ────────────────────────────────────────── */
+.feed-wrap { max-height:480px; overflow-y:auto; }
+.feed-wrap::-webkit-scrollbar { width:4px; }
+.feed-wrap::-webkit-scrollbar-track { background:transparent; }
+.feed-wrap::-webkit-scrollbar-thumb { background:#e2e8f0; border-radius:4px; }
 .feed-item {
-    display:flex; align-items:center; gap:1rem;
-    padding:.95rem 1.6rem;
-    border-bottom:1px solid #f8fafc;
-    transition:background .15s;
+    display:flex; align-items:flex-start; gap:.85rem;
+    padding:.8rem 1.5rem;
+    border-bottom:1px solid #f1f5f9;
+    transition:background .12s;
 }
 .feed-item:last-child { border-bottom:none; }
-.feed-item:hover { background:#fafafa; }
-.feed-item-icon {
-    width:40px; height:40px; border-radius:.875rem;
-    display:flex; align-items:center; justify-content:center;
-    flex-shrink:0; font-size:.85rem;
+.feed-item:hover { background:#fafbfc; }
+.feed-dot {
+    width:8px; height:8px; border-radius:50%;
+    flex-shrink:0; margin-top:.35rem;
 }
-.feed-title  { font-size:.8rem; font-weight:700; color:#1e293b; }
-.feed-detail { font-size:.68rem; color:#94a3b8; margin-top:.12rem; font-weight:500; }
-.feed-badge  {
-    font-size:.59rem; font-weight:800;
-    padding:.15rem .6rem; border-radius:99px;
-    text-transform:uppercase; letter-spacing:.05em; white-space:nowrap;
-}
-.feed-time   { font-size:.64rem; color:#cbd5e1; font-weight:600; white-space:nowrap; }
+.feed-body { flex:1; min-width:0; }
+.feed-title { font-size:.8rem; font-weight:600; color:#1e293b; line-height:1.4;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.feed-detail { font-size:.72rem; color:#94a3b8; margin-top:.1rem; font-weight:400;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.feed-time { font-size:.68rem; color:#cbd5e1; white-space:nowrap; flex-shrink:0; margin-top:.35rem; }
 
 /* ── Chart wrapper heights ────────────────────────────────── */
 .ch-360 { height:360px; }
@@ -628,39 +629,25 @@ $firstName   = explode(' ', auth()->user()->full_name ?? 'Administrator')[0];
 <div class="sc">
     <div class="sc-hd">
         <div>
-            <p class="sc-title">Recent System Activity</p>
-            <p class="sc-sub">Latest admissions, payments, exam scores and attendance records</p>
+            <p class="sc-title">Activity</p>
+            <p class="sc-sub">Last {{ $recentActivities->count() }} actions across the system</p>
         </div>
-        <span style="font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;
-                     color:#64748b;background:#f8fafc;border:1px solid #f1f5f9;
-                     padding:.3rem .9rem;border-radius:.65rem">
-            {{ $recentActivities->count() }} actions
-        </span>
+        <a href="{{ route('admin.students.index') }}" style="font-size:.72rem;font-weight:600;color:var(--brand);text-decoration:none;opacity:.8;">View all</a>
     </div>
-    <div style="max-height:520px;overflow-y:auto">
+    <div class="feed-wrap">
         @forelse($recentActivities as $a)
         <div class="feed-item">
-            <div class="feed-item-icon" style="background:{{ $a['bg'] }}">
-                <i class="fas {{ $a['icon'] }}" style="color:{{ $a['color'] }}"></i>
+            <span class="feed-dot" style="background:{{ $a['color'] }}"></span>
+            <div class="feed-body">
+                <p class="feed-title">{{ $a['title'] }}</p>
+                <p class="feed-detail">{{ $a['detail'] }}</p>
             </div>
-            <div style="flex:1;min-width:0">
-                <p class="feed-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ $a['title'] }}</p>
-                <p class="feed-detail" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ $a['detail'] }}</p>
-            </div>
-            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.3rem;flex-shrink:0;margin-left:.75rem">
-                @if($a['badge'])
-                <span class="feed-badge" style="background:{{ $a['bg'] }};color:{{ $a['color'] }}">{{ $a['badge'] }}</span>
-                @endif
-                <span class="feed-time">{{ $a['time']->diffForHumans() }}</span>
-            </div>
+            <span class="feed-time">{{ $a['time']->diffForHumans(null, true, true) }}</span>
         </div>
         @empty
-        <div style="padding:4rem 1rem;text-align:center">
-            <div style="width:56px;height:56px;border-radius:1rem;background:#f8fafc;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem">
-                <i class="fas fa-bolt" style="font-size:1.5rem;color:#e2e8f0"></i>
-            </div>
-            <p style="font-size:.88rem;font-weight:600;color:#94a3b8">No activity recorded yet</p>
-            <p style="font-size:.75rem;color:#cbd5e1;margin-top:.3rem">Activity will appear here as you use the system</p>
+        <div style="padding:3rem 1.5rem;text-align:center;">
+            <p style="font-size:.82rem;color:#94a3b8;font-weight:500;">No recent activity</p>
+            <p style="font-size:.72rem;color:#cbd5e1;margin-top:.25rem;">Actions will appear here as you use the system.</p>
         </div>
         @endforelse
     </div>
