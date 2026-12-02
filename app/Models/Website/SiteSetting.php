@@ -26,6 +26,7 @@ class SiteSetting extends Model
         'hero_bg_type','hero_bg_image','hero_bg_video_url',
         'hero_bg_solid_color','hero_gradient_from','hero_gradient_to',
         'hero_gradient_via','hero_gradient_angle','hero_overlay_opacity','hero_layout',
+        'hero_bg_images','hero_slide_texts',
         'nav_brand_sub','nav_enroll_text','nav_portal_text',
         'hero_panel_title','hero_panel_subtitle','hero_minis','hero_eyebrow',
         'hero_cta_primary_text','hero_cta_secondary_text',

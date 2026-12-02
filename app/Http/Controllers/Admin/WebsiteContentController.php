@@ -360,6 +360,20 @@ class WebsiteContentController extends Controller
             $data['hero_bg_images'] = !empty($imgs) ? json_encode($imgs) : null;
         }
 
+        // hero_slide_texts — save title/subtitle pairs as JSON array
+        if ($request->has('slide_title') || $request->has('slide_subtitle')) {
+            $titles    = (array) $request->input('slide_title',    []);
+            $subtitles = (array) $request->input('slide_subtitle', []);
+            $texts = [];
+            for ($si = 0; $si < 5; $si++) {
+                $texts[] = [
+                    'title'    => trim($titles[$si]    ?? ''),
+                    'subtitle' => trim($subtitles[$si] ?? ''),
+                ];
+            }
+            $data['hero_slide_texts'] = json_encode($texts);
+        }
+
         // Per-page overlay integers — read directly from request to bypass any validator stripping
         foreach (['about','academics','admissions','contact'] as $page) {
             $key = $page . '_hero_overlay';
@@ -487,7 +501,7 @@ class WebsiteContentController extends Controller
                 'website_theme', 'theme_colors',
                 'about_hero_overlay', 'academics_hero_overlay',
                 'admissions_hero_overlay', 'contact_hero_overlay',
-                'hero_bg_images',
+                'hero_bg_images', 'hero_slide_texts',
                 'about_hero_image', 'academics_hero_image',
                 'admissions_hero_image', 'contact_hero_image',
                 'announcement_text',

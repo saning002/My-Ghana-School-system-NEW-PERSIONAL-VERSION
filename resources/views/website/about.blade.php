@@ -30,8 +30,10 @@ $aboutOverlay = $aboutOverlayOp > 0
 /* About page styles */
 .ab-hero{padding:140px 0 80px;{{ $aboutHeroBg }}position:relative;overflow:hidden;text-align:center;}
 .ab-hero .ab-hero-overlay{position:absolute;inset:0;{{ $aboutOverlay }}z-index:1;pointer-events:none;}
+.ab-hero .ab-hero-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.15) 0%,rgba(0,0,0,.55) 100%);}
 .ab-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Ccircle cx='40' cy='40' r='1.5'/%3E%3C/g%3E%3C/svg%3E");z-index:0;}
-.ab-hero-inner{position:relative;z-index:2;}
+.ab-hero-inner{position:relative;z-index:3;}
+.ab-hero h1,.ab-hero p,.ab-hero .eyebrow{text-shadow:0 2px 12px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.7);}
 .ab-hero h1{font-size:clamp(2rem,4.5vw,3.4rem);color:var(--hero-text);font-weight:900;margin-bottom:14px;letter-spacing:-.02em;}
 .ab-hero h1 em{font-style:normal;color:var(--gold);}
 .ab-hero p{color:var(--hero-text-muted);font-size:1.08rem;max-width:540px;margin:0 auto 22px;}
@@ -94,6 +96,7 @@ $aboutOverlay = $aboutOverlayOp > 0
 {{-- Hero --}}
 <section class="ab-hero">
   <div class="ab-hero-overlay"></div>
+  <div class="ab-hero-scrim"></div>
   <div class="container ab-hero-inner">
     <span class="eyebrow" style="background:rgba(233,164,34,.15);border-color:rgba(233,164,34,.3);color:var(--gold);margin-bottom:18px;display:inline-flex;animation:fade-in .6s ease .2s both;">{{ $site->about_eyebrow ?? 'Who We Are' }}</span>
     <h1 class="reveal" style="animation:fade-in .7s ease .1s both;">{!! $site->about_hero_title ?? 'About <em>Our School</em>' !!}</h1>

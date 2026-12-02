@@ -22,8 +22,10 @@ $admHeroOverlay = $_admOp > 0 ? 'background:rgba('.$secR2.','.$secG2.','.$secB2.
 @endphp
 .adm-hero{padding:140px 0 80px;{{ $admHeroBg }}position:relative;overflow:hidden;text-align:center;}
 .adm-hero .adm-hero-overlay{position:absolute;inset:0;{{ $admHeroOverlay }}z-index:1;pointer-events:none;}
+.adm-hero .adm-hero-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.15) 0%,rgba(0,0,0,.55) 100%);}
 .adm-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Ccircle cx='40' cy='40' r='1.5'/%3E%3C/g%3E%3C/svg%3E");z-index:0;}
-.adm-hero-inner{position:relative;z-index:2;}
+.adm-hero-inner{position:relative;z-index:3;}
+.adm-hero h1,.adm-hero p,.adm-hero .eyebrow{text-shadow:0 2px 12px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.7);}
 .adm-hero h1{font-size:clamp(2rem,4.5vw,3.4rem);color:var(--hero-text);font-weight:900;margin-bottom:14px;letter-spacing:-.02em;}
 .adm-hero h1 em{font-style:normal;color:var(--gold);}
 .adm-hero p{color:var(--hero-text-muted);font-size:1.08rem;max-width:540px;margin:0 auto 22px;}
@@ -77,6 +79,7 @@ $admHeroOverlay = $_admOp > 0 ? 'background:rgba('.$secR2.','.$secG2.','.$secB2.
 {{-- Hero --}}
 <section class="adm-hero">
   <div class="adm-hero-overlay"></div>
+  <div class="adm-hero-scrim"></div>
   <div class="container adm-hero-inner">
     <span class="eyebrow" style="background:rgba(233,164,34,.15);border-color:rgba(233,164,34,.3);color:var(--gold);margin-bottom:18px;display:inline-flex;">{{ $site->admissions_eyebrow ?? 'Join Our Community' }}</span>
     <h1>{!! $site->admissions_hero_title ?? '<em>Admissions</em>' !!}</h1>

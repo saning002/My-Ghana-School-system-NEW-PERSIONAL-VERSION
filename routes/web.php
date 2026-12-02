@@ -2411,7 +2411,7 @@ Route::get('/setup/add-site-settings-columns', function () {
 // Hit: /setup/fix-overlay-columns  (must be on a tenant subdomain)
 Route::middleware(['web','tenant'])->get('/setup/fix-overlay-columns', function (\Illuminate\Http\Request $request) {
     $conn = \Illuminate\Support\Facades\DB::connection('tenant');
-    $cols = ['about_hero_overlay','academics_hero_overlay','admissions_hero_overlay','contact_hero_overlay','hero_bg_images','about_hero_image','academics_hero_image','admissions_hero_image','contact_hero_image','announcement_text'];
+    $cols = ['about_hero_overlay','academics_hero_overlay','admissions_hero_overlay','contact_hero_overlay','hero_bg_images','hero_slide_texts','about_hero_image','academics_hero_image','admissions_hero_image','contact_hero_image','announcement_text'];
     $existing = collect($conn->select("SELECT column_name FROM information_schema.columns WHERE table_name='site_settings'"))->pluck('column_name')->all();
     $added = []; $skipped = []; $errors = [];
     foreach ($cols as $col) {

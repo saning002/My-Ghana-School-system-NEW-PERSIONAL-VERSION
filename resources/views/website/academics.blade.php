@@ -25,8 +25,10 @@ $acHeroOverlay = $_acOp > 0 ? 'background:rgba('.$secR2.','.$secG2.','.$secB2.',
 /* Academics */
 .ac-hero{padding:140px 0 80px;{{ $acHeroBg }}position:relative;overflow:hidden;text-align:center;}
 .ac-hero .ac-hero-overlay{position:absolute;inset:0;{{ $acHeroOverlay }}z-index:1;pointer-events:none;}
+.ac-hero .ac-hero-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.15) 0%,rgba(0,0,0,.55) 100%);}
 .ac-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Ccircle cx='40' cy='40' r='1.5'/%3E%3C/g%3E%3C/svg%3E");z-index:0;}
-.ac-hero-inner{position:relative;z-index:2;}
+.ac-hero-inner{position:relative;z-index:3;}
+.ac-hero h1,.ac-hero p,.ac-hero .eyebrow{text-shadow:0 2px 12px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.7);}
 .ac-hero h1{font-size:clamp(2rem,4.5vw,3.4rem);color:var(--hero-text);font-weight:900;margin-bottom:14px;letter-spacing:-.02em;}
 .ac-hero h1 em{font-style:normal;color:var(--gold);}
 .ac-hero p{color:var(--hero-text-muted);font-size:1.08rem;max-width:540px;margin:0 auto 22px;}
@@ -72,6 +74,7 @@ $acHeroOverlay = $_acOp > 0 ? 'background:rgba('.$secR2.','.$secG2.','.$secB2.',
 {{-- Hero --}}
 <section class="ac-hero">
   <div class="ac-hero-overlay"></div>
+  <div class="ac-hero-scrim"></div>
   <div class="container ac-hero-inner">
     <span class="eyebrow" style="background:rgba(233,164,34,.15);border-color:rgba(233,164,34,.3);color:var(--gold);margin-bottom:18px;display:inline-flex;">{{ $site->academics_eyebrow ?? 'Our Programs' }}</span>
     <h1>{!! $site->academics_hero_title ?? 'Our <em>Academic Programs</em>' !!}</h1>

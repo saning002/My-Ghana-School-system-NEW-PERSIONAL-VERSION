@@ -407,25 +407,55 @@
                         @endphp
                         <div class="space-y-2" id="heroImgSlots">
                             @foreach($heroImgsSaved as $idx => $imgUrl)
-                            <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-bold text-gray-400 w-4">{{ $idx+1 }}</span>
-                                <input type="url"
-                                       id="hero_bg_images_{{ $idx }}"
-                                       value="{{ old('hero_bg_images.'.$idx, $imgUrl) }}"
-                                       placeholder="https://example.com/image{{ $idx+1 }}.jpg"
-                                       class="ws-input flex-1"
-                                       oninput="document.getElementById('heroBgImgMaster{{ $idx }}').value=this.value"
-                                       onchange="document.getElementById('heroBgImgMaster{{ $idx }}').value=this.value">
-                                <button type="button" onclick="openGalleryPicker('hero_bg_images_{{ $idx }}')"
-                                        class="flex-shrink-0 px-2.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 transition" title="Pick from Gallery">
-                                    <i class="fas fa-images"></i>
-                                </button>
-                                @if($imgUrl)
-                                <img src="{{ $imgUrl }}" id="hero_bg_images_{{ $idx }}_preview"
-                                     class="h-8 w-14 object-cover rounded border border-gray-200 flex-shrink-0" onerror="this.style.display='none'">
-                                @else
-                                <img id="hero_bg_images_{{ $idx }}_preview" class="h-8 w-14 object-cover rounded border border-gray-200 flex-shrink-0 hidden">
-                                @endif
+                            @php
+                                $stRaw = $s->hero_slide_texts ?? null;
+                                $stArr = [];
+                                if ($stRaw) { $dec = is_array($stRaw) ? $stRaw : json_decode(is_string($stRaw) ? $stRaw : json_encode($stRaw), true); if (is_array($dec)) $stArr = $dec; }
+                                while (count($stArr) < 5) $stArr[] = ['title'=>'','subtitle'=>''];
+                                $stTitle = $stArr[$idx]['title'] ?? '';
+                                $stSub   = $stArr[$idx]['subtitle'] ?? '';
+                            @endphp
+                            <div class="rounded-lg border border-gray-200 bg-gray-50 p-3 space-y-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold text-gray-500 w-4">{{ $idx+1 }}</span>
+                                    <input type="url"
+                                           id="hero_bg_images_{{ $idx }}"
+                                           value="{{ old('hero_bg_images.'.$idx, $imgUrl) }}"
+                                           placeholder="https://example.com/image{{ $idx+1 }}.jpg"
+                                           class="ws-input flex-1 text-xs"
+                                           oninput="document.getElementById('heroBgImgMaster{{ $idx }}').value=this.value"
+                                           onchange="document.getElementById('heroBgImgMaster{{ $idx }}').value=this.value">
+                                    <button type="button" onclick="openGalleryPicker('hero_bg_images_{{ $idx }}')"
+                                            class="flex-shrink-0 px-2.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 transition" title="Pick from Gallery">
+                                        <i class="fas fa-images"></i>
+                                    </button>
+                                    @if($imgUrl)
+                                    <img src="{{ $imgUrl }}" id="hero_bg_images_{{ $idx }}_preview"
+                                         class="h-8 w-14 object-cover rounded border border-gray-200 flex-shrink-0" onerror="this.style.display='none'">
+                                    @else
+                                    <img id="hero_bg_images_{{ $idx }}_preview" class="h-8 w-14 object-cover rounded border border-gray-200 flex-shrink-0 hidden">
+                                    @endif
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 pl-6">
+                                    <div>
+                                        <label class="text-[10px] text-gray-500 font-semibold">Slide Title <span class="font-normal">(optional — overrides default hero title)</span></label>
+                                        <input type="text" id="slide_title_{{ $idx }}"
+                                               value="{{ old('slide_title.'.$idx, $stTitle) }}"
+                                               placeholder="e.g. Nurturing Young Minds"
+                                               class="ws-input mt-0.5 text-xs"
+                                               oninput="document.getElementById('slideTitleMaster{{ $idx }}').value=this.value"
+                                               onchange="document.getElementById('slideTitleMaster{{ $idx }}').value=this.value">
+                                    </div>
+                                    <div>
+                                        <label class="text-[10px] text-gray-500 font-semibold">Slide Subtitle <span class="font-normal">(optional)</span></label>
+                                        <input type="text" id="slide_subtitle_{{ $idx }}"
+                                               value="{{ old('slide_subtitle.'.$idx, $stSub) }}"
+                                               placeholder="Short description for this slide"
+                                               class="ws-input mt-0.5 text-xs"
+                                               oninput="document.getElementById('slideSubMaster{{ $idx }}').value=this.value"
+                                               onchange="document.getElementById('slideSubMaster{{ $idx }}').value=this.value">
+                                    </div>
+                                </div>
                             </div>
                             @endforeach
                         </div>
@@ -1696,13 +1726,19 @@ $_ctImg    = old('contact_hero_image',      $s->contact_hero_image      ?? '');
     $heroImgsRaw2 = $s->hero_bg_images ?? null;
     $heroImgsMaster = [];
     if ($heroImgsRaw2) {
-        $dec2 = json_decode(is_string($heroImgsRaw2) ? $heroImgsRaw2 : json_encode($heroImgsRaw2), true);
+        $dec2 = is_array($heroImgsRaw2) ? $heroImgsRaw2 : json_decode(is_string($heroImgsRaw2) ? $heroImgsRaw2 : json_encode($heroImgsRaw2), true);
         if (is_array($dec2)) $heroImgsMaster = array_values(array_filter($dec2));
     }
     while (count($heroImgsMaster) < 5) $heroImgsMaster[] = '';
+    $stRaw2 = $s->hero_slide_texts ?? null;
+    $stMaster = [];
+    if ($stRaw2) { $stDec = is_array($stRaw2) ? $stRaw2 : json_decode(is_string($stRaw2) ? $stRaw2 : json_encode($stRaw2), true); if (is_array($stDec)) $stMaster = $stDec; }
+    while (count($stMaster) < 5) $stMaster[] = ['title'=>'','subtitle'=>''];
 @endphp
 @foreach($heroImgsMaster as $mi => $mv)
-<input type="hidden" name="hero_bg_images[]" id="heroBgImgMaster{{ $mi }}" value="{{ old('hero_bg_images.'.$mi, $mv) }}">
+<input type="hidden" name="hero_bg_images[]"   id="heroBgImgMaster{{ $mi }}"  value="{{ old('hero_bg_images.'.$mi, $mv) }}">
+<input type="hidden" name="slide_title[]"       id="slideTitleMaster{{ $mi }}" value="{{ old('slide_title.'.$mi, $stMaster[$mi]['title'] ?? '') }}">
+<input type="hidden" name="slide_subtitle[]"    id="slideSubMaster{{ $mi }}"   value="{{ old('slide_subtitle.'.$mi, $stMaster[$mi]['subtitle'] ?? '') }}">
 @endforeach
 <script>
 // Sync visible URL inputs → master hidden inputs so collapsed panels still submit
@@ -1717,6 +1753,11 @@ $_ctImg    = old('contact_hero_image',      $s->contact_hero_image      ?? '');
         ['hero_bg_images_2',            'heroBgImgMaster2'],
         ['hero_bg_images_3',            'heroBgImgMaster3'],
         ['hero_bg_images_4',            'heroBgImgMaster4'],
+        ['slide_title_0',  'slideTitleMaster0'], ['slide_subtitle_0', 'slideSubMaster0'],
+        ['slide_title_1',  'slideTitleMaster1'], ['slide_subtitle_1', 'slideSubMaster1'],
+        ['slide_title_2',  'slideTitleMaster2'], ['slide_subtitle_2', 'slideSubMaster2'],
+        ['slide_title_3',  'slideTitleMaster3'], ['slide_subtitle_3', 'slideSubMaster3'],
+        ['slide_title_4',  'slideTitleMaster4'], ['slide_subtitle_4', 'slideSubMaster4'],
     ];
     pairs.forEach(function(p){
         var src = document.getElementById(p[0]);

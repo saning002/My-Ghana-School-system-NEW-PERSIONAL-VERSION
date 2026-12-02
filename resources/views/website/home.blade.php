@@ -63,6 +63,22 @@ $hasSlideshow = !empty($heroBgImages);
 $overlayOpVal = $rawOpacity > 0 ? $rawOpacity : ($hasSlideshow ? 55 : 0);
 $overlayOp    = $overlayOpVal / 100;
 
+// ── Per-slide text content ────────────────────────────────────────────
+$slideTextsRaw = $site->hero_slide_texts ?? null;
+$slideTexts = [];
+if ($slideTextsRaw) {
+    $dec = is_array($slideTextsRaw) ? $slideTextsRaw
+        : json_decode(is_string($slideTextsRaw) ? $slideTextsRaw : json_encode($slideTextsRaw), true);
+    if (is_array($dec)) {
+        foreach ($dec as $st) {
+            $t = trim((string)($st['title']    ?? ''));
+            $s = trim((string)($st['subtitle'] ?? ''));
+            $slideTexts[] = ['title' => $t, 'subtitle' => $s];
+        }
+    }
+}
+$hasSlideTexts = !empty(array_filter($slideTexts, fn($st) => !empty($st['title'])));
+
 if ($heroBgType === 'solid') {
     $heroBg = 'background:' . ($site->hero_bg_solid_color ?? $themeSecondary) . ';';
 } elseif ($heroBgType === 'gradient') {
@@ -97,21 +113,38 @@ if ($heroLayout === 'centered') {
 .hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;{{ $heroBg }}}
 .hero-video,.hero-vid-direct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:100%;min-height:100%;width:auto;height:auto;object-fit:cover;z-index:0;}
 iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh;border:0;}
+/* Layer 1 — brand colour tint (configured by slider) */
 .hero-overlay{position:absolute;inset:0;background:rgba({{ $secR }},{{ $secG }},{{ $secB }},{{ $overlayOp }});z-index:1;pointer-events:none;transition:opacity .8s ease;}
+/* Layer 2 — directional scrim: dark at bottom-left (where text lives), clear at top-right */
+.hero-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(
+    135deg,
+    rgba(0,0,0,.72) 0%,
+    rgba(0,0,0,.55) 30%,
+    rgba(0,0,0,.18) 65%,
+    rgba(0,0,0,0)   100%
+  );}
+/* Layer 3 — text shadow on all hero text so individual letters are always crisp */
+.hero-inner{position:relative;z-index:10;}
+.hero h1,.hero .hero-desc,.hero .hero-eyebrow{text-shadow:0 2px 12px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.7);}
+.hero .btn{filter:drop-shadow(0 2px 8px rgba(0,0,0,.45));}
 /* ── Multi-image slideshow ── */
 .hero-slides{position:absolute;inset:0;z-index:0;}
-.hero-slide{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0;transition:opacity 1.4s ease-in-out;}
+.hero-slide{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0;transition:opacity 1.6s ease-in-out;}
 .hero-slide.active{opacity:1;}
+/* ── Per-slide text crossfade ── */
+.hero-slide-text{position:absolute;width:100%;opacity:0;transition:opacity 1.4s ease-in-out;pointer-events:none;}
+.hero-slide-text.active{opacity:1;pointer-events:auto;}
 .hero-noise{position:absolute;inset:0;opacity:.03;z-index:2;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
 .hero-glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:2;}
 .hero-glow-1{width:560px;height:560px;background:rgba(233,164,34,.12);top:-100px;right:-60px;}
 .hero-glow-2{width:400px;height:400px;background:rgba(30,77,183,.16);bottom:-80px;left:-60px;}
-.hero-inner{position:relative;z-index:10;margin:0 auto;padding:80px 28px 80px;display:grid;grid-template-columns:{{ $gridCols }};gap:72px;align-items:center;{{ $innerCss }}}
+.hero-inner{position:relative;z-index:10;margin:0 auto;padding:60px 28px 60px;display:grid;grid-template-columns:{{ $gridCols }};gap:72px;align-items:center;{{ $innerCss }}}
 .hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:{{ $eyebrowBg }};color:{{ $eyebrowTxt }};padding:6px 16px;border-radius:100px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:22px;}
-.hero h1{font-size:clamp(2.4rem,5vw,4.2rem);font-weight:900;color:var(--hero-text);line-height:1.08;margin-bottom:22px;letter-spacing:-.03em;}
+.hero h1{font-size:clamp(2.2rem,4.5vw,4rem);font-weight:900;color:var(--hero-text);line-height:1.08;margin-bottom:22px;letter-spacing:-.03em;}
 .hero h1 em{font-style:normal;color:var(--gold);}
-.hero-desc{font-size:1.08rem;color:var(--hero-text-muted);line-height:1.82;margin-bottom:36px;max-width:460px;{{ $descExtra }}}
-.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:52px;{{ $ctasCss }}}
+.hero-desc{font-size:1.05rem;color:var(--hero-text-muted);line-height:1.82;margin-bottom:36px;max-width:460px;{{ $descExtra }}}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:40px;{{ $ctasCss }}}
 .hero-stats{display:flex;gap:36px;flex-wrap:wrap;padding-top:32px;border-top:1px solid var(--hero-border);{{ $statsCss }}}
 .hero-stat strong{display:block;font-size:2.4rem;font-weight:900;color:var(--gold);line-height:1;}
 .hero-stat span{font-size:.72rem;color:var(--hero-text-faint);margin-top:4px;display:block;text-transform:uppercase;letter-spacing:.08em;}
@@ -123,6 +156,17 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
 .hero-mini{background:var(--hero-text-faint);border:1px solid var(--hero-border);border-radius:16px;padding:18px;text-align:center;backdrop-filter:blur(12px);}
 .hero-mini-val{font-size:1.6rem;font-weight:900;color:var(--gold);line-height:1;}
 .hero-mini-label{font-size:.72rem;color:var(--hero-text-faint);margin-top:6px;text-transform:uppercase;letter-spacing:.06em;}
+/* ── Mobile hero ── */
+@media(max-width:768px){
+  .hero{min-height:100svh;align-items:flex-end;padding-bottom:0;}
+  .hero-inner{grid-template-columns:1fr!important;gap:28px!important;padding:100px 20px 48px!important;text-align:center!important;}
+  .hero h1{font-size:clamp(1.9rem,7vw,2.8rem);}
+  .hero-desc{margin-left:auto;margin-right:auto;max-width:100%!important;font-size:.97rem;}
+  .hero-ctas{justify-content:center!important;}
+  .hero-panel{display:none!important;}
+  .hero-glow-1,.hero-glow-2{display:none;}
+  .hero-slide-text{position:static!important;}
+}
 
 /* ── STATS BAND ── */
 .stats-band{padding:0;background:#fff;}
@@ -295,6 +339,7 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
         @endif
     @endif
     <div class="hero-overlay"></div>
+    <div class="hero-scrim"></div>
     <div class="hero-noise"></div>
     <div class="hero-glow hero-glow-1"></div>
     <div class="hero-glow hero-glow-2"></div>
@@ -305,8 +350,23 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
                 <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{{ $eyebrowDot }};margin-right:4px;animation:blink 1.6s ease-in-out infinite;"></span>
                 {{ $site->hero_eyebrow ?? 'Welcome to ' . $site->site_name }}
             </div>
+
+            @if($hasSlideTexts)
+            {{-- Per-slide titles — stacked, crossfaded by JS --}}
+            <div id="heroTextSlides" style="position:relative;min-height:1em;">
+                @foreach($slideTexts as $si => $st)
+                @if(!empty($st['title']))
+                <div class="hero-slide-text{{ $si === 0 ? ' active' : '' }}" data-slide="{{ $si }}">
+                    <h1>{!! $st['title'] !!}</h1>
+                    @if(!empty($st['subtitle']))<p class="hero-desc">{{ $st['subtitle'] }}</p>@endif
+                </div>
+                @endif
+                @endforeach
+            </div>
+            @else
             <h1>{!! $site->hero_title ?? 'Nurturing Young Minds for a <em>Bright Future</em>' !!}</h1>
             <p class="hero-desc">{{ $site->hero_subtitle ?? 'A premier learning environment where every child thrives through play-based education, expert care, and endless possibilities.' }}</p>
+            @endif
 
             @if($showCtasBool ?? true)
             <div class="hero-ctas">
@@ -336,12 +396,15 @@ iframe.hero-video{width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh
 (function(){
     var slides = document.querySelectorAll('#heroSlides .hero-slide');
     if (!slides.length) return;
+    var textSlides = document.querySelectorAll('#heroTextSlides .hero-slide-text');
     var cur = 0, total = slides.length;
     setInterval(function(){
         slides[cur].classList.remove('active');
+        if (textSlides.length) textSlides[cur % textSlides.length].classList.remove('active');
         cur = (cur + 1) % total;
         slides[cur].classList.add('active');
-    }, 5000);
+        if (textSlides.length) textSlides[cur % textSlides.length].classList.add('active');
+    }, 8000);
 })();
 </script>
 @endif
