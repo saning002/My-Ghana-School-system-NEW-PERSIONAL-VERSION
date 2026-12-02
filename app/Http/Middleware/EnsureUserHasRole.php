@@ -69,6 +69,18 @@ class EnsureUserHasRole
         'admin.branches'                    => 'branches',
 
         // ── Website CMS ───────────────────────────────────────────────────────
+        // Route names use 'website.' prefix (not 'admin.website.')
+        'website.dashboard'                 => 'website',
+        'website.site-settings'             => 'website_settings',
+        'website.blog'                      => 'website_manage',
+        'website.events'                    => 'website_manage',
+        'website.gallery'                   => 'website_manage',
+        'website.programs'                  => 'website_manage',
+        'website.staff'                     => 'website_manage',
+        'website.testimonials'              => 'website_manage',
+        'website.messages'                  => 'website_messages',
+        'website.applications'              => 'website_applications',
+        // Legacy keys kept for safety
         'admin.website'                     => 'website',
         'admin.website-settings'            => 'website_settings',
         'admin.admissions'                  => 'website_applications',
@@ -76,6 +88,7 @@ class EnsureUserHasRole
         // ── Settings ──────────────────────────────────────────────────────────
         'admin.settings'                    => 'settings',
         'admin.portal-settings'             => 'portal_settings',
+        'admin.staff-portal-users'          => 'admins',
 
         // ── Subscription ──────────────────────────────────────────────────────
         'admin.subscription'                => 'subscription',

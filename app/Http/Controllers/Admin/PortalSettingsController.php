@@ -23,6 +23,10 @@ class PortalSettingsController extends Controller
             'reports'       => 'View Reports & Report Cards',
             'notifications' => 'Receive Notifications',
             'edit_profile'  => 'Edit Own Profile',
+            'class_register'=> 'Class Register',
+            'work_logs'     => 'Submit Work Logs',
+            'scheme'        => 'Scheme of Learning',
+            'timetable'     => 'View Timetable',
         ];
 
         $teacherPermValues = [];
