@@ -8,7 +8,7 @@
 <div class="page-hero-banner">
     <div class="hero-left">
         <h1><i class="fas fa-piggy-bank mr-2" style="color:var(--primary)"></i>Advance Payments</h1>
-        <p>Record students who have prepaid multiple days of feeding fee — their days are auto-ticked during daily collection</p>
+        <p>Record students who have prepaid multiple days of feeding fee — tick them during daily collection when in school to deduct a day</p>
     </div>
     <div class="hero-actions">
         <a href="{{ route('admin.daily-fees.index') }}" class="btn-secondary-action">
@@ -39,7 +39,7 @@
                     <i class="fas fa-plus-circle mr-1.5" style="color:var(--brand)"></i>Record Advance Payment
                 </h3>
                 <p class="text-xs mt-0.5 text-slate-500">
-                    Student pays for multiple days at once — their days will be pre-ticked during daily collection.
+                    Student pays for multiple days at once — tick them during daily collection when present to deduct from their credit.
                 </p>
             </div>
             <form method="POST" action="{{ route('admin.daily-fees.advance.store') }}" class="px-5 py-5 space-y-4">

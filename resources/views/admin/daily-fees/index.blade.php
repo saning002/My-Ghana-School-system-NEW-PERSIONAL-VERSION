@@ -267,8 +267,8 @@
                 {{-- Checkbox --}}
                 <input type="checkbox" name="student_ids[]" value="{{ $student->id }}"
                     class="studentCb w-4 h-4 rounded cursor-pointer accent-emerald-600"
-                    {{ ($hasPaid || $isFull || $hasAdvance) ? 'disabled' : '' }}
-                    {{ ($hasPaid || $isFull || $hasAdvance) ? 'checked' : '' }}>
+                    {{ ($hasPaid || $isFull) ? 'disabled' : '' }}
+                    {{ ($hasPaid || $isFull) ? 'checked' : '' }}>
 
                 {{-- Avatar --}}
                 <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-400 to-violet-500 text-white text-xs font-bold uppercase">
@@ -295,6 +295,12 @@
                 {{-- Paid / unpaid status --}}
                 @if($hasPaid)
                 <div class="shrink-0 flex items-center gap-1.5">
+                    @if($hasAdvance)
+                    <span class="rounded-full bg-blue-100 text-blue-800 text-[10px] font-extrabold px-2.5 py-0.5 flex items-center gap-1" title="Deducted from advance payment">
+                        <i class="fas fa-piggy-bank text-[9px]"></i>
+                        Advance &middot; {{ $advDaysLeft }} day{{ $advDaysLeft !== 1 ? 's' : '' }} left
+                    </span>
+                    @endif
                     <span class="rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-2.5 py-0.5">
                         &#10003; GH&#8373;{{ number_format($paid[$student->id]->amount,2) }}
                     </span>
@@ -306,9 +312,9 @@
                 </div>
                 @elseif($hasAdvance)
                 <div class="shrink-0 flex items-center gap-1.5">
-                    <span class="rounded-full bg-blue-100 text-blue-800 text-[10px] font-extrabold px-2.5 py-0.5 flex items-center gap-1">
+                    <span class="rounded-full bg-blue-100 text-blue-800 text-[10px] font-extrabold px-2.5 py-0.5 flex items-center gap-1" title="Tick student and click Mark Selected Paid when in school to deduct 1 day">
                         <i class="fas fa-piggy-bank text-[9px]"></i>
-                        Advance &middot; {{ $advDaysLeft }} day{{ $advDaysLeft !== 1 ? 's' : '' }} left
+                        Advance &middot; {{ $advDaysLeft }} day{{ $advDaysLeft !== 1 ? 's' : '' }} left (Tick to deduct)
                     </span>
                 </div>
                 @elseif(!$isFull)

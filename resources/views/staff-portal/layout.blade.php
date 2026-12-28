@@ -7,14 +7,15 @@
     <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/vmvm.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
     <style>
-        body { font-family:'Inter',sans-serif; background:#f8fafc; }
+        body { font-family:'Inter',sans-serif; background:var(--page-bg, #f4f8ff); color:var(--text, #0f172a); }
         .sidebar-link { transition:all .12s; border-left:3px solid transparent; }
         .sidebar-link:hover { background:rgba(255,255,255,.1); color:#fff; border-left-color:rgba(255,255,255,.3); transform:translateX(3px); }
         .sidebar-link.active { background:rgba(255,255,255,.12); color:#fff; border-left-color:#f59e0b; }
-        .card { background:#fff; border-radius:1rem; border:1px solid rgba(148,163,184,.15); box-shadow:0 4px 20px -8px rgba(15,23,42,.12); }
-        ::-webkit-scrollbar{width:4px} ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
+        .card { background:var(--surface-card, #fff); backdrop-filter:var(--blur-card, blur(16px)); -webkit-backdrop-filter:var(--blur-card, blur(16px)); border-radius:var(--radius-card, 1.35rem); border:1px solid var(--border, rgba(148,163,184,.22)); box-shadow:var(--shadow-card, 0 22px 55px -24px rgba(15,23,42,.24), 0 4px 10px rgba(15,23,42,.05)); }
+        ::-webkit-scrollbar{width:5px} ::-webkit-scrollbar-thumb{background:linear-gradient(180deg, #f59e0b, #2563eb);border-radius:10px}
     </style>
     @stack('head')
 </head>

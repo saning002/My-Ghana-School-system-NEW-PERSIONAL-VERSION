@@ -9,9 +9,9 @@ if [ -n "$RENDER_EXTERNAL_URL" ]; then
     APACHE_PORT=10000
     echo "==> Platform: Render — port $APACHE_PORT, APP_URL=$APP_URL"
 else
-    # Coolify or any other Docker host
+    # Dokploy / Coolify / any other Docker VPS host
     APACHE_PORT=${PORT:-80}
-    echo "==> Platform: Coolify/VPS — port $APACHE_PORT"
+    echo "==> Platform: Dokploy/VPS — port $APACHE_PORT"
 fi
 
 # Update Apache to listen on the correct port at runtime
@@ -80,7 +80,9 @@ else
     MAX_TRIES=30
     COUNT=0
     until php -r "
-        \$h = getenv('DB_HOST'); \$p = getenv('DB_PORT') ?: 5432;
+        \$h = getenv('DB_HOST');
+        \$drv = getenv('DB_CONNECTION') ?: 'pgsql';
+        \$p = getenv('DB_PORT') ?: (\$drv === 'mysql' ? 3306 : 5432);
         \$c = @fsockopen(\$h, \$p, \$e, \$s, 5);
         if (\$c) { fclose(\$c); exit(0); } exit(1);
     " 2>/dev/null; do

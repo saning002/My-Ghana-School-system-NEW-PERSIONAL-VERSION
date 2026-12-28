@@ -61,7 +61,8 @@
     <title>@yield('title','Dashboard') — {{ $schoolName ?? 'School' }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/vmvm.css') }}">
     <script>
         tailwind.config = {
             theme: {
@@ -69,7 +70,10 @@
                     colors: {
                         primary: { 50:'#fef8e8',100:'#fdeecf',200:'#fbd88b',300:'#f6c74b',400:'#f3af20',500:'#f59e0b',600:'#d97706',700:'#b45309',800:'#92400e',900:'#6b2f0b' },
                         gold:    { 50:'#fef8e8',100:'#fdeecf',200:'#fbd88b',300:'#f6c74b',400:'#f3af20',500:'#f59e0b',600:'#d97706',700:'#b45309',800:'#92400e',900:'#6b2f0b' },
-                        surface:'#f4f8ff', ink:'#0f172a',
+                        royal:   '#2563eb',
+                        navy:    { 900:'#0b1121', 800:'#151c2c' },
+                        surface: '#f4f8ff',
+                        ink:     '#0f172a',
                     },
                     fontFamily: { sans:['Inter','sans-serif'] },
                 }
@@ -95,6 +99,7 @@
             }
             $__surface = $__t['bg']   ?? '#f4f8ff';
             $__text    = $__t['text'] ?? '#0f172a';
+            $__isDefaultBg = in_array(strtolower(trim($__surface)), ['#f4f8ff', '#ffffff', '#fff'], true);
         @endphp
         :root{
             --brand:{{ $__adminPrimary }};
@@ -109,38 +114,38 @@
             --muted:#64748b;
             --border:rgba(148,163,184,.22)
         }
-        /* ── Dynamic sidebar background ─────────────────────────────── */
-        aside { background: var(--admin-nav) !important; }
-        /* ── Dynamic gold buttons & accents ─────────────────────────── */
-        .btn-gold { background: var(--brand) !important; }
-        .btn-gold:hover { filter: brightness(.9); }
-        .sidebar-link.active { background: rgba(255,255,255,.12) !important; border-left-color: var(--brand) !important; }
+        /* ── Dynamic sidebar background (vmvm deep navy + tenant override) ── */
+        aside { background: linear-gradient(180deg, var(--admin-nav) 0%, #151c2c 100%) !important; }
+        /* ── Dynamic gold buttons & accents (vmvm gold-to-blue + tenant brand) ── */
+        .btn-gold { background: var(--btn-gold-bg, linear-gradient(135deg, var(--brand) 0%, #facc15 45%, #2563eb 100%)) !important; }
+        .btn-gold:hover { background: var(--btn-gold-hover, linear-gradient(135deg, #2563eb 0%, #3b82f6 45%, var(--brand) 100%)) !important; filter: brightness(1.03); }
+        .sidebar-link.active { background: var(--sidebar-active-bg, rgba(255,255,255,.12)) !important; border-left-color: var(--brand) !important; }
         *{-webkit-tap-highlight-color:transparent}
-        body{font-family:'Inter',sans-serif;background:var(--surface);color:var(--text);letter-spacing:-0.01em;min-height:100vh;}
+        body{font-family:'Inter',sans-serif;background:{{ $__isDefaultBg ? 'var(--page-bg, linear-gradient(135deg, #f4f8ff 0%, #eef6ff 45%, #fff7e6 100%))' : 'var(--surface)' }};color:var(--text);letter-spacing:-0.01em;min-height:100vh;}
         h1,h2,h3,h4,h5,h6{letter-spacing:-0.025em;font-weight:700;}
         .sidebar-link{transition:all .12s cubic-bezier(.4,0,.2,1);border-left:3px solid transparent}
-        .sidebar-link:hover{background:rgba(255,255,255,.12);color:#fff;border-left-color:rgba(255,255,255,.35);transform:translateX(4px)}
-        .sidebar-link.active{background:rgba(255,255,255,.12);color:var(--primary-text);border-left-color:var(--primary);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
-        .card{background:#ffffff;border-radius:1.35rem;border:1px solid rgba(148,163,184,.18);box-shadow:0 10px 30px -16px rgba(15,23,42,.16)}
+        .sidebar-link:hover{background:linear-gradient(90deg, rgba(255,255,255,.16), rgba(255,255,255,.08));color:#fff;border-left-color:rgba(255,255,255,.35);transform:translateX(4px)}
+        .sidebar-link.active{background:var(--sidebar-active-bg);color:var(--sidebar-active, var(--primary-text));border-left-color:var(--primary);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+        .card{background:var(--surface-card, #ffffff);backdrop-filter:var(--blur-card, blur(16px));-webkit-backdrop-filter:var(--blur-card, blur(16px));border-radius:var(--radius-card, 1.35rem);border:1px solid var(--border, rgba(148,163,184,.22));box-shadow:var(--shadow-card, 0 22px 55px -24px rgba(15,23,42,.24), 0 4px 10px rgba(15,23,42,.05))}
         .card-hover{transition:all .12s cubic-bezier(.4,0,.2,1)}
         .card-hover:active{transform:scale(.98)}
-        @media(min-width:1024px){.card-hover:hover{transform:translateY(-4px);box-shadow:0 22px 44px -16px rgba(15,23,42,.12),0 2px 6px rgba(15,23,42,.04)}}
-        .bottom-nav{background:#ffffff;border-top:1px solid rgba(15,23,42,.08);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -4px 20px -4px rgba(15,23,42,.12);}
-        .bottom-nav-item.active .nav-icon{color:var(--brand-2);transform:scale(1.08)}
-        .bottom-nav-item.active .nav-label{color:var(--brand-2);font-weight:700}
+        @media(min-width:1024px){.card-hover:hover{transform:translateY(-4px);box-shadow:var(--shadow-card-hover, 0 22px 44px -16px rgba(15,23,42,.12),0 2px 6px rgba(15,23,42,.04))}}
+        .bottom-nav{background:rgba(255,255,255,0.90);backdrop-filter:var(--blur-header, blur(24px));-webkit-backdrop-filter:var(--blur-header, blur(24px));border-top:1px solid rgba(15,23,42,.06);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -4px 20px -4px rgba(15,23,42,.12);}
+        .bottom-nav-item.active .nav-icon{color:#2563eb;transform:scale(1.08)}
+        .bottom-nav-item.active .nav-label{color:#2563eb;font-weight:700}
         .bottom-nav-item .nav-icon{color:#64748b;font-size:1.2rem;transition:all .12s}
         .bottom-nav-item .nav-label{color:#64748b;font-size:.62rem;margin-top:3px;transition:all .12s;font-weight:600;}
         ::-webkit-scrollbar{width:5px;height:5px}
-        ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
-        ::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+        ::-webkit-scrollbar-thumb{background:linear-gradient(180deg, var(--brand), #2563eb);border-radius:10px}
+        ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg, #2563eb, var(--brand))}
         input,select,textarea,button{font-size:16px!important;transition:all .16s}
         .drawer{transition:transform .22s cubic-bezier(.4,0,.2,1)}
         [x-cloak]{display:none!important}
-        .btn-gold{background:var(--primary);color:#fff;border:1px solid rgba(255,255,255,.2);transition:all .2s cubic-bezier(.4,0,.2,1)}
-        .btn-gold:hover{background:var(--primary-dark);box-shadow:0 8px 20px -8px rgba(15,23,42,.24);transform:translateY(-1px)}
+        .btn-gold{background:var(--btn-gold-bg);color:#fff;border:1px solid rgba(255,255,255,.2);transition:all .2s cubic-bezier(.4,0,.2,1)}
+        .btn-gold:hover{background:var(--btn-gold-hover);box-shadow:var(--shadow-btn-hover);transform:translateY(-1px)}
         .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-        .input-premium{background:#f8fbff;border:1px solid #dbeafe;border-radius:0.75rem;transition:all .16s;box-shadow:inset 0 2px 4px 0 rgba(15,23,42,.02)}
-        .input-premium:focus{background:#fff;border-color:var(--brand-2);box-shadow:0 0 0 4px rgba(8,145,178,.14),inset 0 1px 2px 0 rgba(15,23,42,.02)}
+        .input-premium{background:var(--surface-input, #f8fbff);border:1px solid var(--border-input, #dbeafe);border-radius:var(--radius-input, 0.75rem);transition:all .16s;box-shadow:inset 0 2px 4px 0 rgba(15,23,42,.02)}
+        .input-premium:focus{background:#fff;border-color:#2563eb;box-shadow:var(--focus-ring, 0 0 0 4px rgba(37,99,235,.14),inset 0 1px 2px 0 rgba(15,23,42,.02))}
         /* ══════════════════════════════════════════════════════════════
            GLOBAL ADMIN UI SYSTEM — real, professional, no AI traces
            All pages inherit these automatically from app.blade.php
@@ -734,7 +739,7 @@
     <div class="px-4 py-5 border-t border-white/5 relative overflow-hidden">
         <div class="absolute inset-0 bg-black/10 pointer-events-none"></div>
         <div class="flex items-center gap-3 px-3 py-2.5 rounded-2xl relative z-10" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08)">
-            <div class="w-10 h-10 rounded-xl bg-gold-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0" style="background:#D4A017;box-shadow:0 4px 10px -2px rgba(212,160,23,.24)">
+            <div class="w-10 h-10 rounded-xl vmvm-avatar-gold flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
                 {{ strtoupper(substr(($staffPortalUser ?? null)?->full_name ?? auth()->user()->full_name ?? 'A', 0, 1)) }}
             </div>
             <div class="flex-1 min-w-0">
@@ -769,7 +774,7 @@
 </aside>
 
 <div class="lg:pl-64 min-h-screen flex flex-col relative z-0">
-    <header class="sticky top-0 z-30 bg-white border-b border-slate-200/70 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.12)]">
+    <header class="vmvm-header sticky top-0 z-30">
         <div class="flex items-center justify-between px-4 py-3 lg:px-6">
             <div class="flex items-center gap-3">
                 <button @click="drawerOpen=true" class="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl bg-gold-50 text-gold-700 active:bg-gold-100" style="background:#fef9c3;color:#78520a">

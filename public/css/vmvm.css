@@ -1,0 +1,320 @@
+/* ============================================================================
+ * vmvm Theme — Extracted from Kingdom Ministerial University College System
+ * ============================================================================
+ * Visual Character / Brightness Profile:
+ *   - High-brightness, airy light-mode canvas with a soft cool-blue to warm-cream
+ *     diagonal gradient (#f4f8ff -> #eef6ff -> #fff7e6)
+ *   - Crisp frosted-white glass cards (96–98% opaque + 16px blur)
+ *   - Deep navy anchor sidebar (#0B1121 -> #151C2C) for strong contrast
+ *   - Warm Amber/Gold (#f59e0b / #D4A017) paired with Royal Blue (#2563eb)
+ *   - Deep Slate ink (#0f172a) for high readability on bright surfaces
+ * ============================================================================
+ * Usage:
+ *   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+ *   <link rel="stylesheet" href="vmvm.css">
+ * ============================================================================ */
+
+:root {
+    /* ── Core Brand & Surface Tokens (Admin Theme) ── */
+    --brand:            #f59e0b;
+    --brand-gold-alt:   #d4a017;
+    --brand-gold-deep:  #b8860b;
+    --brand-yellow:     #facc15;
+    --brand-2:          #2563eb;
+    --brand-2-light:    #3b82f6;
+    --brand-sky:        #38bdf8;
+
+    /* ── Primary / Gold Scale (50–900) ── */
+    --primary-50:       #fef8e8;
+    --primary-100:      #fdeecf;
+    --primary-200:      #fbd88b;
+    --primary-300:      #f6c74b;
+    --primary-400:      #f3af20;
+    --primary-500:      #f59e0b;
+    --primary-600:      #d97706;
+    --primary-700:      #b45309;
+    --primary-800:      #92400e;
+    --primary-900:      #6b2f0b;
+
+    /* ── Bright Canvas & Surfaces ── */
+    --surface:          #f4f8ff;
+    --surface-mid:      #eef6ff;
+    --surface-warm:     #fff7e6;
+    --surface-2:        #ffffff;
+    --surface-card:     linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 255, 0.96));
+    --surface-header:   rgba(255, 255, 255, 0.90);
+    --surface-input:    #f8fbff;
+
+    /* ── Text & Borders ── */
+    --text:             #0f172a;
+    --muted:            #64748b;
+    --border:           rgba(148, 163, 184, 0.22);
+    --border-header:    rgba(226, 232, 240, 0.70);
+    --border-input:     #dbeafe;
+
+    /* ── Dark Anchor Sidebar ── */
+    --sidebar-bg:       linear-gradient(180deg, #0b1121 0%, #151c2c 100%);
+    --sidebar-border:   rgba(255, 255, 255, 0.05);
+    --sidebar-text:     rgba(255, 255, 255, 0.65);
+    --sidebar-active:   #fff3c4;
+    --sidebar-active-bg: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(37, 99, 235, 0.16));
+
+    /* ── Gradients & Brightness Helpers ── */
+    --page-bg:          linear-gradient(135deg, #f4f8ff 0%, #eef6ff 45%, #fff7e6 100%);
+    --btn-gold-bg:      linear-gradient(135deg, #f59e0b 0%, #facc15 45%, #2563eb 100%);
+    --btn-gold-hover:   linear-gradient(135deg, #2563eb 0%, #3b82f6 45%, #f59e0b 100%);
+    --login-bg:         radial-gradient(circle at top left, #fff7d6 0%, #f59e0b 24%, #2563eb 62%, #0f172a 100%);
+
+    /* ── Shadows & Blur ── */
+    --blur-card:        blur(16px);
+    --blur-header:      blur(24px);
+    --shadow-card:      0 22px 55px -24px rgba(15, 23, 42, 0.24), 0 4px 10px rgba(15, 23, 42, 0.05);
+    --shadow-card-hover: 0 22px 44px -16px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+    --shadow-header:    0 6px 24px -12px rgba(15, 23, 42, 0.18);
+    --shadow-btn-hover: 0 10px 28px -8px rgba(37, 99, 235, 0.30);
+    --focus-ring:       0 0 0 4px rgba(37, 99, 235, 0.14), inset 0 1px 2px 0 rgba(15, 23, 42, 0.02);
+
+    /* ── Semantic / Status & KPI Pastel Badges ── */
+    --kpi-gold-bg:      linear-gradient(135deg, #fef9c3, #fef08a);
+    --kpi-gold-ink:     #92680a;
+    --kpi-green-bg:     linear-gradient(135deg, #dcfce7, #bbf7d0);
+    --kpi-green-ink:    #166534;
+    --kpi-blue-bg:      linear-gradient(135deg, #dbeafe, #bfdbfe);
+    --kpi-blue-ink:     #1e40af;
+    --kpi-pink-bg:      linear-gradient(135deg, #fce7f3, #fbcfe8);
+    --kpi-pink-ink:     #9d174d;
+    --kpi-purple-bg:    linear-gradient(135deg, #f3e8ff, #e9d5ff);
+    --kpi-purple-ink:   #6b21a8;
+
+    --alert-ok-bg:      #fef9c3;
+    --alert-ok-border:  #d4a017;
+    --alert-ok-ink:     #78520a;
+
+    --badge-ok-bg:      #dcfce7;
+    --badge-ok-txt:     #166534;
+    --badge-warn-bg:    #fef3c7;
+    --badge-warn-txt:   #92400e;
+    --badge-err-bg:     #fee2e2;
+    --badge-err-txt:    #b91c1c;
+
+    /* ── Typography ── */
+    --font-sans:        'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --radius-card:      1.35rem;
+    --radius-input:     0.75rem;
+}
+
+/* ── Global Reset & Bright Base ─────────────────────────────────────────────── */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: var(--font-sans);
+    background: var(--page-bg);
+    color: var(--text);
+    letter-spacing: -0.01em;
+    min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -0.025em;
+    font-weight: 700;
+}
+
+/* ── Frosted Glass Cards ────────────────────────────────────────────────────── */
+.vmvm-card,
+.card {
+    background: var(--surface-card);
+    backdrop-filter: var(--blur-card);
+    -webkit-backdrop-filter: var(--blur-card);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+}
+
+.vmvm-card-hover,
+.card-hover {
+    transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.vmvm-card-hover:active,
+.card-hover:active {
+    transform: scale(0.98);
+}
+
+@media (min-width: 1024px) {
+    .vmvm-card-hover:hover,
+    .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-card-hover);
+    }
+}
+
+/* ── Dark Navy Anchor Sidebar ───────────────────────────────────────────────── */
+.vmvm-sidebar {
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--sidebar-border);
+}
+
+.sidebar-link {
+    transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+    border-left: 3px solid transparent;
+    color: var(--sidebar-text);
+}
+
+.sidebar-link:hover {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.08));
+    color: #ffffff;
+    border-left-color: rgba(255, 255, 255, 0.35);
+    transform: translateX(4px);
+}
+
+.sidebar-link.active {
+    background: var(--sidebar-active-bg);
+    color: var(--sidebar-active);
+    border-left-color: var(--brand);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.vmvm-avatar-gold {
+    background: linear-gradient(135deg, #d4a017, #b8860b);
+    color: #ffffff;
+    box-shadow: 0 4px 10px -2px rgba(212, 160, 23, 0.40);
+}
+
+/* ── Sticky Glass Header & Mobile Bottom Nav ────────────────────────────────── */
+.vmvm-header {
+    background: var(--surface-header);
+    backdrop-filter: var(--blur-header);
+    -webkit-backdrop-filter: var(--blur-header);
+    border-bottom: 1px solid var(--border-header);
+    box-shadow: var(--shadow-header);
+}
+
+.bottom-nav {
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: var(--blur-header);
+    -webkit-backdrop-filter: var(--blur-header);
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.bottom-nav-item .nav-icon,
+.bottom-nav-item .nav-label {
+    color: var(--muted);
+    transition: all 0.12s;
+}
+
+.bottom-nav-item.active .nav-icon {
+    color: var(--brand-2);
+    transform: scale(1.08);
+}
+
+.bottom-nav-item.active .nav-label {
+    color: var(--brand-2);
+    font-weight: 700;
+}
+
+/* ── Signature Gold-to-Blue Primary Button ──────────────────────────────────── */
+.btn-gold {
+    background: var(--btn-gold-bg);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-gold:hover {
+    background: var(--btn-gold-hover);
+    box-shadow: var(--shadow-btn-hover);
+    transform: translateY(-1px);
+}
+
+/* ── Premium Inputs ─────────────────────────────────────────────────────────── */
+.input-premium {
+    background: var(--surface-input);
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-input);
+    transition: all 0.16s;
+    box-shadow: inset 0 2px 4px 0 rgba(15, 23, 42, 0.02);
+}
+
+.input-premium:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: var(--brand-2);
+    box-shadow: var(--focus-ring);
+}
+
+/* ── Gold-to-Blue Scrollbar ─────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--brand), var(--brand-2));
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--brand-2), var(--brand));
+}
+
+/* ── Login Screen Glass Theme ───────────────────────────────────────────────── */
+.vmvm-login-bg {
+    background: var(--login-bg);
+    min-height: 100vh;
+}
+
+.vmvm-login-glass {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 1.5rem;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 30px 60px -18px rgba(15, 23, 42, 0.45);
+}
+
+/* ── Student Portal Warm Light Mode (Optional Variant) ──────────────────────── */
+[data-theme="portal-light"] {
+    --bg:           #f5f0e8;
+    --surface:      #ffffff;
+    --surface2:     #fffbf0;
+    --border:       #fef3c7;
+    --text:         #111827;
+    --text-muted:   #6b7280;
+    --text-sub:     #78350f;
+    --accent:       #fbbf24;
+    --accent2:      #f59e0b;
+    --accent-dark:  #d4a017;
+    --accent-text:  #111827;
+    --hero-bg:      linear-gradient(135deg, #fef9c3 0%, #fde047 100%);
+    --header-bg:    linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    --sidebar-bg:   rgba(11, 17, 33, 0.92);
+    --card-shadow:  0 4px 12px rgba(0, 0, 0, 0.06);
+    --portal-dim-bg: rgba(245, 240, 232, 0.75);
+}
+
+/* ── Student Portal Dark Mode (Optional Variant) ────────────────────────────── */
+[data-theme="dark"] {
+    --bg:           #0f1117;
+    --surface:      #1a1d27;
+    --surface2:     #22263a;
+    --border:       #2e3347;
+    --text:         #e2e8f0;
+    --text-muted:   #94a3b8;
+    --text-sub:     #fbbf24;
+    --accent:       #6366f1;
+    --accent2:      #4f46e5;
+    --accent-dark:  #818cf8;
+    --accent-text:  #ffffff;
+    --hero-bg:      linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+    --header-bg:    linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+    --sidebar-bg:   rgba(10, 10, 20, 0.97);
+    --card-shadow:  0 4px 16px rgba(0, 0, 0, 0.40);
+    --badge-ok-bg:  #14532d; --badge-ok-txt:   #86efac;
+    --badge-warn-bg:#451a03; --badge-warn-txt: #fcd34d;
+    --badge-err-bg: #450a0a; --badge-err-txt:  #fca5a5;
+    --progress-bg:  #2e3347;
+    --portal-dim-bg: rgba(15, 17, 23, 0.82);
+}

@@ -7,13 +7,14 @@
     {{-- No Tailwind CDN: corporate/ad-block often blocks cdn.tailwindcss.com on desktop while mobile works --}}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/vmvm.css') }}">
     <style>
         *, *::before, *::after { box-sizing: border-box; }
         body {
             margin: 0;
             min-height: 100vh;
             font-family: 'Inter', sans-serif;
-            background: #f8fafc;
+            background: var(--login-bg, radial-gradient(circle at top left, #fff7d6 0%, #f59e0b 24%, #2563eb 62%, #0f172a 100%));
             display: flex;
             align-items: center;
             justify-content: center;
@@ -62,8 +63,8 @@
         .input-field { width: 100%; padding: 0.75rem 0.875rem 0.75rem 2.5rem; border-radius: 0.75rem; font-size: 0.9rem; line-height: 1.3; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.1); color: #fff; transition: background 0.16s, border-color 0.16s, box-shadow 0.16s; }
         .input-field::placeholder { color: rgba(255,255,255,0.4); }
         .input-field:focus { outline: none; background: rgba(255,255,255,0.15); border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.2); }
-        .btn-primary { width: 100%; margin-top: 0.375rem; padding: 0.75rem 0.875rem; border: none; border-radius: 0.75rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; color: #fff; cursor: pointer; background: #f59e0b; transition: transform 0.16s, box-shadow 0.16s, background 0.16s; }
-        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(37,99,235,0.35); }
+        .btn-primary { width: 100%; margin-top: 0.375rem; padding: 0.75rem 0.875rem; border: none; border-radius: 0.75rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; color: #fff; cursor: pointer; background: var(--btn-gold-bg, linear-gradient(135deg, #f59e0b 0%, #facc15 45%, #2563eb 100%)); transition: transform 0.16s, box-shadow 0.16s, background 0.16s; }
+        .btn-primary:hover { background: var(--btn-gold-hover, linear-gradient(135deg, #2563eb 0%, #3b82f6 45%, #f59e0b 100%)); transform: translateY(-1px); box-shadow: 0 10px 28px rgba(37,99,235,0.35); }
         .footer-note { text-align: center; color: rgba(255,255,255,0.28); font-size: 0.7rem; margin-top: 1rem; }
     </style>
 </head>
