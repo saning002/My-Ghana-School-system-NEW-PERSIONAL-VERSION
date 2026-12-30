@@ -195,10 +195,30 @@ class FeeReminderService
         return $this->sendSmsAfricasTalking($phone, $message);
     }
 
+    private function resolveSenderId(string $fallback): string
+    {
+        try {
+            if (app()->bound('tenant')) {
+                $tenantSender = trim((string) (app('tenant')->sms_sender_id ?? ''));
+                if ($tenantSender !== '') {
+                    return substr($tenantSender, 0, 11);
+                }
+            }
+            $settingSender = trim((string) \App\Models\Setting::get('sms_sender_id', ''));
+            if ($settingSender !== '') {
+                return substr($settingSender, 0, 11);
+            }
+        } catch (\Throwable $e) {
+            // Fall back to global env sender ID
+        }
+
+        return $fallback;
+    }
+
     private function sendSmsArkesel(string $phone, string $message): array
     {
         $apiKey   = env('ARKESEL_API_KEY', '');
-        $senderId = env('ARKESEL_SENDER_ID', 'SchoolAlert');
+        $senderId = $this->resolveSenderId((string) env('ARKESEL_SENDER_ID', 'SchoolAlert'));
 
         if (empty($apiKey)) {
             return ['status' => 'failed', 'error' => 'Arkesel API key not configured'];
@@ -250,7 +270,7 @@ class FeeReminderService
     {
         $username = config('services.africastalking.username', env('AT_USERNAME', ''));
         $apiKey   = config('services.africastalking.api_key', env('AT_API_KEY', ''));
-        $senderId = config('services.africastalking.sender_id', env('AT_SENDER_ID', ''));
+        $senderId = $this->resolveSenderId((string) config('services.africastalking.sender_id', env('AT_SENDER_ID', '')));
 
         if (empty($username) || empty($apiKey)) {
             return ['status' => 'failed', 'error' => 'Africa\'s Talking credentials not configured'];

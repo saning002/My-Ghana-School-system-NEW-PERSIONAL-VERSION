@@ -105,12 +105,32 @@ class SmsService
         return ['available' => true];
     }
 
+    private function resolveSenderId(string $fallback): string
+    {
+        try {
+            if (app()->bound('tenant')) {
+                $tenantSender = trim((string) (app('tenant')->sms_sender_id ?? ''));
+                if ($tenantSender !== '') {
+                    return substr($tenantSender, 0, 11);
+                }
+            }
+            $settingSender = trim((string) \App\Models\Setting::get('sms_sender_id', ''));
+            if ($settingSender !== '') {
+                return substr($settingSender, 0, 11);
+            }
+        } catch (\Throwable $e) {
+            // Fall back to global env sender ID
+        }
+
+        return $fallback;
+    }
+
     // ── Private: Arkesel ──────────────────────────────────────────────────────
 
     private function sendArkesel(string $phone, string $message): array
     {
         $apiKey   = env('ARKESEL_API_KEY', '');
-        $senderId = env('ARKESEL_SENDER_ID', 'SchoolAlert');
+        $senderId = $this->resolveSenderId((string) env('ARKESEL_SENDER_ID', 'SchoolAlert'));
 
         try {
             $response = Http::withHeaders(['api-key' => $apiKey])
@@ -145,7 +165,7 @@ class SmsService
     {
         $username = env('AT_USERNAME', '');
         $apiKey   = env('AT_API_KEY', '');
-        $senderId = env('AT_SENDER_ID', '');
+        $senderId = $this->resolveSenderId((string) env('AT_SENDER_ID', ''));
 
         try {
             $data = ['username' => $username, 'to' => $phone, 'message' => $message];

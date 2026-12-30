@@ -18,6 +18,7 @@ class Tenant extends Model
         'plan_id', 'status', 'trial_ends_at', 'subscription_ends_at',
         'backup_frequency', 'last_backup_at', 'notes',
         'modules_json', 'theme_json', 'custom_domain',
+        'sms_sender_id', 'report_card_template', 'custom_report_card_html',
         // Cloudinary per school
         'cloudinary_cloud_name', 'cloudinary_api_key', 'cloudinary_api_secret',
         // Backblaze B2 per school

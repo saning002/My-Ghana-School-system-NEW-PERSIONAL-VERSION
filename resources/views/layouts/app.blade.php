@@ -121,7 +121,7 @@
         .btn-gold:hover { background: var(--btn-gold-hover, linear-gradient(135deg, #2563eb 0%, #3b82f6 45%, var(--brand) 100%)) !important; filter: brightness(1.03); }
         .sidebar-link.active { background: var(--sidebar-active-bg, rgba(255,255,255,.12)) !important; border-left-color: var(--brand) !important; }
         *{-webkit-tap-highlight-color:transparent}
-        body{font-family:'Inter',sans-serif;background:{{ $__isDefaultBg ? 'var(--page-bg, linear-gradient(135deg, #f4f8ff 0%, #eef6ff 45%, #fff7e6 100%))' : 'var(--surface)' }};color:var(--text);letter-spacing:-0.01em;min-height:100vh;}
+        body{font-family:'Inter',sans-serif;background:{{ $__isDefaultBg ? 'var(--page-bg, linear-gradient(135deg, #ffffff 0%, #f9fbff 50%, #fffdf7 100%))' : 'var(--surface)' }};color:var(--text);letter-spacing:-0.01em;min-height:100vh;}
         h1,h2,h3,h4,h5,h6{letter-spacing:-0.025em;font-weight:700;}
         .sidebar-link{transition:all .12s cubic-bezier(.4,0,.2,1);border-left:3px solid transparent}
         .sidebar-link:hover{background:linear-gradient(90deg, rgba(255,255,255,.16), rgba(255,255,255,.08));color:#fff;border-left-color:rgba(255,255,255,.35);transform:translateX(4px)}

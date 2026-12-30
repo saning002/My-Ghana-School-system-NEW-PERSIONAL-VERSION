@@ -4,11 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Portal — {{ $schoolName ?? 'School' }}</title>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @php
-        $th = ['primary'=>'#e9a422','secondary'=>'#0a1f44','navBg'=>'#0a1f44'];
-        try { $th = array_merge($th, \App\Models\Website\SiteSetting::instance()->websiteTheme ?? []); } catch (\Throwable $e) {}
+        $th = $loginTheme ?? ['primary'=>'#e9a422','secondary'=>'#0a1f44','navBg'=>'#0a1f44'];
         $bg1 = $th['secondary']; $bg2 = $th['navBg']; $accent = $th['primary'];
     @endphp
     <style>

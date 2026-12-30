@@ -208,20 +208,24 @@ class ExamController extends Controller
         $attempt = $request->filled('attempt') ? (int) $request->attempt : 1;
 
         try {
-            $data = $this->reportCardService->generate($student, $program, $attempt);
+            $data = \Illuminate\Support\Facades\Cache::remember(
+                "rc_{$student->id}_{$program->id}_{$attempt}", 600,
+                fn() => $this->reportCardService->generate($student, $program, $attempt)
+            );
         } catch (\Throwable $e) {
             \Log::error('Admin exam report generation failed', ['exception' => $e->getMessage()]);
             return response('Unable to generate report card. Please try again later.', 500);
         }
 
-        $data['logoBase64']  = ReportCardPdfAssets::logoBase64();
+        $logoBase64          = ReportCardPdfAssets::logoBase64();
+        $data['logoBase64']  = $logoBase64;
         $data['photoBase64'] = ReportCardPdfAssets::studentPhotoBase64($student);
 
         // School meta for header
         $data['schoolName']     = \App\Models\Setting::get('school_name',     config('app.name', 'School'));
         $data['schoolSubtitle'] = \App\Models\Setting::get('school_subtitle', '');
         $data['schoolAddress']  = \App\Models\Setting::get('school_address',  '');
-        $data['siteLogoData']   = \App\Support\ReportCardPdfAssets::logoBase64();
+        $data['siteLogoData']   = $logoBase64;
 
         // Attendance for this student/program
         try {
@@ -285,15 +289,7 @@ class ExamController extends Controller
 
             $filename = 'report_card_' . str_replace(['/', '\\', ' '], '-', $student->student_id) . '_' . \Str::slug($program->name) . '.pdf';
 
-            // Pick template based on school setting
-            $templateKey = \App\Models\Setting::get('report_card_template', 'standard');
-            $templateView = match($templateKey) {
-                'basic' => 'pdf.report_card_basic',
-                'jhs'   => 'pdf.report_card_jhs',
-                default => 'pdf.report_card',
-            };
-
-            $pdf = Pdf::loadView($templateView, $data)->setPaper('a4', 'portrait');
+            $pdf = \App\Support\ReportCardTemplateResolver::loadPdf($data, 'pdf.report_card', 'a4', 'portrait');
 
             if ($request->input('mode') === 'print' || $request->has('print')) {
                 return $pdf->stream($filename);
@@ -416,13 +412,47 @@ class ExamController extends Controller
             $period = \App\Models\AcademicSession::activePeriod();
         } catch (\Throwable $e) {}
 
+        $studentIds = $request->student_ids;
+        $studentsById = Student::with(['user', 'churchBranch', 'program'])
+            ->whereIn('id', $studentIds)
+            ->get()
+            ->keyBy('id');
+
+        // Batch-load attendance, student reports, and attribute ratings in 3 queries (no N+1)
+        $attendanceByStudent = collect();
+        try {
+            $attQ = \App\Models\Attendance::whereIn('student_id', $studentIds)
+                ->where('program_id', $program->id);
+            if ($period) $attQ->where('academic_period_id', $period->id);
+            $attendanceByStudent = $attQ->get()->groupBy('student_id');
+        } catch (\Throwable $e) {}
+
+        $reportsByStudent = collect();
+        $ratingsByReportId = collect();
+        try {
+            $reportsByStudent = \App\Models\StudentReport::whereIn('student_id', $studentIds)
+                ->where('program_id', $program->id)
+                ->where('attempt', $attempt)
+                ->get()
+                ->keyBy('student_id');
+            $reportIds = $reportsByStudent->pluck('id')->all();
+            if (!empty($reportIds)) {
+                $ratingsByReportId = \App\Models\StudentReportAttribute::whereIn('student_report_id', $reportIds)
+                    ->get()
+                    ->groupBy('student_report_id');
+            }
+        } catch (\Throwable $e) {}
+
         $cards = [];
-        foreach ($request->student_ids as $studentId) {
-            $student = Student::with(['user', 'churchBranch', 'program'])->find($studentId);
+        foreach ($studentIds as $studentId) {
+            $student = $studentsById->get($studentId);
             if (! $student) continue;
 
             try {
-                $data = $this->reportCardService->generate($student, $program, $attempt);
+                $data = \Illuminate\Support\Facades\Cache::remember(
+                    "rc_{$student->id}_{$program->id}_{$attempt}", 600,
+                    fn() => $this->reportCardService->generate($student, $program, $attempt)
+                );
                 $data['logoBase64']     = $logoBase64;
                 $data['photoBase64']    = ReportCardPdfAssets::studentPhotoBase64($student);
                 $data['schoolName']     = $schoolName;
@@ -433,49 +463,24 @@ class ExamController extends Controller
                 $data['attrDefs']       = $attrDefs;
 
                 // Attendance for this student/program
-                try {
-                    $attQ = \App\Models\Attendance::where('student_id', $student->id)
-                                ->where('program_id', $program->id);
-                    if ($period) $attQ->where('academic_period_id', $period->id);
-                    $attRecs = $attQ->get();
-                    $data['school_days']   = $attRecs->pluck('date')->unique()->count();
-                    $data['present_days']  = $attRecs->where('status','present')->count();
-                    $data['absent_days']   = $attRecs->where('status','absent')->count();
-                } catch (\Throwable $e) {
-                    $data['school_days']  = null;
-                    $data['present_days'] = null;
-                }
+                $attRecs = $attendanceByStudent->get($student->id, collect());
+                $data['school_days']   = $attRecs->isNotEmpty() ? $attRecs->pluck('date')->unique()->count() : null;
+                $data['present_days']  = $attRecs->isNotEmpty() ? $attRecs->where('status', 'present')->count() : null;
+                $data['absent_days']   = $attRecs->isNotEmpty() ? $attRecs->where('status', 'absent')->count() : null;
 
                 // Conduct & remarks from student report
-                $rpt = null;
-                try {
-                    $rpt = \App\Models\StudentReport::where('student_id', $student->id)
-                        ->where('program_id', $program->id)
-                        ->where('attempt', $attempt)
-                        ->first();
-                    $data['conduct_value']         = $rpt->conduct        ?? '';
-                    $data['attitude_value']        = $rpt->attitude       ?? '';
-                    $data['interest_value']        = $rpt->interest       ?? '';
-                    $data['class_teacher_remark']  = $rpt->class_teacher_remark ?? '';
-                    $data['head_teacher_remark']   = $rpt->head_teacher_remark  ?? '';
-                    $data['promoted_to']           = $rpt->promoted_to    ?? '';
-                } catch (\Throwable $e) {
-                    $data['conduct_value']        = '';
-                    $data['attitude_value']       = '';
-                    $data['interest_value']       = '';
-                    $data['class_teacher_remark'] = '';
-                    $data['head_teacher_remark']  = '';
-                    $data['promoted_to']          = '';
-                }
+                $rpt = $reportsByStudent->get($student->id);
+                $data['conduct_value']         = $rpt->conduct        ?? '';
+                $data['attitude_value']        = $rpt->attitude       ?? '';
+                $data['interest_value']        = $rpt->interest       ?? '';
+                $data['class_teacher_remark']  = $rpt->class_teacher_remark ?? '';
+                $data['head_teacher_remark']   = $rpt->head_teacher_remark  ?? '';
+                $data['promoted_to']           = $rpt->promoted_to    ?? '';
 
                 // Student ratings
-                $studentRatings = collect();
-                try {
-                    if ($rpt) {
-                        $studentRatings = \App\Models\StudentReportAttribute::where('student_report_id', $rpt->id)->get()->keyBy('attribute_definition_id');
-                    }
-                } catch (\Throwable $e) {}
-                $data['studentRatings'] = $studentRatings;
+                $data['studentRatings'] = $rpt
+                    ? $ratingsByReportId->get($rpt->id, collect())->keyBy('attribute_definition_id')
+                    : collect();
 
                 $cards[] = $data;
             } catch (\Throwable $e) {

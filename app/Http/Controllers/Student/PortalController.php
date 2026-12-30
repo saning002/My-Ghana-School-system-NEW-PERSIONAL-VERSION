@@ -50,10 +50,15 @@ class PortalController extends Controller
             }
         } catch (\Throwable $e) { /* non-critical */ }
 
-        // ── School branding — cached 5 min ──────────────────────────────────
+        // ── School branding + theme — cached 5 min ──────────────────────────
         $tenantSlug = session('tenant_slug', 'default');
         $branding   = \Illuminate\Support\Facades\Cache::remember('portal_branding_' . $tenantSlug, 300, function () {
             $rawLogo = Setting::get('site_logo_url', '');
+            $theme   = ['primary' => '#e9a422', 'secondary' => '#0a1f44', 'navBg' => '#0a1f44'];
+            try {
+                $theme = array_merge($theme, \App\Models\Website\SiteSetting::instance()->websiteTheme ?? []);
+            } catch (\Throwable $e) {}
+
             return [
                 'schoolName'     => Setting::get('school_name', config('app.name', 'School')),
                 'schoolSubtitle' => Setting::get('school_subtitle', ''),
@@ -62,16 +67,18 @@ class PortalController extends Controller
                         ? $rawLogo
                         : \Illuminate\Support\Facades\Storage::disk('public')->url($rawLogo))
                     : null,
+                'loginTheme'     => $theme,
             ];
         });
 
         $schoolName     = $branding['schoolName'];
         $schoolSubtitle = $branding['schoolSubtitle'];
         $siteLogoUrl    = $branding['siteLogoUrl'];
+        $loginTheme     = $branding['loginTheme'];
 
         return view('portal.login', compact(
             'portalOpen', 'portalMessage',
-            'schoolName', 'schoolSubtitle', 'siteLogoUrl'
+            'schoolName', 'schoolSubtitle', 'siteLogoUrl', 'loginTheme'
         ));
     }
 
@@ -246,17 +253,20 @@ class PortalController extends Controller
         ]);
 
         // ── Active session (cached 5 min) ──────────────────────────────────
-        $activePeriod    = \Illuminate\Support\Facades\Cache::remember('active_period', 120, fn() => \App\Models\AcademicPeriod::where('is_active', true)->first());
+        $tenantSlug      = session('tenant_slug', 'default');
+        $activePeriod    = \Illuminate\Support\Facades\Cache::remember("active_period_{$tenantSlug}", 120, fn() => \App\Models\AcademicPeriod::with('session')->where('is_active', true)->first());
         $activeSession   = $activePeriod?->session ?? null;
         $activeSessionId = $activeSession?->id ?? null;
 
         $selectedSessionId = request()->query('session_id', $activeSessionId);
-        $selectedSession   = $selectedSessionId ? \App\Models\AcademicSession::find($selectedSessionId) : $activeSession;
+        $selectedSession   = $selectedSessionId
+            ? \Illuminate\Support\Facades\Cache::remember("session_{$tenantSlug}_{$selectedSessionId}", 300, fn() => \App\Models\AcademicSession::find($selectedSessionId))
+            : $activeSession;
         $selectedSession   = $selectedSession ?? $activeSession;
         $selectedSessionId = $selectedSession?->id ?? null;
 
         // All sessions (cached 5 min — rarely changes)
-        $allSessions = \Illuminate\Support\Facades\Cache::remember('all_sessions', 300, fn() => \App\Models\AcademicSession::orderByDesc('id')->get());
+        $allSessions = \Illuminate\Support\Facades\Cache::remember("all_sessions_{$tenantSlug}", 300, fn() => \App\Models\AcademicSession::orderByDesc('id')->get());
 
         // ── Exam scores — only load IDs+program_id+attempt (not all columns) ─
         $examScoreQuery = ExamScore::where('student_id', $student->id);
@@ -281,20 +291,18 @@ class PortalController extends Controller
             $student->load(['attendances' => fn($q) => $q->with('course:id,name,code')]);
         }
 
-        // ── Fees — always use FeeCalculationService (reliable across all setups) ──
-        // TermFeeService requires a term_fee_bill to exist for the session;
-        // FeeCalculationService correctly picks branch-specific program fees.
+        // ── Fees — cached 2 min per student for instant first dashboard load ──
         try {
-            $fees = $this->feeService->calculate($student);
+            $fees = \Illuminate\Support\Facades\Cache::remember("portal_fees_{$tenantSlug}_{$student->id}", 120, fn() => $this->feeService->calculate($student));
         } catch (\Throwable $e) {
             $fees = ['program_total'=>0,'exam_total'=>0,'total'=>0,'paid'=>0,'balance'=>0,'is_owing'=>false,'is_paid'=>true];
         }
 
-        // ── Report card preview — only generate if scores exist ────────────
+        // ── Report card preview — cached 10 min (shared with reportCard()) ─
         $latestScore       = (clone $examScoreQuery)->latest('id')->first();
         $mostRecentProgram = $latestScore
             ? $programs->firstWhere('id', $latestScore->program_id)
-            : $programs->sortByDesc('sequence')->first();
+            : null;
 
         $reportCardPreview = null;
         $previewAttempt    = 1;
@@ -305,7 +313,10 @@ class PortalController extends Controller
                 $attemptQuery->where('academic_session_id', $selectedSessionId);
             }
             $previewAttempt    = $attemptQuery->max('attempt') ?? 1;
-            $reportCardPreview = $this->reportCardService->generate($student, $mostRecentProgram, $previewAttempt);
+            $reportCardPreview = \Illuminate\Support\Facades\Cache::remember(
+                "rc_{$student->id}_{$mostRecentProgram->id}_{$previewAttempt}", 600,
+                fn() => $this->reportCardService->generate($student, $mostRecentProgram, $previewAttempt)
+            );
         }
 
         // ── CGPA (cached per student, 5 min) ───────────────────────────────
@@ -332,9 +343,13 @@ class PortalController extends Controller
             ->latest()->limit(20)->get();
         $unreadCount = $notifications->where('is_read', false)->count();
 
-        // ── Portal settings (cached) ───────────────────────────────────────
-        $portalMode  = \App\Models\Setting::get('portal_mode',  'university');
-        $portalTheme = \App\Models\Setting::get('portal_theme', 'gold');
+        // ── Portal settings (cached 5 min) ─────────────────────────────────
+        $portalSettings = \Illuminate\Support\Facades\Cache::remember("portal_settings_{$tenantSlug}", 300, fn() => [
+            'mode'  => \App\Models\Setting::get('portal_mode', 'university'),
+            'theme' => \App\Models\Setting::get('portal_theme', 'gold'),
+        ]);
+        $portalMode  = $portalSettings['mode'];
+        $portalTheme = $portalSettings['theme'];
 
         return view('portal.dashboard', compact(
             'student', 'fees', 'programs', 'reportCardPreview', 'previewAttempt',
@@ -406,16 +421,9 @@ class PortalController extends Controller
                 ->with('error', 'No scores are available yet. PDF cannot be generated.');
         }
 
-        // ── Use same assets as admin PDF — cache logo for 10 min to avoid re-fetching ─
-        $data['logoBase64']  = \Illuminate\Support\Facades\Cache::remember(
-            'report_logo_b64_' . session('tenant_slug', 'default'), 600,
-            fn() => \App\Services\ReportCardPdfAssets::logoBase64()
-        );
-        // Cache student photo base64 for 10 min — avoids Cloudinary HTTP fetch on every PDF
-        $data['photoBase64'] = \Illuminate\Support\Facades\Cache::remember(
-            'student_photo_b64_' . $student->id, 600,
-            fn() => \App\Services\ReportCardPdfAssets::studentPhotoBase64($student)
-        );
+        // ── Use same assets as admin PDF (already cached in ReportCardPdfAssets) ─
+        $data['logoBase64']  = \App\Support\ReportCardPdfAssets::logoBase64();
+        $data['photoBase64'] = \App\Support\ReportCardPdfAssets::studentPhotoBase64($student);
 
         // ── School info (same as admin PDF) ─────────────────────────────────
         $data['schoolName']     = \App\Models\Setting::get('school_name',    config('app.name'));
@@ -425,25 +433,11 @@ class PortalController extends Controller
         $data['schoolEmail']    = \App\Models\Setting::get('school_email',    '');
         $data['siteLogoUrl']    = \App\Models\Setting::get('site_logo_url',   '');
 
-        // ── Template — use same logic as admin ExamController::pdf() ────────
-        $templateSetting = \App\Models\Setting::get('report_card_template', 'standard');
-        $gradingPreset   = \App\Models\Setting::get('grading_preset', 'ghana_standard');
-        $templateMap = [
-            'basic' => 'pdf.report_card_basic',
-            'jhs'   => 'pdf.report_card_jhs',
-        ];
-        // Auto-pick jhs template for JHS grading preset if no explicit override
-        if (!isset($templateMap[$templateSetting]) && $gradingPreset === 'jhs') {
-            $templateView = 'pdf.report_card_jhs';
-        } else {
-            $templateView = $templateMap[$templateSetting] ?? 'pdf.report_card';
-        }
-
         try {
             @ini_set('memory_limit', '256M');
             @set_time_limit(120);
 
-            $html = view($templateView, $data)->render();
+            $html = \App\Support\ReportCardTemplateResolver::renderHtml($data, 'pdf.report_card');
 
             $fontDir = sys_get_temp_dir() . '/dompdf_fonts';
             if (!is_dir($fontDir)) @mkdir($fontDir, 0755, true);

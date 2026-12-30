@@ -16,41 +16,43 @@ class ReportCardPdfAssets
 {
     public static function logoBase64(): ?string
     {
-        // 1. First priority: admin's custom logo from Settings table (set via admin settings)
-        try {
-            if (Schema::hasTable('settings')) {
-                $customLogo = Setting::get('site_logo_url');
-                if ($customLogo) {
-                    $result = self::resolveLogoPath($customLogo);
-                    if ($result) return $result;
+        $slug = session('tenant_slug', 'default');
+        return \Illuminate\Support\Facades\Cache::remember("pdf_logo_b64_{$slug}", 1800, function () {
+            // 1. First priority: admin's custom logo from Settings table (set via admin settings)
+            try {
+                if (Schema::hasTable('settings')) {
+                    $customLogo = Setting::get('site_logo_url');
+                    if ($customLogo) {
+                        $result = self::resolveLogoPath($customLogo);
+                        if ($result) return $result;
+                    }
                 }
+            } catch (\Throwable $e) {
+                // Fall through if Settings table/column missing
             }
-        } catch (\Throwable $e) {
-            // Fall through if Settings table/column missing
-        }
 
-        // 2. Second priority: Website SiteSetting logo (set via website settings)
-        try {
-            if (Schema::hasTable('site_settings')) {
-                $siteSetting = \App\Models\Website\SiteSetting::instance();
-                $siteLogoPath = $siteSetting->logo_path ?? null;
-                if ($siteLogoPath) {
-                    $result = self::resolveLogoPath($siteLogoPath);
-                    if ($result) return $result;
+            // 2. Second priority: Website SiteSetting logo (set via website settings)
+            try {
+                if (Schema::hasTable('site_settings')) {
+                    $siteSetting = \App\Models\Website\SiteSetting::instance();
+                    $siteLogoPath = $siteSetting->logo_path ?? null;
+                    if ($siteLogoPath) {
+                        $result = self::resolveLogoPath($siteLogoPath);
+                        if ($result) return $result;
+                    }
+                    // Also check logo_url property (computed attribute)
+                    $logoUrl = $siteSetting->logo_url ?? null;
+                    if ($logoUrl) {
+                        $result = self::resolveLogoPath($logoUrl);
+                        if ($result) return $result;
+                    }
                 }
-                // Also check logo_url property (computed attribute)
-                $logoUrl = $siteSetting->logo_url ?? null;
-                if ($logoUrl) {
-                    $result = self::resolveLogoPath($logoUrl);
-                    if ($result) return $result;
-                }
+            } catch (\Throwable $e) {
+                // Fall through
             }
-        } catch (\Throwable $e) {
-            // Fall through
-        }
 
-        // 3. Final fallback: default public logos (removed per user request - no hardcoded logos)
-        return null;
+            return null;
+        });
     }
 
     /**
@@ -124,31 +126,37 @@ class ReportCardPdfAssets
         }
 
         $raw = $student->photo;
+        $cacheKey = 'pdf_photo_b64_' . $student->id . '_' . md5($raw);
 
-        // External URL — fetch the image content directly
-        if (filter_var($raw, FILTER_VALIDATE_URL)) {
-            try {
-                $content = @file_get_contents($raw);
-                if ($content === false || strlen($content) === 0) {
+        return \Illuminate\Support\Facades\Cache::remember($cacheKey, 1800, function () use ($raw) {
+            // External URL — fetch with tight 3s timeout
+            if (filter_var($raw, FILTER_VALIDATE_URL)) {
+                try {
+                    $context = stream_context_create([
+                        'http' => ['timeout' => 3, 'ignore_errors' => true],
+                        'ssl'  => ['verify_peer' => false, 'verify_peer_name' => false],
+                    ]);
+                    $content = @file_get_contents($raw, false, $context);
+                    if ($content === false || strlen($content) === 0) {
+                        return null;
+                    }
+                    $finfo = new \finfo(FILEINFO_MIME_TYPE);
+                    $mime  = $finfo->buffer($content) ?: 'image/jpeg';
+                    return 'data:' . $mime . ';base64,' . base64_encode($content);
+                } catch (\Throwable $e) {
                     return null;
                 }
-                // Detect mime from content
-                $finfo = new \finfo(FILEINFO_MIME_TYPE);
-                $mime  = $finfo->buffer($content) ?: 'image/jpeg';
-                return 'data:' . $mime . ';base64,' . base64_encode($content);
-            } catch (\Throwable $e) {
+            }
+
+            $abs = self::resolveAbsPath($raw);
+
+            if (! $abs || ! File::exists($abs) || ! is_readable($abs)) {
                 return null;
             }
-        }
 
-        $abs = self::resolveAbsPath($raw);
-
-        if (! $abs || ! File::exists($abs) || ! is_readable($abs)) {
-            return null;
-        }
-
-        $mime = @mime_content_type($abs) ?: 'image/jpeg';
-        return 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($abs));
+            $mime = @mime_content_type($abs) ?: 'image/jpeg';
+            return 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($abs));
+        });
     }
 
     /**

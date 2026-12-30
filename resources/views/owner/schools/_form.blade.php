@@ -28,6 +28,11 @@
                         <div class="form-text">Optional. School's own domain. They must point a CNAME to this server.</div>
                     </div>
                     <div class="col-md-4">
+                        <label class="form-label fw-semibold">SMS Sender ID</label>
+                        <input type="text" name="sms_sender_id" maxlength="11" class="form-control" value="{{ old('sms_sender_id', $t->sms_sender_id ?? '') }}" placeholder="e.g. MySchool">
+                        <div class="form-text">Optional (max 11 chars). Overrides the default SMS sender name for this school.</div>
+                    </div>
+                    <div class="col-md-4">
                         <label class="form-label fw-semibold">Phone</label>
                         <input type="text" name="phone" class="form-control" value="{{ old('phone', $t->phone ?? '') }}">
                     </div>
@@ -94,6 +99,31 @@
                         </label>
                         <input type="password" name="db_password" class="form-control @error('db_password') is-invalid @enderror" autocomplete="new-password" {{ !$t ? 'required' : '' }}>
                         @error('db_password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="owner-card mb-4">
+            <div class="card-header">Report Card Template Design</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Report Card Template</label>
+                        @php $tpl = old('report_card_template', $t->report_card_template ?? ''); @endphp
+                        <select name="report_card_template" id="ownerReportTplSelect" class="form-select" onchange="document.getElementById('customReportHtmlWrap').style.display = this.value === 'custom' ? 'block' : 'none';">
+                            <option value="" {{ $tpl === '' ? 'selected' : '' }}>Use School Setting (Default)</option>
+                            <option value="standard" {{ $tpl === 'standard' ? 'selected' : '' }}>Standard GES Terminal</option>
+                            <option value="basic" {{ $tpl === 'basic' ? 'selected' : '' }}>Basic / Primary School</option>
+                            <option value="jhs" {{ $tpl === 'jhs' ? 'selected' : '' }}>JHS / BECE Style</option>
+                            <option value="custom" {{ $tpl === 'custom' ? 'selected' : '' }}>Custom School Design (HTML / Blade)</option>
+                        </select>
+                        <div class="form-text">Assign a dedicated report card layout for this school.</div>
+                    </div>
+                    <div class="col-12" id="customReportHtmlWrap" style="display: {{ $tpl === 'custom' ? 'block' : 'none' }};">
+                        <label class="form-label fw-semibold">Custom Report Card HTML / Blade Template</label>
+                        <textarea name="custom_report_card_html" class="form-control font-monospace" rows="10" style="font-size:0.8rem;" placeholder="Paste custom HTML/Blade report card template here (uses $student, $program, $data, $schoolName, $siteLogoData, etc.)...">{{ old('custom_report_card_html', $t->custom_report_card_html ?? '') }}</textarea>
+                        <div class="form-text">Rendered with Blade for this school's single &amp; portal PDF downloads. You can also place a file at <code>resources/views/pdf/tenants/{slug}/report_card.blade.php</code>.</div>
                     </div>
                 </div>
             </div>
