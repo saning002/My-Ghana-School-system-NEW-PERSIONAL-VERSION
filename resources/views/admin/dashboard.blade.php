@@ -106,7 +106,7 @@
 }
 .kpi-lbl {
     font-size:.7rem; font-weight:700;
-    text-transform:uppercase; letter-spacing:.09em; color:#94a3b8;
+    text-transform:uppercase; letter-spacing:.09em; color:#64748b;
     position:relative; z-index:1;
 }
 .kpi-badge {
@@ -145,25 +145,26 @@
     color: var(--brand);
 }
 
-/* ── Fee gradient cards ───────────────────────────────────── */
+/* ── Fee gradient cards (Light Pastel) ────────────────────── */
 .fee-card {
     border-radius:1.25rem;
     padding:1.6rem 1.7rem;
     position:relative; overflow:hidden;
-    border:1px solid rgba(255,255,255,.15);
-    box-shadow:0 8px 32px rgba(0,0,0,.14);
-    color:#fff;
+    border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 6px 22px -10px rgba(15,23,42,.10);
+    color:#0f172a;
 }
 .fee-card-icon {
     width:44px; height:44px; border-radius:13px;
-    background:rgba(255,255,255,.18);
+    background:rgba(255,255,255,.75);
     display:flex; align-items:center; justify-content:center;
     font-size:1.1rem; margin-bottom:1rem;
+    box-shadow:0 2px 8px rgba(15,23,42,.06);
 }
 .fee-card-lbl {
     font-size:.66rem; font-weight:800;
     text-transform:uppercase; letter-spacing:.1em;
-    opacity:.65; margin-bottom:.7rem;
+    opacity:.75; margin-bottom:.7rem;
 }
 .fee-card-amount {
     font-size:1.85rem; font-weight:900;
@@ -171,14 +172,14 @@
 }
 .fee-track {
     height:8px; border-radius:99px;
-    background:rgba(255,255,255,.2); overflow:hidden; margin-top:.8rem;
+    background:rgba(15,23,42,.10); overflow:hidden; margin-top:.8rem;
 }
 .fee-fill {
     height:100%; border-radius:99px;
-    background:rgba(255,255,255,.75);
+    background:#4f46e5;
     transition:width .9s cubic-bezier(.4,0,.2,1);
 }
-.fee-caption { font-size:.67rem; opacity:.6; margin-top:.5rem; font-weight:600; }
+.fee-caption { font-size:.69rem; opacity:.82; margin-top:.5rem; font-weight:600; }
 
 /* ── Quick-action buttons ─────────────────────────────────── */
 .qa-btn {
@@ -348,65 +349,73 @@ $firstName   = explode(' ', auth()->user()->full_name ?? 'Administrator')[0];
      ══════════════════════════════════════════════════════ --}}
 <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
 
-    <div class="kpi-tile">
+    <div class="kpi-tile" style="background:linear-gradient(135deg,#fffdf5 0%,#fef3c7 100%);border-color:rgba(245,158,11,.22);">
         <div class="kpi-glow" style="background:var(--brand)"></div>
-        <div class="kpi-icon" style="background:var(--primary-pale);color:var(--brand)">
+        <div class="kpi-icon" style="background:rgba(255,255,255,.85);color:var(--brand);box-shadow:0 2px 8px rgba(245,158,11,.15);">
             <i class="fas fa-user-graduate"></i>
         </div>
         <div class="kpi-val">{{ number_format($stats['active_students'] ?? 0) }}</div>
         <div class="kpi-lbl">{{ $sidebarLabels['students'] ?? 'Active Students' }}</div>
-        <div class="kpi-badge info">
+        <div class="kpi-badge info" style="background:rgba(255,255,255,.75);color:#78350f;">
             <i class="fas fa-users" style="font-size:.58rem"></i>
             {{ number_format($stats['total_students'] ?? 0) }} enrolled total
         </div>
     </div>
 
-    <div class="kpi-tile">
+    <div class="kpi-tile" style="background:linear-gradient(135deg,#f5fcff 0%,#e0f2fe 100%);border-color:rgba(14,165,233,.22);">
         <div class="kpi-glow" style="background:#0891b2"></div>
-        <div class="kpi-icon" style="background:#ecfeff;color:#0891b2">
+        <div class="kpi-icon" style="background:rgba(255,255,255,.85);color:#0284c7;box-shadow:0 2px 8px rgba(14,165,233,.15);">
             <i class="fas fa-chalkboard-teacher"></i>
         </div>
         <div class="kpi-val">{{ number_format((int)($lecturerCount ?? 0)) }}</div>
         <div class="kpi-lbl">{{ $sidebarLabels['teachers'] ?? 'Teaching Staff' }}</div>
-        <div class="kpi-badge info">
+        <div class="kpi-badge info" style="background:rgba(255,255,255,.75);color:#0369a1;">
             <i class="fas fa-id-badge" style="font-size:.58rem"></i> On the staff list
         </div>
     </div>
 
-    <div class="kpi-tile">
+    <div class="kpi-tile" style="background:linear-gradient(135deg,#faf8ff 0%,#ede9fe 100%);border-color:rgba(124,58,237,.20);">
         <div class="kpi-glow" style="background:#7c3aed"></div>
-        <div class="kpi-icon" style="background:#f5f3ff;color:#7c3aed">
+        <div class="kpi-icon" style="background:rgba(255,255,255,.85);color:#7c3aed;box-shadow:0 2px 8px rgba(124,58,237,.15);">
             <i class="fas fa-graduation-cap"></i>
         </div>
         <div class="kpi-val">{{ number_format($stats['total_programs'] ?? 0) }}</div>
         <div class="kpi-lbl">{{ $sidebarLabels['programs'] ?? 'Programmes' }}</div>
-        <div class="kpi-badge info">
+        <div class="kpi-badge info" style="background:rgba(255,255,255,.75);color:#5b21b6;">
             <i class="fas fa-book-open" style="font-size:.58rem"></i>
             {{ number_format($stats['total_courses'] ?? 0) }} courses running
         </div>
     </div>
 
-    <div class="kpi-tile">
+    @php
+        $collTileBg = $collPct >= 75 ? 'linear-gradient(135deg,#f3fdf7 0%,#d1fae5 100%)' : ($collPct >= 50 ? 'linear-gradient(135deg,#fffcf2 0%,#fef3c7 100%)' : 'linear-gradient(135deg,#fff5f5 0%,#fee2e2 100%)');
+        $collTileBd = $collPct >= 75 ? 'rgba(16,185,129,.22)' : ($collPct >= 50 ? 'rgba(245,158,11,.22)' : 'rgba(239,68,68,.22)');
+    @endphp
+    <div class="kpi-tile" style="background:{{ $collTileBg }};border-color:{{ $collTileBd }};">
         <div class="kpi-glow" style="background:{{ $collPct >= 75 ? '#16a34a' : ($collPct >= 50 ? '#f59e0b' : '#ef4444') }}"></div>
-        <div class="kpi-icon" style="background:{{ $collPct >= 75 ? '#f0fdf4' : ($collPct >= 50 ? '#fffbeb' : '#fef2f2') }};color:{{ $collPct >= 75 ? '#16a34a' : ($collPct >= 50 ? '#d97706' : '#dc2626') }}">
+        <div class="kpi-icon" style="background:rgba(255,255,255,.85);color:{{ $collPct >= 75 ? '#16a34a' : ($collPct >= 50 ? '#d97706' : '#dc2626') }};box-shadow:0 2px 8px rgba(15,23,42,.08);">
             <i class="fas fa-hand-holding-usd"></i>
         </div>
         <div class="kpi-val">{{ $collPct }}%</div>
         <div class="kpi-lbl">Fees Collected</div>
-        <div class="kpi-badge {{ $collPct >= 75 ? 'good' : ($collPct >= 50 ? 'warn' : 'bad') }}">
+        <div class="kpi-badge {{ $collPct >= 75 ? 'good' : ($collPct >= 50 ? 'warn' : 'bad') }}" style="background:rgba(255,255,255,.80);">
             <i class="fas {{ $collPct >= 75 ? 'fa-check' : 'fa-clock' }}" style="font-size:.58rem"></i>
             {{ $collPct >= 75 ? 'On track' : ($collPct >= 50 ? 'Needs follow-up' : 'Critical — many unpaid') }}
         </div>
     </div>
 
-    <div class="kpi-tile">
+    @php
+        $attTileBg = $rate >= 80 ? 'linear-gradient(135deg,#f3fdf7 0%,#d1fae5 100%)' : ($rate >= 60 ? 'linear-gradient(135deg,#fffcf2 0%,#fef3c7 100%)' : 'linear-gradient(135deg,#fff5f5 0%,#fee2e2 100%)');
+        $attTileBd = $rate >= 80 ? 'rgba(16,185,129,.22)' : ($rate >= 60 ? 'rgba(245,158,11,.22)' : 'rgba(239,68,68,.22)');
+    @endphp
+    <div class="kpi-tile" style="background:{{ $attTileBg }};border-color:{{ $attTileBd }};">
         <div class="kpi-glow" style="background:{{ $rate >= 80 ? '#16a34a' : ($rate >= 60 ? '#f59e0b' : '#ef4444') }}"></div>
-        <div class="kpi-icon" style="background:{{ $rate >= 80 ? '#f0fdf4' : ($rate >= 60 ? '#fffbeb' : '#fef2f2') }};color:{{ $rate >= 80 ? '#16a34a' : ($rate >= 60 ? '#d97706' : '#dc2626') }}">
+        <div class="kpi-icon" style="background:rgba(255,255,255,.85);color:{{ $rate >= 80 ? '#16a34a' : ($rate >= 60 ? '#d97706' : '#dc2626') }};box-shadow:0 2px 8px rgba(15,23,42,.08);">
             <i class="fas fa-clipboard-check"></i>
         </div>
         <div class="kpi-val">{{ $rate }}%</div>
         <div class="kpi-lbl">Attendance Rate</div>
-        <div class="kpi-badge {{ $rate >= 80 ? 'good' : ($rate >= 60 ? 'warn' : 'bad') }}">
+        <div class="kpi-badge {{ $rate >= 80 ? 'good' : ($rate >= 60 ? 'warn' : 'bad') }}" style="background:rgba(255,255,255,.80);">
             <i class="fas {{ $rate >= 80 ? 'fa-thumbs-up' : 'fa-exclamation' }}" style="font-size:.58rem"></i>
             {{ $rate >= 80 ? 'Students attending well' : ($rate >= 60 ? 'Monitor closely' : 'Urgent — low turnout') }}
         </div>
@@ -414,37 +423,37 @@ $firstName   = explode(' ', auth()->user()->full_name ?? 'Administrator')[0];
 </div>
 
 {{-- ══════════════════════════════════════════════════════
-     FEE SUMMARY  (3 gradient cards)
+     FEE SUMMARY  (3 light pastel gradient cards)
      ══════════════════════════════════════════════════════ --}}
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
 
-    <div class="fee-card" style="background:linear-gradient(140deg,rgba(79,70,229,.85) 0%,rgba(124,58,237,.7) 100%)">
-        <div class="fee-card-icon"><i class="fas fa-file-invoice-dollar"></i></div>
-        <div class="fee-card-lbl">Total Fees Expected This Term</div>
+    <div class="fee-card" style="background:linear-gradient(135deg,#f5f7ff 0%,#e0e7ff 100%);border-color:rgba(99,102,241,.22);color:#1e1b4b;">
+        <div class="fee-card-icon" style="color:#4f46e5;"><i class="fas fa-file-invoice-dollar"></i></div>
+        <div class="fee-card-lbl" style="color:#4338ca;">Total Fees Expected This Term</div>
         <div class="fee-card-amount">GH₵ {{ number_format($billed, 2) }}</div>
-        <div class="fee-track"><div class="fee-fill" style="width:100%"></div></div>
-        <div class="fee-caption">All fees billed to students</div>
+        <div class="fee-track" style="background:rgba(99,102,241,.16);"><div class="fee-fill" style="width:100%;background:#4f46e5;"></div></div>
+        <div class="fee-caption" style="color:#4338ca;">All fees billed to students</div>
     </div>
 
-    <div class="fee-card" style="background:linear-gradient(140deg,#047857 0%,#10b981 100%)">
-        <div class="fee-card-icon"><i class="fas fa-wallet"></i></div>
-        <div class="fee-card-lbl">Amount Collected So Far</div>
+    <div class="fee-card" style="background:linear-gradient(135deg,#f2fdf8 0%,#d1fae5 100%);border-color:rgba(16,185,129,.24);color:#064e3b;">
+        <div class="fee-card-icon" style="color:#059669;"><i class="fas fa-wallet"></i></div>
+        <div class="fee-card-lbl" style="color:#047857;">Amount Collected So Far</div>
         <div class="fee-card-amount">GH₵ {{ number_format($collected, 2) }}</div>
-        <div class="fee-track">
-            <div class="fee-fill" id="fee-bar-c" style="width:0%"></div>
+        <div class="fee-track" style="background:rgba(16,185,129,.18);">
+            <div class="fee-fill" id="fee-bar-c" style="width:0%;background:#10b981;"></div>
         </div>
-        <div class="fee-caption"><strong style="color:rgba(255,255,255,.9)">{{ $collPct }}%</strong> of total collected</div>
+        <div class="fee-caption" style="color:#047857;"><strong>{{ $collPct }}%</strong> of total collected</div>
     </div>
 
-    <div class="fee-card" style="background:linear-gradient(140deg,#b45309 0%,#f59e0b 100%)">
-        <div class="fee-card-icon"><i class="fas fa-exclamation-circle"></i></div>
-        <div class="fee-card-lbl">Still Owed By Students</div>
+    <div class="fee-card" style="background:linear-gradient(135deg,#fffcf2 0%,#fef3c7 100%);border-color:rgba(245,158,11,.26);color:#78350f;">
+        <div class="fee-card-icon" style="color:#d97706;"><i class="fas fa-exclamation-circle"></i></div>
+        <div class="fee-card-lbl" style="color:#b45309;">Still Owed By Students</div>
         <div class="fee-card-amount">GH₵ {{ number_format($outstanding, 2) }}</div>
-        <div class="fee-track">
-            <div class="fee-fill" id="fee-bar-o" style="width:0%"></div>
+        <div class="fee-track" style="background:rgba(245,158,11,.20);">
+            <div class="fee-fill" id="fee-bar-o" style="width:0%;background:#f59e0b;"></div>
         </div>
-        <div class="fee-caption">
-            <strong style="color:rgba(255,255,255,.9)">{{ $outPct }}%</strong> unpaid
+        <div class="fee-caption" style="color:#b45309;">
+            <strong>{{ $outPct }}%</strong> unpaid
             @if($outstanding > 0) — remind parents @endif
         </div>
     </div>
